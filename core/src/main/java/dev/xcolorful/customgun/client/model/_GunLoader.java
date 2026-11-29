@@ -50,6 +50,16 @@ public class _GunLoader {
         // 右手手臂
         _this.setFunctionalRenderer(NodeName.RIGHTHAND_POS.getName(), bedrockPart -> new HandRender.Right(_this));
         // 枪口火焰
+        /*
+        先记录模型是否真的带该骨骼：
+        下面的 setFunctionalRenderer 在缺失时会补一个孤儿节点
+        且重复 resetCache 时孤儿仍留在 modelMap
+        所以按场景图可达性判断
+         */
+        @Nullable IBedrockRenderer muzzleRenderer = _this.modelMap_get(NodeName.MUZZLE_FLASH_ORIGIN.getName());
+        _this.hasMuzzleFlashNode = muzzleRenderer != null
+                && (muzzleRenderer.getModelRenderer().getParent() != null
+                    || _this.shouldRender.contains(muzzleRenderer.getModelRenderer()));
         _this.setFunctionalRenderer(NodeName.MUZZLE_FLASH_ORIGIN.getName(), bedrockPart -> new MuzzleFlashRender(_this));
         // 枪管内的子弹，用于闭膛待机枪械
         _this.setFunctionalRenderer(NodeName.BULLET_IN_BARREL.getName(), bedrockPart -> {
@@ -182,6 +192,11 @@ public class _GunLoader {
         _this.fixedOriginPath = _this.getPath(_this.modelMap_get(NodeName.FIXED_ORIGIN.getName()));
         _this.groundOriginPath = _this.getPath(_this.modelMap_get(NodeName.GROUND_ORIGIN.getName()));
         _this.muzzleFlashPosPath = _this.getPath(_this.modelMap_get(NodeName.MUZZLE_FLASH_ORIGIN.getName()));
+        // LOD 缺失 muzzle_flash 时，火焰挂到无几何的定位组上，再由修正矩阵挪到高模枪口
+        _this.muzzleFlashAnchorPath = _this.hasMuzzleFlashNode
+                ? _this.muzzleFlashPosPath
+                : (_this.thirdPersonHandOriginPath != null ? _this.thirdPersonHandOriginPath
+                : (_this.fixedOriginPath != null ? _this.fixedOriginPath : _this.groundOriginPath));
         _this.scopePosPath = _this.getPath(_this.modelMap_get(AttachmentCategory.SCOPE.name().toLowerCase() + NodeName.Suffix.ATTACHMENT_POS.getName()));
         _this.leftHandPosPath = _this.getPath(_this.modelMap_get(NodeName.LEFTHAND_POS.getName()));
         _this.rightHandPosPath = _this.getPath(_this.modelMap_get(NodeName.RIGHTHAND_POS.getName()));

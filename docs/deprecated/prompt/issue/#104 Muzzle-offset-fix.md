@@ -106,6 +106,26 @@ There's a new `#104 Muzzle-offset-fix.md` issue file staged. Let me read it.
 
 文档改动都在 `core1.20.1` 工作区（当前分支）。等编译结果。
 
+构建通过（`:core:compileJava`，`BUILD SUCCESSFUL`，只有既有的弃用告警）。这一轮的最终状态：
+
+**26.2 枪口火焰（已修，未实机验证）**
+- 根因：委托在 `submitCustomGeometry` 的延迟回调里执行，回调到 flush 阶段才跑；此时 `FirstPersonArmHelper` 的收集器已清空，而且 flush 阶段新增的提交不会进入本帧，所以火焰整帧丢失。
+- 修法：只改 `MuzzleFlashRender`——在 `render()`（提交阶段）直接调用 `doRender` 提交，不再走 `delegateRender`。
+- 我一开始试过“所有委托都改到提交阶段”，但发现 26.2 的 `_GunModelRender` 已经显式提交手部和配件，那样会让它们重复渲染，所以已回退，只保留火焰的窄修。
+
+**第三人称偏下（已确认，未改代码）**
+- 就是 LOD：默认 `GunLodRenderDistance=0` 表示总是低模，而默认包 LOD 的 `muzzle_flash` 骨骼与自身枪管不齐（ak47 低约 4.4 bedrock 单位 ≈0.27 格，高模是对齐的；各枪偏移方向和量都不同）。第一人称绕过 LOD，所以只影响第三人称。已按你的要求记成 Issue TODO：[functional-renderers.md](docs/architecture/client/render/functional-renderers.md)、[TODO.md](docs/architecture/client/render/TODO.md)。
+- `GunItemPoseCorrection` 不影响：它在 `renderItem` 前旋转 poseStack，枪和火焰捕获的位姿都包含它，不会产生两者间的相对偏移。
+
+**交接文档**
+- 已对照 `PLAN.md` / `b1a` / 26.2 文档补齐缺失信息：1.21.10 仅构建未实机、1.20.1–1.21.11 跨版本完成、26.3 雾/`assignPipeline(…, IrisProgram.ENTITIES)`/OIT、`IrisCompat#isTranslucentHandPass` 等；过时的“版本区间注释约定”没有迁入（已被 `PLAN.md` 的新规则取代）。文档改动都在 `core1.20.1` 工作区。
+- `D:\Temp-File\HANDOFF-static-bake-render.md` 已删除，并将一处指向它的旧链接改为指向 [b1a-static-bake.md](docs/architecture/client/render/refactor/b1a-static-bake.md)。
+
+**未做 / 待验证**
+- 26.2 需要你进游戏确认第一/第三人称火焰；第三人称仍会因 LOD 偏低（火焰已可见，但位置是 LOD 节点的问题）。
+- `ShellRender` 与火焰同根因，26.2 的抛壳也可能缺失（已记 TODO；上面按钮就是问这个）。
+- 改动未提交，等你 review。
+
 # 
 
 [fork1](#fork1)

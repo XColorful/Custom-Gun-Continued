@@ -6,6 +6,7 @@ import dev.xcolorful.customgun.core.api.item.attachment.AttachmentCategory;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -23,6 +24,9 @@ public interface IGunModelObjectRenderer extends IGunModelObjectRender {
     @Nullable List<BedrockPart> getFixedOriginPath();
     @Nullable List<BedrockPart> getGroundOriginPath();
     @Nullable List<BedrockPart> getMuzzleFlashPosPath();
+    @Nullable Matrix4f getMuzzleFlashCorrection();
+    boolean hasMuzzleFlashNode();
+    @Nullable List<BedrockPart> getMuzzleFlashAnchorPath();
     @Nullable List<BedrockPart> getScopePosPath();
     @ApiStatus.AvailableSince("26.2")
     @Nullable List<BedrockPart> getLeftHandPosPath();
@@ -35,5 +39,6 @@ public interface IGunModelObjectRenderer extends IGunModelObjectRender {
     @Nullable BedrockPart getRootNode();
     boolean getRenderHand();
 
+    void setMuzzleFlashCorrection(@Nullable Matrix4f correction);
     void setRenderHand(boolean renderHand);
 }

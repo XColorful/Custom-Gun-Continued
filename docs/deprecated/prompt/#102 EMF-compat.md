@@ -164,6 +164,7 @@ Let me verify EMF's `is_holding_item_right` (a pure-pack route could key off it)
 # 
 
 [fork1](#fork1)
+[fork4](#fork4)
 
 # fork1
 
@@ -668,3 +669,352 @@ My manager edit was reverted concurrently (the parent is editing in parallel); `
 2. **无瞄准抬手**：`CROSSBOW_HOLD` 是固定姿态，瞄准不会伸直；符合“可以接受”。
 3. **趴下/骑乘**：现在也会保持弩姿；若要保留原来的趴下处理，可在 `DefaultShooterAnimator` 里只对趴下保留写入。
 4. 代码未提交，等你 review。
+
+# fork4
+
+```
+读`#102 EMF-compat.md`
+目前已改用原版姿势方案，已经正常工作和复用EMF动画
+需要调整手持枪械物品的左右旋转
+目前枪械朝向是跟手臂朝向一致的，但是弩蓄满的姿态下左右手不是朝前的，原版弩有对准前方
+需要以原版姿势且0 0朝向下弩跟手臂转向角度差，看能不能让枪械也用上这个角度修正
+```
+
+# 
+
+I'll read the EMF-compat doc first to see the current vanilla-pose approach.
+
+Now I understand the current vanilla-pose approach. Let me read how CGC renders the gun in third person and the vanilla crossbow-hold pose math.
+
+Let me get the exact vanilla crossbow-hold pose and the third-person item transform.
+
+Vanilla values confirmed: at head 0,0, right arm = yRot −0.3, xRot −π/2+0.1; left arm = yRot 0.6, xRot −1.5. Let me read where CGC applies the gun's third-person transform.
+
+Let me read the vanilla `ItemInHandLayer` transform, the crossbow item model's display, and CGC's old `DefaultShooterAnimator` pose.
+
+This is the key: the old `DefaultShooterAnimator` javadoc explicitly says vanilla's crossbow compensates the −0.3 yaw/−0.1 pitch via `crossbow.json`'s `display.thirdperson_righthand`, which gun models lack. Let me read that display and the ItemInHandLayer base transform.
+
+Let me verify the exact item-transform composition and numerically check what the crossbow's display does to the forward axis.
+
+Let me confirm the gun item model has no display transform (identity), which changes where the correction goes.
+
+CGC's gun item model has no display transform (identity), so the correction can go in `GunItemRenderer.renderByItem` for third person. Let me read the rest of `animateCrossbowHold` (zRot/positions).
+
+Let me numerically verify the correction quaternion and its axis/angle.
+
+The correction is exact: 17.19° about `Rx(xRot)⁻¹·Ŷ`. Let me verify the player layer's override and the `renderItem` target signature.
+
+I have an exact correction. Let me confirm the current `getArmPose` state and that `DefaultShooterAnimator` is disabled before editing.
+
+I have an exact, dependency-free correction: cancel the arm's constant CROSSBOW_HOLD yaw (0.3 rad / 17.19°) for the gun item, using the live arm rotation so it stays exact at any head pitch. Let me implement it in the existing `ItemInHandLayerMixin`.
+
+Now let me compile the affected modules.
+
+`getParentModel()` needs a `@Shadow` since mixins aren't compile-time subclasses. Let me check its visibility.
+
+Build passes. Let me review the final mixin.
+
+Let me confirm `ModelPart.translateAndRotate`'s rotation order matches `rotationZYX`.
+
+Let me validate the premise against the actual crossbow model geometry.
+
+Let me review the final diff to confirm only the intended file changed.
+
+One refinement: cancel the constant directly in the arm's yRot field (matching the old aim pose semantics) rather than a body-Y rotation, so zRot doesn't introduce error.
+
+Implemented and compiling. Let me mark the plan done.
+
+## 能做，而且角度差就是 CROSSBOW_HOLD 自带的常量
+
+先回答“差多少”：
+
+- 原版 `AnimationUtils.animateCrossbowHold`（1.20.1）对持械手写的是 `yRot = ∓0.3 + head.yRot`、`xRot = -π/2 + head.xRot + 0.1`。
+- 所以 0,0 视角下，**左右差就是 0.3 rad = 17.19°**（右主手 −0.3，左主手 +0.3）；副手是 ∓0.6（34.38°），但 CGC 的副手枪本来就不渲染。
+- 弩看起来朝前，是因为它把这 0.3 交给了 `crossbow.json` 的 `display.thirdperson_righthand`（`rotation: [-90, 0, -60]` 那套）去补；枪械模型没有这层 display，常量就原样变成了枪口的左右偏差。这一点 `DefaultShooterAnimator` 的旧注释里已经写过。
+
+所以“让枪械也用上这个角度修正”= 对枪械抵消持械手 yRot 里的常量。
+
+## 已实现的改动
+
+只改了 [ItemInHandLayerMixin.java](core/src/main/java/dev/xcolorful/customgun/client/mixin/renderer/ItemInHandLayerMixin.java)：
+
+- 在 `ItemInHandLayer.renderArmWithItem` 的 `ItemInHandRenderer.renderItem` 调用点加了一个 `@Redirect`。此时 PoseStack 已经含 `translateToHand` + `Rx(-90°)·Ry(180°)`，手臂姿态已写进去。
+- 命中条件：实体是 `Player`、物品是 CGC 枪、`THIRD_PERSON_RIGHT_HAND/LEFT_HAND`。非玩家的人形生物（僵尸拿枪）不会吃到这个修正。
+- 修正用**当前手臂的 `xRot/yRot/zRot`** 现算，不是写死 0,0：
+  ```
+  R  = rotationZYX(z, y, x)
+  R' = rotationZYX(z, y + δ, x)      // δ = 右主手 +0.3 / 左主手 -0.3
+  X  = (R·B)⁻¹ · R' · B              // B = Rx(-90°)·Ry(180°)
+  ```
+  等价于把 `arm.yRot` 里的常量去掉、只保留 `head.yRot`，和旧 `_animateShooterAimingMainArm` 的 `yRot = 视线偏航` 一致。用实时值而不是常量，是因为补正轴是 `Rx(xRot)⁻¹·Ŷ`，会随视角俯仰变化；写死 0,0 只在大致水平时准。
+- 0,0 时数值上就是绕该轴转 17.189°，已验证 `pose·X == 去掉常量后的姿态`。
+
+编译：`:core:compileJava :forge-compat:compileJava` **BUILD SUCCESSFUL**，未进游戏实测。
+
+## 两个要注意的点
+
+1. **俯仰没动**：弩姿的 `+0.1 rad`（5.73°）仍保留，枪会略朝下。你只提了左右，所以我没一起抵消；要的话在同一处把 `xRot` 也减 0.1 即可。
+2. **前提是枪仍走 `CROSSBOW_HOLD`**：修正量 `0.3` 直接对应 `GunItem.getArmPose` 返回的 `CROSSBOW_HOLD`。以后若改回自定义 pose 或改常量，这里要同步。
+
+另外 `docs/deprecated/prompt/#102 EMF-compat.md` 在我开始前就有改动，不是我写的，我没动它。
+
+# 
+
+```
+那能不能用内置assets里写json（跟原版一样）的方式来抵消掉？而不使用mixin？
+并且当前代码实际上mixin失败，见D:\Temp-File\debug.log第1710行
+这样即使需要取消这个修正（仍然用老的player animation addon）也可以加资源包的方式实现
+并且把原版弩的所有修正都带上，包括竖直的
+```
+
+# 
+
+Let me read the current file, the mixin failure at debug.log:1710, and confirm how `ItemRenderer` applies display transforms.
+
+The mixin failed because `@Shadow` can't find an inherited `RenderLayer` method in the target class. The assets-JSON route avoids that entirely. Let me confirm `ItemRenderer` applies the item display transform before the BEWLR.
+
+`handleCameraTransforms` applies the model's display transform before the BEWLR (line 112 vs 151), so a `gun.json` display works. Let me confirm JOML's `rotationXYZ` order before computing Euler angles.
+
+Confirmed `rotationXYZ` = `Rx·Ry·Rz`. Now let me compute the display rotations for right and left hands (yaw + pitch cancellation).
+
+Verified: a `gun.json` display of `[5.7296, -17.1887, 0]` cancels both yaw and pitch at 0,0. Let me confirm Forge applies display transforms to custom-renderer models.
+
+Forge applies the display transform even for custom-renderer models, so `gun.json` is a valid replacement for the mixin. Let me revert the mixin and add the correction to the built-in model.
+
+The mixin shows as modified with no content diff — likely line endings from my rewrite. Let me check.
+
+Normalized hashes match (mixin is truly reverted); the `M` is only LF vs CRLF. Let me align the line endings with the rest of the working tree.
+
+Let me quantify how the fixed 0,0 display behaves at other head pitches.
+
+The assets route is in place. Let me verify the final state and close out.
+
+## 可以，已改成内置 assets
+
+**Mixin 失败原因**（debug.log:1710）：
+
+```
+@Shadow method m_117386_ ... was not located in the target class ItemInHandLayer
+```
+
+`getParentModel()` 是 `RenderLayer` 声明的方法（`m_117386_`），继承到 `ItemInHandLayer`。Mixin 的 `@Shadow` 只会在目标类自身查找，不会沿继承链找，所以整个 mixin 应用失败。绕开它当然可以，但按你的要求，现在改成 assets 了。
+
+## 改动
+
+[gun.json](app://localhost/epitaxy/core/src/main/resources/assets/customgun/models/item/gun.json) 增加第三人称 display：
+
+```json
+"display": {
+  "third_person_righthand": { "rotation": [5.7296, -17.1887, 0] },
+  "third_person_lefthand":  { "rotation": [5.7296, -17.1887, 0] }
+}
+```
+
+- 这组角度同时抵消 CROSSBOW_HOLD 的两个常量：`yRot ∓0.3`（17.1887°）和 `xRot +0.1`（5.7296°）。
+- 左手 JSON 故意和右手相同：`ItemTransform.apply(true)` 会自动把 y/z 取反，得到镜像后的修正。
+- 生效路径已核对：`ItemRenderer.render` → `ForgeHooksClient.handleCameraTransforms`（第 112 行）→ `BuiltInModel` 默认 `applyTransform` → `getTransforms().getTransform(ctx).apply(...)`，在 `renderByItem`（第 151 行）之前执行，所以对 BEWLR 枪械同样有效。
+
+`ItemInHandLayerMixin` 已还原到改动前，`git status` 里不再有它（只有 `gun.json` 和你在追加的 `#102` 文档）。`:core:compileJava :forge-compat:compileJava` **BUILD SUCCESSFUL**，未进游戏实测。
+
+## 取消修正的方式
+
+资源包覆盖 `assets/customgun/models/item/gun.json` 即可：
+
+```json
+{
+  "parent": "builtin/entity",
+  "gui_light": "front",
+  "display": {
+    "third_person_righthand": { "rotation": [0, 0, 0] },
+    "third_person_lefthand":  { "rotation": [0, 0, 0] }
+  }
+}
+```
+
+这样用老 player animation addon 的玩家把资源包一放就恢复原样，不依赖模组改动。
+
+## 两个必须知道的副作用
+
+1. **它是 0,0 标定，俯仰大了会偏。** 固定 item transform 无法跟随随视角俯仰变化的补偿轴，实测残差：
+    
+    |头部俯仰|残差|
+    |---|---|
+    |0°|0°|
+    |15°|4.5°|
+    |30°|8.9°|
+    |45°|13.1°|
+    |60°|17.1°|
+    |90°|24.3°|
+    
+    原版弩本身也是固定 display，属于同一类近似；但长枪比弩更容易看出。
+    
+2. **它对所有持枪的人形生物生效。** display 是物品级的，区分不了实体；僵尸这类非玩家不存在 CROSSBOW_HOLD，也会被多转 17°。之前的 mixin 有 `entity instanceof Player` 这个门，assets 做不到。
+    
+
+如果这两条不能接受，就得回到运行时版本——不用 `@Shadow`，改成 `Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player)` 拿 `PlayerModel`（或给 `RenderLayer` 加 accessor），就能按实时手臂姿态精确补正并只作用于玩家，但那样就没有“资源包关闭”这个特性了。
+
+# 
+
+```
+目前依然没生效，无论加不加EMF资源包，见debug.log
+还是改回运行时方案
+能用于全部实体就不要刻意限定成只有玩家
+```
+
+# 
+
+Let me see what the log says and how the gun item's model is resolved.
+
+No model-load error for `customgun:gun`. Let me confirm the gun item's actual registry name/model.
+
+Let me check why the display didn't take effect, and the `HumanoidModel` arm-pose field visibility for the runtime fix.
+
+Let me check whether the jar you tested actually contained the `gun.json` change.
+
+The jar did contain the display, so it genuinely didn't apply. Let me check the item's actual model id and the `applyTransform` path.
+
+Let me check the jar and log timestamps to see whether the tested jar actually had the display.
+
+The installed jar at 14:08 was 26.11.39 with the reverted mixin, so the display likely was tested. Let me verify the `builtin/entity` display path against vanilla shield.
+
+The log shows the 14:08 run loaded a `26.11.39` jar, but the installed mods folder now has the old `26.11.35` (no display), and the build artifacts with the display were produced at 14:10 — after the run started. I'll still switch to the runtime version as you asked, and make it apply to any entity whose arm is actually in `CROSSBOW_HOLD`.
+
+Build passes. Let me refresh resources and confirm the refmap maps the accessor and the `renderItem` redirect.
+
+Let me verify the final diff and that `gun.json` is fully reverted.
+
+Let me confirm the build resources no longer carry the display (so a rebuild/test is clean).
+
+## 已改回运行时方案
+
+**上次 mixin 失败的原因**：`getParentModel()` 声明在 `RenderLayer` 上，`ItemInHandLayer` 只是继承；`@Shadow` 只在目标类自身查找，所以报 `m_117386_ was not located in the target class`。这次没有再碰 `@Shadow`，而是加了一个 accessor：
+
+- 新增 [RenderLayerAccessor.java](app://localhost/epitaxy/core/src/main/java/dev/xcolorful/customgun/client/mixin/model/RenderLayerAccessor.java)
+    
+    ```java
+    @Mixin(RenderLayer.class)
+    public interface RenderLayerAccessor {
+        @Invoker("getParentModel")
+        EntityModel<?> cgc$getParentModel();
+    }
+    ```
+    
+    已注册进 `customgunclient.mixins.json`，refmap 生成了 `getParentModel -> m_117386_()`。
+
+**修正点**：[ItemInHandLayerMixin.java](app://localhost/epitaxy/core/src/main/java/dev/xcolorful/customgun/client/mixin/renderer/ItemInHandLayerMixin.java) 在 `ItemInHandRenderer.renderItem` 的调用点补旋转：
+
+- 用当前手臂的实时 `xRot/yRot/zRot` 计算，去掉 `CROSSBOW_HOLD` 的常量：`yRot ∓0.3`、`xRot +0.1`，因此左右和上下都修正，且任意视角俯仰下都精确（不是 0,0 固定标定）。
+- 条件只有三个：物品是 CGC 枪、第三人称上下文、**该手当前是 `HumanoidModel.ArmPose.CROSSBOW_HOLD`**。没有 `entity instanceof Player`，任何实体只要持械手真处于这个姿态都会修正；不是这个姿态（比如僵尸拿枪）就不会被误转。
+- `@Redirect` 的 refmap 已确认映射到 `ItemInHandRenderer.m_269530_`。
+
+`gun.json` 的 `display` 已完全还原（工作区哈希与 HEAD 一致），不会和运行时修正叠加。
+
+编译：`:core:compileJava :forge-compat:compileJava` **BUILD SUCCESSFUL**，未进游戏实测。
+
+## 关于 assets 版本的日志
+
+这份 `debug.log` 里没有任何 model 加载错误；但时间线有个疑点：
+
+- 14:08 的运行加载的是 `mods/customgun-26.11.39-forge-1.20.1.jar`；
+- 当前 `E:\Software\Minecraft\1.20.1test\mods` 里只剩 `customgun-26.11.35-forge-1.20.1.jar`（11-02 构建，`gun.json` 没有 display）；
+- 带 display 的 `26.11.39` 构建产物时间戳是 **14:10:04/08**，晚于 14:08 的运行开始、早于 14:10:45 退出。
+
+所以那次运行到底有没有加载到带 display 的 jar 无法确认。不管结论如何，现在已按你的要求改回运行时，装新构建后再测即可。
+
+# 
+
+```
+目前这个Redirect写法是否影响其他模组的兼容性？是否只能这么写？
+是否能获取ItemStack gunItem, LivingEntity livingEntity, InteractionHand hand来调用GunItem的static方法做匹配？
+```
+
+# 
+
+Let me read `GunItem`'s static arm-pose method and assess the redirect alternatives.
+
+The `GunItem.getArmPose(ItemStack, LivingEntity, InteractionHand)` javadoc already references a `GunItemPoseCorrection` class. Let me check the current state.
+
+The user has refactored it into `GunItemPoseCorrection`. Let me read the current state.
+
+Let me verify how the arm-pose field is populated (player vs mob) so I can answer the tradeoff accurately.
+
+## `@Redirect` 的兼容性
+
+`@Redirect` 是替换调用：**只有另一个 mod 对同一条 `renderItem` 调用也做 `@Redirect` 时才会冲突**（Mixin 会直接报 `Cannot redirect the same call twice`，整个 mixin 加载失败）。你当前的 mod 组合里没人重定向这条——EMF 的 `MixinHeldItemFeatureRenderer` 是在 `renderArmWithItem` / `translateToHand` 上做 `@Inject`，不是 `renderItem`——所以现在没冲突。
+
+但它不是唯一写法，也不是最稳的。按兼容性排序：
+
+1. **`@Inject` 到同一个 `INVOKE` 点（默认 BEFORE）** — 推荐。不替换调用，只先跑回调改 `PoseStack`，能和别的 `@Inject`、`@Redirect`、`@WrapOperation` 共存。
+2. `@WrapOperation`（MixinExtras 已经是依赖）— 也能链式共存，代码多一层 `Operation.call`。
+3. `@Redirect`（当前）— 只要有人也 redirect 同一处就爆。
+4. 改手臂姿态本身（不写 −0.3/+0.1）— 会让 FA 的 `rcrossbow_hold` 识别不到，不建议。
+
+## 拿三个参数调 `GunItem.getArmPose`
+
+可以。`@Inject` 的 handler 能拿到方法的全部参数（`LivingEntity`、`ItemStack`、`ItemDisplayContext`、`HumanoidArm arm`、`PoseStack`、`MultiBufferSource`、`int`），`InteractionHand` 自己推：
+
+```java
+@Inject(method = "renderArmWithItem(...)",
+        at = @At(value = "INVOKE",
+                 target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(...)V"))
+private void cgc$correctCrossbowHold(LivingEntity livingEntity,
+                                     ItemStack itemStack,
+                                     ItemDisplayContext displayContext,
+                                     HumanoidArm arm,
+                                     PoseStack poseStack,
+                                     MultiBufferSource buffer,
+                                     int packedLight,
+                                     CallbackInfo ci) {
+    if (itemStack.isEmpty()
+            || IGunGetter.fromItemStack(itemStack) == null
+            || (displayContext != ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
+                && displayContext != ItemDisplayContext.THIRD_PERSON_LEFT_HAND)) return;
+
+    InteractionHand hand = arm == livingEntity.getMainArm()
+            ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+    if (GunItem.getArmPose(itemStack, livingEntity, hand) != HumanoidModel.ArmPose.CROSSBOW_HOLD) return;
+
+    if (!(((RenderLayerAccessor) (Object) this).cgc$getParentModel() instanceof HumanoidModel<?> model)) return;
+    boolean leftHand = arm == HumanoidArm.LEFT;
+    cgc$_applyCrossbowHoldCorrection(poseStack, leftHand ? model.leftArm : model.rightArm, leftHand);
+}
+```
+
+注意这里有个语义差：`GunItem.getArmPose` 现在**无条件**返回 `CROSSBOW_HOLD`，而 Forge 只在 `PlayerRenderer.getArmPose` 里查询这个扩展，**怪物不查**。所以僵尸拿枪时，物品声明是 `CROSSBOW_HOLD`，实际手臂却是 `EMPTY/ITEM`——用静态方法判会把僵尸也转 17°。
+
+`HumanoidModel.leftArmPose/rightArmPose` 才是 `setupAnim` 真正用到的姿态：玩家身上它就是 `GunItem.getArmPose` 的结果，怪物身上是怪物自己的姿态。所以“适用全部实体且只在真的处于该姿态时修正”，继续用模型字段更准确。
+
+如果想让 `GunItem.getArmPose` 成为唯一来源，建议同时让它对非枪返回 `EMPTY`，并接受“怪物不会真的摆这个姿势”的前提；否则保持模型字段做门。
+
+# 
+
+```
+那就不用GunItem的static方法
+用Inject
+```
+
+# 
+
+I'll switch `GunItemPoseCorrection` to `@Inject` at the `renderItem` invocation (before the call), keeping the model arm-pose check.
+
+已按你说的改好，`GunItemPoseCorrection` 现在是 `@Inject`：
+
+```java
+@Inject(method = "renderArmWithItem(...)",
+        at = @At(value = "INVOKE",
+                 target = "...ItemInHandRenderer;renderItem(...)"))
+private void cgc$renderItemWithCrossbowHoldCorrection(
+        LivingEntity livingEntity, ItemStack itemStack,
+        ItemDisplayContext displayContext, HumanoidArm arm,
+        PoseStack poseStack, MultiBufferSource buffer,
+        int packedLight, CallbackInfo ci) { ... }
+```
+
+要点：
+
+- 注入点在 `renderItem` 调用**之前**，只修改传入的 `PoseStack`，不替换调用，因此可以和别的 mod 在同一处做 `Redirect` / `WrapOperation` / `Inject` 而不冲突。
+- 没有用 `GunItem.getArmPose`；仍然用 `HumanoidModel.leftArmPose / rightArmPose == CROSSBOW_HOLD` 作为门，怪物不会因为没有这个姿态而被误转。
+- `leftHand` 现在由方法参数 `arm == HumanoidArm.LEFT` 推出，不再依赖 `renderItem` 的 boolean 参数。
+- `@Inject` 的 handler 参数顺序与 `renderArmWithItem` 完全一致，编译通过；refmap 已确认 `renderArmWithItem -> m_117184_`、`renderItem -> m_269530_`。
+
+`RenderLayerAccessor`、`GunItemPoseCorrection` 的 mixin 注册都保持不变。未进游戏实测。

@@ -5,10 +5,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.xcolorful.customgun.client.input.player.DebugKey;
 import dev.xcolorful.customgun.client.mixin.model.RenderLayerAccessor;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
-import dev.xcolorful.customgun.client.util.ClientRenderUtils;
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
 import dev.xcolorful.customgun.core.item.gun.GunItem;
-import dev.xcolorful.customgun.core.util.EntityUtils;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -17,9 +15,7 @@ import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -49,26 +45,23 @@ public class GunItemPoseCorrection {
      * <ul>
      *     1.21.4 起 render state 化
      *     1.21.10 起改为提交阶段
-     *     <li>{@code renderArmWithItem} 改为 {@code submitArmWithItem}，不再收到 {@link LivingEntity} / {@link ItemStack}，改为 {@link ArmedEntityRenderState} + {@link ItemStackRenderState}</li>
-     *     <li>{@link ItemStackRenderState} 不暴露原始 {@link ItemStack}，这里按实体 id 找回实体再查手持物品</li>
+     *     <li>{@code renderArmWithItem} 改为 {@code submitArmWithItem}，改为 {@link ArmedEntityRenderState} + {@link ItemStackRenderState}</li>
+     *     <li>1.21.11 起 {@link ItemStack} 直接传入，不再需要按实体 id 回查</li>
      *     <li>手臂姿态改从 {@link ArmedEntityRenderState#leftArmPose} / {@link ArmedEntityRenderState#rightArmPose} 读取</li>
      *     <li>{@link SubmitNodeCollector} 在 {@code submit} 时复制当时的 {@link PoseStack}，所以注入点改到 {@code ItemStackRenderState#submit}</li>
      * </ul>
      */
-    @Inject(method = "submitArmWithItem(Lnet/minecraft/client/renderer/entity/state/ArmedEntityRenderState;Lnet/minecraft/client/renderer/item/ItemStackRenderState;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V",
+    @Inject(method = "submitArmWithItem(Lnet/minecraft/client/renderer/entity/state/ArmedEntityRenderState;Lnet/minecraft/client/renderer/item/ItemStackRenderState;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
     private void cgc$renderItemWithGunItemPoseCorrection(ArmedEntityRenderState renderState,
                                                          ItemStackRenderState itemStackRenderState,
+                                                         ItemStack itemStack,
                                                          HumanoidArm arm,
                                                          PoseStack poseStack,
                                                          SubmitNodeCollector nodeCollector,
                                                          int packedLight,
                                                          CallbackInfo ci) {
-        @Nullable LivingEntity livingEntity = ClientRenderUtils.RenderState.getLivingEntity(renderState);
-        if (livingEntity == null) return;
-
-        ItemStack itemStack = EntityUtils.getItemHeldByArm(livingEntity, arm);
         if ( // 手持枪械检查
                 itemStack.isEmpty()
                 || IGunGetter.fromItemStack(itemStack) == null

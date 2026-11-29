@@ -108,6 +108,11 @@ There's a new `#104 Muzzle-offset-fix.md` issue file staged. Let me read it.
 
 # 
 
+[fork1](#fork1)
+[fork2](#fork2)
+
+# fork1
+
 ```
 26.2枪口火焰修复了，这个修复是否能cherry pick到26.3？是否改变26.3已有行为？
 ```
@@ -166,3 +171,34 @@ There's a new `#104 Muzzle-offset-fix.md` issue file staged. Let me read it.
 - 三处都**未提交**，等你 review。
 
 提醒一句：这次的修复只解决“火焰不显示”。第三人称“火焰偏低”仍是独立问题——默认 `GunLodRenderDistance=0`（总是低模）时，LOD 模型的 `muzzle_flash` 骨骼比枪管低，和这次改动无关；如果你刚才的 26.3 测试包含第三人称且没设 LOD 距离，那里应该仍会偏低。LOD 的修法还挂在 TODO 里。
+
+# fork2
+
+```
+现在修26.2抛壳的问题
+```
+
+# 
+
+我来修 26.2 的抛壳。先读 `ShellRender` 的完整实现，确认它与枪口火焰是否同一条委托路径。
+
+`ShellRender` 和枪口火焰是同一条委托路径（`ammoModelObject.render` 在 flush 阶段取不到收集器）。按同样方式改成提交阶段直接渲染。
+
+构建在跑。同时把抛壳修复同步进文档（先读一遍，因为 b1a 在磁盘上被改过）。
+
+26.2 抛壳修好了，构建通过。
+
+**改动**（`D:\Github\Custom-Gun-Continued-26.2neoforge\core\...\renderer\model\ShellRender.java`）
+- 根因与枪口火焰相同：`renderShell` 把实际绘制放进 `delegateRender`，而委托要到 flush 阶段才执行，此时 `FirstPersonArmHelper` 的收集器已清空，`ammoModelObject.render(...)` 直接返回。
+- 改为在 `renderShell()`（提交阶段）直接遍历 `shellQueue` 调 `renderSingleShell`，不再走委托。
+- 抛壳用 `entityCutout`（不透明 + 深度测试），提交顺序不影响遮挡，所以不需要像手部/配件那样额外加显式路径。
+- 只改 26.2；26.3 的 `ShellRender` 源码相同，但它的委托路径本来可用（枪口火焰也是“原本能显示、只是提交时机前移”），因此未动。
+
+**验证**
+- `:core:compileJava` → `BUILD SUCCESSFUL`（15s，exit 0），只有既有弃用告警。未实机验证。
+
+**文档**
+- 现在有两处已过时：`b1a-static-bake.md` 的「其余委托（枪口火焰 / 抛壳 / 文字）仍由 cgc$submitDelegates 在绘制回调里执行」，以及 `TODO.md` 的「抛壳尚未处理」。
+- 当前工作区切到了 `1.20.1`，而你说文档写 `core1.20.1`，所以这两处我先没改。等切回 `core1.20.1` 我再补；如果你希望直接写在当前 `1.20.1`（docs 两个分支内容目前一致），也可以。
+
+改动未提交，等你 review。

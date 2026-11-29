@@ -124,7 +124,7 @@ flush ≈ 1（枪体）
 
 26.3 分支上同一段链路的形态变了（对照 26.3 工作区 `core/.../model/ModelObject.java:184-250`）：
 
-- `ModelObject.render` 改成 `collector.submitCustomGeometry(matrixStack, bakedRenderType, lambda)`，主体遍历与 delegate 都原在 lambda 里；2026-11-29 起枪口火焰改为提交阶段自行提交，手部 / 配件由 `_GunModelRender` 显式提交（见 [b1a](../refactor/b1a-static-bake.md)「26.2」）；
+- `ModelObject.render` 改成 `collector.submitCustomGeometry(matrixStack, bakedRenderType, lambda)`，主体遍历与 delegate 都原在 lambda 里；2026-11-29 起枪口火焰 / 抛壳改为提交阶段自行提交，手部 / 配件由 `_GunModelRender` 显式提交（见 [b1a](../refactor/b1a-static-bake.md)「26.2」）；
 - `endBatch` 消失（`FirstPersonRender.java:125-126` 直接注释掉），批处理边界改由提交顺序决定；
 - `RenderType` 需要用 `ClientRenderHelper.bakePipelineState` 把模板与管线修饰器烘焙进去（`core/.../api/minecraft/pipeline/RenderTypePipelineBake.java:18-27`），模板随管线走而不是裸 GL 状态；
 - 每帧分配没有消失：`parts` / `animatedTransforms` / `cleanedTransforms` 三个 `ArrayList` 与 `NodeTransform` 快照仍在每次提交里重建（`ModelObject.java:195-245`）。

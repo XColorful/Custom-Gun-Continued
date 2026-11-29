@@ -172,6 +172,12 @@ public class ClientRenderHelper {
             _poseStack.last().set(pose);
 
             ARCompat.setRenderingLevel();
+            if (EntityModelFeaturesCompat.isAvailable()) {
+                // [26.2, )
+                // 见下方 EMF 说明
+//                arm.visible = false;
+//                arm.render(_poseStack, vertexConsumer, combinedLight, OverlayTexture.NO_OVERLAY);
+            }
             arm.resetPose();
             arm.visible = true;
             model.leftSleeve.visible = isSleeveVisible;
@@ -220,15 +226,15 @@ public class ClientRenderHelper {
                         OverlayTexture.NO_OVERLAY);
 
                 /*
-                 * [26.2, ) 此包裹在 26.2 无效（已核对 EMF 3.3.x 源码）
-                 * 26.2 走 SubmitNodeCollector.submitCustomGeometry，lambda 在 flush 阶段才执行；
-                 * EMF 的 submitHandsWithItems 包装在返回时就 unMount 了玩家状态，
-                 * flush 时 EMFState.state() 为 null → shouldAnimationsPause 直接返回 false，暂停监听不会被调用
-                 * 26.2 需要在 submit 阶段先消耗 EMF 的“每实体每帧一次”动画守卫，再于 flush 阶段 resetPose 后渲染；
-                 * 26.2 分支当前未实现
+                [26.2, ) 此包裹在 26.2 无效（已核对 EMF 3.3.13 / ETF 7.2.8 源码）
+                26.2 走 SubmitNodeCollector.submitCustomGeometry，lambda 在 flush 阶段才执行；
+                EMF 的 submitHandsWithItems 包装在返回时就 unMount 了玩家状态，
+                flush 时 EMFState.state() 为 null → shouldAnimationsPause 直接返回 false，暂停监听不会被调用
+                实际生效的是 lambda 开头的不可见预渲染：先 arm.visible = false 渲染一次，触发并消耗 EMF 的“每实体每帧一次”动画守卫；
+                两次渲染同处一个 lambda，entityRenderCount 不变，于是下面 arm.render 内部的 animate() 变成 no-op，resetPose 的清零得以保持
                  */
-                /*
-                 * [26.2, ) 第一人称手臂与 26.1.2 的实测差异（原因未查）
+                /**
+                 * [26.2, ) 第一人称手臂与 26.1.2 的实测差异（原因未查，用上面双渲染方案可以解决）
                  * <ul>
                  *     <li>手臂位置与 26.1.2 略有偏差</li>
                  *     <li>刚进游戏时手臂有轻微抖动</li>

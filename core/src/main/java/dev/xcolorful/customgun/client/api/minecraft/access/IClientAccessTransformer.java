@@ -7,6 +7,8 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackCompatibility;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -22,6 +24,17 @@ public interface IClientAccessTransformer {
     startUseItem( // 函数名
             Minecraft minecraft // 类名
     ); // 参数列表
+
+    /**
+     * Forge 与 NeoForge 对 {@link Pack.Info} 的 record 形状不同，按各自构造器复制一份新 Info
+     * <li>Forge：(description, compatibility, requestedFeatures, overlays, hidden)</li>
+     * <li>NeoForge：(description, dataFormat, resourceFormat, compatibility, requestedFeatures, overlays, isHidden)</li>
+     */
+    Pack.Info
+    withPackInfoCompatibility(
+            Pack.Info info,
+            PackCompatibility compatibility
+    );
 
     @Nullable Component
     getOverlayMessageString(

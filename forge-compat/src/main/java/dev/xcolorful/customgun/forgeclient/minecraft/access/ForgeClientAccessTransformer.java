@@ -8,6 +8,8 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackCompatibility;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -33,6 +35,15 @@ public class ForgeClientAccessTransformer implements IClientAccessTransformer {
             Minecraft minecraft
     ) {
         minecraft.startUseItem();
+    }
+
+    @Override public Pack.Info
+    withPackInfoCompatibility(
+            Pack.Info info,
+            PackCompatibility compatibility
+    ) {
+        return new Pack.Info(info.description(), compatibility,
+                info.requestedFeatures(), info.overlays(), info.hidden());
     }
 
     @Override public @Nullable Component

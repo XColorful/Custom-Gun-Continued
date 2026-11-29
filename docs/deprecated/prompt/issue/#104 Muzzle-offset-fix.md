@@ -130,6 +130,7 @@ There's a new `#104 Muzzle-offset-fix.md` issue file staged. Let me read it.
 
 [fork1](#fork1)
 [fork2](#fork2)
+[fork3](#fork3)
 
 # fork1
 
@@ -222,3 +223,41 @@ There's a new `#104 Muzzle-offset-fix.md` issue file staged. Let me read it.
 - 当前工作区切到了 `1.20.1`，而你说文档写 `core1.20.1`，所以这两处我先没改。等切回 `core1.20.1` 我再补；如果你希望直接写在当前 `1.20.1`（docs 两个分支内容目前一致），也可以。
 
 改动未提交，等你 review。
+
+# fork3
+
+```
+火焰和抛壳的问题都已经修了，现在看LOD枪口火焰的位置怎么代码修复，在core1.20.1上实现，同时需要考虑26.2+是否可行
+```
+
+# 
+
+Data check: all 64 LOD/high pairs share identical `thirdperson_hand` origins and no rotations in the muzzle chains, so a model-space correction matrix from LOD→high-poly is exact. Let me verify when model paths are populated, then implement.
+
+Implementation plan is clear: compute a model-space LOD→high-poly correction from the two muzzle-flash bone paths (origins verified identical), store it on the LOD model, and apply it when capturing the flash pose. Implementing on core1.20.1 now.
+
+While the build runs, let me rigorously verify the two models' positioning origins match in rotation/scale too (not just translation).
+
+Build passed (`:core:compileJava`, `BUILD SUCCESSFUL`). Let me confirm the final change set and update the task list.
+
+已在 core1.20.1 实现 LOD 枪口火焰位置修正，`core:compileJava` 通过（`BUILD SUCCESSFUL`，仅既有弃用告警）。
+
+**改动（3 个文件）**
+- [GunModelObject.java](core/src/main/java/dev/xcolorful/customgun/client/model/GunModelObject.java)：新增 `muzzleFlashCorrection` 字段、getter/setter，以及 `computeMuzzleFlashCorrection(高模, LOD)`。它用 `muzzle_flash` 骨骼路径在模型空间累乘出两个矩阵，修正 = `inverse(LOD) × 高模`。
+- [GunDisplayInstance.java](core/src/main/java/dev/xcolorful/customgun/client/resource/instance/assets/GunDisplayInstance.java)：`resetCache()` 里创建完 LOD 模型后计算并挂到 LOD 模型上（资源重载会重算）。
+- [MuzzleFlashRender.java](core/src/main/java/dev/xcolorful/customgun/client/renderer/model/MuzzleFlashRender.java)：捕获火焰位姿时右乘修正矩阵；法线按 `(C⁻¹)ᵀ` 同步修正。
+
+**为什么这样是对的**
+- 逐把枪核对了 64 组高模/LOD：`thirdperson_hand`、`fixed`、`ground` 三个定位组的完整矩阵**完全一致**，`muzzle_flash` 链上也没有旋转，所以 `W×L×C = W×高模骨骼` 是精确解，不依赖近似。
+- 偏移量确实因枪而异：`ak47` LOD 比高模低 4.45 bedrock 单位（≈0.27 格），`db_long` 差 7、`rpk` 差 19、很多枪还有 1~2 格的 Z 偏差——所以只改 Y 不够，这次是三轴一起修。
+- 只影响本机玩家自己的第三人称（`isSelf`）；第一人称走 LOD 之外的高模，修正为 `null`，不受影响。
+
+**26.2+ 可行性：可行，且改动量相同**
+- `MuzzleFlashRender` 的捕获块（`muzzleFlashStartMark` 里的 normal/pose）在 1.21.11、26.1.2、26.2、26.3 中都存在且结构相同；`GunDisplayInstance` 的 LOD 创建块和 `GunModelObject` 也一致。
+- 每个分支只需同样三处：加字段/方法、LOD 创建后挂钩、捕获时应用。26.2 之前改过的“提交阶段直接提交”与这个修正互不冲突（修正发生在捕获矩阵上）。
+- 26.2/26.3 的 LOD 同样参与第三人物渲染，因此移植后同样受益。
+
+**未做/待确认**
+- 未实机验证；枪包 LOD 数据本身仍不齐，代码以高模为基准，改包数据后修正会自动跟随。
+- 改动未提交，等你 review；文档已同步（[functional-renderers.md](docs/architecture/client/render/functional-renderers.md)、[TODO.md](docs/architecture/client/render/TODO.md)）。
+- 其他版本尚未改，等你确认是否按上面方式移植。

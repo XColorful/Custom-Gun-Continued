@@ -19,12 +19,14 @@ import dev.xcolorful.customgun.core.api.item.IGun;
 import dev.xcolorful.customgun.core.api.item.attachment.AttachmentCategory;
 import dev.xcolorful.customgun.core.api.item.attachment.MagazineCategory;
 import dev.xcolorful.customgun.core.api.resource.assets.model.bedrock.geometry.NodeName;
+import dev.xcolorful.customgun.core.api.resource.assets.model.bedrock.geometry._BoneTag;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -92,6 +94,15 @@ public class GunModelObject extends AnimatedModelObject implements IGunModelObje
      * 枪口火焰定位组
      */
     @Nullable List<BedrockPart> muzzleFlashPosPath;
+    /**
+     * LOD 模型的枪口火焰位置修正（模型空间）
+     * <ul>
+     *     <li>默认枪包多把枪的 LOD 模型 {@code muzzle_flash} 骨骼与高模不齐（见 docs 的「枪口火焰」已知问题）</li>
+     *     <li>记录「LOD 骨骼 → 高模骨骼」的模型空间修正矩阵，渲染火焰时补上</li>
+     *     <li>高模模型为 null</li>
+     * </ul>
+     */
+    private @Nullable Matrix4f muzzleFlashCorrection;
     /*
      * 根组
      * @deprecated 跟父类重复了
@@ -234,6 +245,9 @@ public class GunModelObject extends AnimatedModelObject implements IGunModelObje
     @Override public @Nullable List<BedrockPart> getMuzzleFlashPosPath() {
         return this.muzzleFlashPosPath;
     }
+    @Override public @Nullable Matrix4f getMuzzleFlashCorrection() {
+        return this.muzzleFlashCorrection;
+    }
     @Override public @Nullable List<BedrockPart> getScopePosPath() {
         return this.scopePosPath;
     }
@@ -265,9 +279,37 @@ public class GunModelObject extends AnimatedModelObject implements IGunModelObje
         return this.renderHand;
     }
 
+    @Override public void setMuzzleFlashCorrection(@Nullable Matrix4f correction) {
+        this.muzzleFlashCorrection = correction;
+    }
     @Override public void setRenderHand(boolean renderHand) {
         this.renderHand = renderHand;
     }
+
+    /**
+     * 计算 LOD 枪口火焰的模型空间修正：LOD 的 {@link _BoneTag.Node#MUZZLE_FLASH_ORIGIN} 骨骼 → 高模骨骼
+     * <ul>
+     *     <li>两模型的定位组（{@link _BoneTag.Node#THIRD_PERSON_HAND_ORIGIN} 等）在模型空间重合，直接按骨骼路径求差即可</li>
+     *     <li>任一模型缺 {@link _BoneTag.Node#MUZZLE_FLASH_ORIGIN} 时返回 {@code null}</li>
+     * </ul>
+     */
+    public static @Nullable Matrix4f computeMuzzleFlashCorrection(@NotNull GunModelObject highPoly, @NotNull GunModelObject lod) {
+        @Nullable Matrix4f high = modelSpaceMatrix(highPoly.getMuzzleFlashPosPath());
+        @Nullable Matrix4f lodMatrix = modelSpaceMatrix(lod.getMuzzleFlashPosPath());
+        if (high == null || lodMatrix == null) return null;
+
+        return new Matrix4f(lodMatrix).invert().mul(high);
+    }
+    private static @Nullable Matrix4f modelSpaceMatrix(@Nullable List<BedrockPart> path) {
+        if (path == null) return null;
+
+        PoseStack poseStack = new PoseStack();
+        for (int i = 0; i < path.size(); i++) {
+            path.get(i).translate_rotate_scale(poseStack);
+        }
+        return new Matrix4f(poseStack.last().pose());
+    }
+
     // --------IGunModelObjectRender--------
 
     @Override

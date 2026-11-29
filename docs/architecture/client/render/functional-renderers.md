@@ -27,11 +27,11 @@
 
 `MuzzleFlashRender` 绑定到 `muzzle_flash_origin` 节点。开火时 `onShoot()` 记录时间戳和随机旋转角，之后 50ms 内用两层 `SlotModel`（平面模型）渲染：先半透明背景层，再加性混合发光层。开火时间戳由 `GUN_FIRE_EVENT` 写入（见 [枪械附加变换模块](./gun-render-addons.md)）。渲染前检查枪口配件是否抑制火焰（消音器），并只在 `isSelf` 为 true（第一人称或本地玩家自己的枪）时渲染。
 
-> **已知问题（Issue TODO，2026-11-29）：第三人称枪口火焰偏低。**
-> 第三人称默认走 LOD（`render/GunLodRenderDistance = 0` 表示「总是低模」），而默认枪包 LOD 模型的 `muzzle_flash` 骨骼与自身枪管不齐：
-> `tacz:ak47` 的 LOD 节点比枪管低约 4.4 bedrock 单位（≈0.27 格），高模节点是齐的；其它枪的偏移方向和大小也各不相同。
-> 第一人称绕过 LOD，因此只影响第三人称；把 `GunLodRenderDistance` 设为 5 等正值即恢复正常。
-> 修复方向：修正枪包 LOD 的 `muzzle_flash` 节点（首选），或让本地玩家的第三人称不使用 LOD。
+> **LOD 修正（2026-11-29）**：第三人称默认走 LOD（`render/GunLodRenderDistance = 0` 表示「总是低模」），
+> 而默认枪包多把枪的 LOD 模型 `muzzle_flash` 骨骼与高模不齐：`tacz:ak47` 低约 4.4 bedrock 单位（≈0.27 格），
+> 其它枪的 X / Y / Z 也各有偏差（两模型的定位组节点完全一致）。
+> `GunDisplayInstance#resetCache` 按两模型的 `muzzle_flash` 骨骼路径算出模型空间修正（`GunModelObject#computeMuzzleFlashCorrection`），
+> `MuzzleFlashRender` 捕获火焰位姿时补上；第一人称绕过 LOD，不受影响。枪包侧仍建议修正 LOD 数据，代码修正以高模为准、会跟随数据变化。
 
 ## 抛壳
 

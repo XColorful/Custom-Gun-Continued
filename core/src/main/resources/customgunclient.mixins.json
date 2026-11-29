@@ -9,9 +9,11 @@
     "gui.AbstractButtonMixin",
     "model.HumanoidModelMixin",
     "model.PlayerModelMixin",
+    "model.RenderLayerAccessor",
     "pack.PackMixin",
     "renderer.EntityHitboxDebugRendererMixin",
     "renderer.GameRendererMixin",
+    "renderer.GunItemPoseCorrection",
     "renderer.ItemInHandLayerMixin",
     "renderer.ItemInHandRendererMixin",
     "sound.SoundManagerMixin"

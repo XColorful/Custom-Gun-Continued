@@ -99,7 +99,7 @@ public class MuzzleFlashRender implements IModelComponentRenderer {
         ItemStack muzzleItem = this.gunModelObject.getCurrentAttachmentItem().get(AttachmentCategory.MUZZLE);
         @Nullable IAttachment iAttachment = IAttachmentGetter.fromItemStack(muzzleItem);
         if (iAttachment == null) {
-            renderMuzzleFlash(poseStack, currentTimeMillis, gunModelObject, muzzleFlashDisplay);
+            renderMuzzleFlash(poseStack, currentTimeMillis, muzzleFlashDisplay, light, overlay);
             return;
         }
 
@@ -116,19 +116,20 @@ public class MuzzleFlashRender implements IModelComponentRenderer {
             if (fireSoundType.isMuzzleFlashSuppressed()) return;
         }
 
-        this.renderMuzzleFlash(poseStack, currentTimeMillis, gunModelObject, muzzleFlashDisplay);
+        this.renderMuzzleFlash(poseStack, currentTimeMillis, muzzleFlashDisplay, light, overlay);
     }
 
     private void renderMuzzleFlash(PoseStack poseStack,
                                           long currentTimeMillis,
-                                          GunModelObject gunModelObject,
-                                          _MuzzleFlashDisplay muzzleFlashDisplay) {
+                                          _MuzzleFlashDisplay muzzleFlashDisplay,
+                                          int light, int overlay) {
         if (State.muzzleFlashStartMark) {
             State.muzzleFlashNormal = new Matrix3f(poseStack.last().normal());
             State.muzzleFlashPose = new Matrix4f(poseStack.last().pose());
         }
-        gunModelObject.delegateRender((_poseStack, _vertexConsumer, _transformType, light, overlay) ->
-                this.doRender(light, overlay, currentTimeMillis, muzzleFlashDisplay));
+        // 26.2 的委托在 flush 阶段执行，那时收集器已清空、追加的提交也不会进入本帧；
+        // 直接在 submit 阶段提交，此时 FirstPersonArmHelper 的收集器仍然有效
+        this.doRender(light, overlay, currentTimeMillis, muzzleFlashDisplay);
     }
     private void doRender(int light, int overlay, long currentTimeMillis, _MuzzleFlashDisplay muzzleFlashDisplay) {
         if (State.muzzleFlashNormal == null || State.muzzleFlashPose == null) return;

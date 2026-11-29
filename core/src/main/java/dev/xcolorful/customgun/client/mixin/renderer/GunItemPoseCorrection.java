@@ -2,6 +2,7 @@ package dev.xcolorful.customgun.client.mixin.renderer;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.xcolorful.customgun.client.input.player.DebugKey;
 import dev.xcolorful.customgun.client.mixin.model.RenderLayerAccessor;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
@@ -56,6 +57,7 @@ public class GunItemPoseCorrection {
         if ( // 手持枪械检查
                 itemStack.isEmpty()
                 || IGunGetter.fromItemStack(itemStack) == null
+                || !DebugKey.enableGunItemPoseCorrection
         ) return;
 
         if ( // 仅修正第三人称手持渲染

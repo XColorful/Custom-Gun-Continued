@@ -2,25 +2,27 @@ package dev.xcolorful.customgun.client.compat.emf;
 
 import dev.xcolorful.customgun.CustomGun;
 
-import java.lang.reflect.Field;
-import java.util.List;
+import java.lang.reflect.Method;
 import java.util.function.Function;
 
 /**
  * (黑魔法)
  * <ul>
- *     <li>反射访问第三方内部实现，避免引入编译期依赖</li>
+ *     <li>反射访问第三方公开 API，避免引入编译期依赖</li>
  *     <li>利用泛型擦除绕过编译期泛型约束</li>
  *     <li>利用 Lambda 的参数无关性适配第三方函数接口</li>
  *     <li>通过运行时动态注册监听器注入行为</li>
+ *     <li>走 {@code EMFAnimationApi#registerPauseCondition}：EMF 3.0.x（1.20.2）与 3.3.x（1.20.1）都有，
+ *         而 3.3.x 内部的 {@code EMFAnimationPauseHandler} 3.0.x 并不存在</li>
+ *     <li>注册失败只记录日志并停用兼容，不能让异常打断客户端初始化</li>
  * </ul>
  */
 public class EntityModelFeaturesCompat {
 
     public static final String MOD_ID = "entity_model_features";
 
-    private static final String PAUSE_HANDLER_CLASS = "traben.entity_model_features.utils.EMFAnimationPauseHandler";
-    private static final String PAUSE_LISTENERS_FIELD = "pauseListeners";
+    private static final String API_CLASS = "traben.entity_model_features.EMFAnimationApi";
+    private static final String REGISTER_PAUSE_CONDITION = "registerPauseCondition";
 
     private static boolean available = false;
     private static boolean renderingFirstPersonArm = false;
@@ -30,14 +32,14 @@ public class EntityModelFeaturesCompat {
         if (!CustomGun.getMcRegistry().isModLoaded(MOD_ID)) return;
 
         try {
-            Class<?> pauseHandler = Class.forName(PAUSE_HANDLER_CLASS);
-            Field pauseListeners = pauseHandler.getField(PAUSE_LISTENERS_FIELD);
-            @SuppressWarnings("unchecked") // 泛型擦除：List<Function<EMFEntity, Boolean>> 与 Function<Object, Boolean> 运行时具有相同的原始类型
-            List<Function<Object, Boolean>> listeners = (List<Function<Object, Boolean>>) pauseListeners.get(null);
-            listeners.add(entity -> renderingFirstPersonArm);
+            Class<?> api = Class.forName(API_CLASS);
+            Method registerPauseCondition = api.getMethod(REGISTER_PAUSE_CONDITION, Function.class);
+            // 泛型擦除：EMF 声明的是 Function<EMFEntity, Boolean>，与 Function<Object, Boolean> 运行时原始类型相同
+            Function<Object, Boolean> condition = entity -> renderingFirstPersonArm;
+            registerPauseCondition.invoke(null, condition);
             available = true;
-        } catch (ReflectiveOperationException e) {
-            throw new RuntimeException("Failed to initialize Entity Model Features compatibility", e);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            CustomGun.LOGGER.error("Failed to initialize Entity Model Features compatibility, first-person arm animation pause disabled", e);
         }
     }
 

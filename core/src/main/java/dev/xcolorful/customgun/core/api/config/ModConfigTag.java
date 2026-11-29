@@ -25,6 +25,24 @@ public class ModConfigTag {
     // AmmoConfig
     public static final String ammo_path = "ammo";
 
+    public static final String passThroughBlocks_path = "PassThroughBlocks";
+    public static final String passThroughBlocks_comment = "Those blocks that the ammo can pass through";
+
+    public static final String destroyGlass_path = "DestroyGlass";
+    public static final String destroyGlass_comment = "Whether a ammo can break the glass";
+
+    public static final String globalBulletSpeedModifier_path = "GlobalBulletSpeedModifier";
+    public static final String[] globalBulletSpeedModifier_comment = new String[]{
+            "Global bullet speed modifier, the init speed of the bullet will be multiplied by this value.",
+            "This is to compensate the side effects introduced while fixing the shooter variable input issue"
+    };
+
+    public static final String igniteBlock_path = "IgniteBlock";
+    public static final String igniteBlock_comment = "Whether a ammo can ignite the block";
+
+    public static final String igniteEntity_path = "IgniteEntity";
+    public static final String igniteEntity_comment = "Whether a ammo can ignite the entity";
+
     public static final String explosiveAmmoDestroysBlock_path = "ExplosiveAmmoDestroysBlock";
     public static final String explosiveAmmoDestroysBlock_comment = "Warning: Ammo with explosive properties can break blocks";
 
@@ -36,24 +54,6 @@ public class ModConfigTag {
 
     public static final String explosiveAmmoVisibleDistance_path = "ExplosiveAmmoVisibleDistance";
     public static final String explosiveAmmoVisibleDistance_comment = "The distance at which the explosion effect can be seen";
-
-    public static final String passThroughBlocks_path = "PassThroughBlocks";
-    public static final String passThroughBlocks_comment = "Those blocks that the ammo can pass through";
-
-    public static final String destroyGlass_path = "DestroyGlass";
-    public static final String destroyGlass_comment = "Whether a ammo can break the glass";
-
-    public static final String igniteBlock_path = "IgniteBlock";
-    public static final String igniteBlock_comment = "Whether a ammo can ignite the block";
-
-    public static final String igniteEntity_path = "IgniteEntity";
-    public static final String igniteEntity_comment = "Whether a ammo can ignite the entity";
-
-    public static final String globalBulletSpeedModifier_path = "GlobalBulletSpeedModifier";
-    public static final String[] globalBulletSpeedModifier_comment = new String[]{
-            "Global bullet speed modifier, the init speed of the bullet will be multiplied by this value.",
-            "This is to compensate the side effects introduced while fixing the shooter variable input issue"
-    };
 
     // OtherConfig
     public static final String other_path = "other";

@@ -44,7 +44,7 @@ public class GunItem extends Item implements IGun, GunDataAccessor {
     // --------
     // 可用于Forge IClientItemExtensions#getArmPose
     /**
-     * 第三人称持枪手臂使用原版弩蓄满姿态
+     * 第三人称主手持枪手臂使用原版弩蓄满姿态
      * <ul>
      *     原版
      *     <li>{@code AvatarRenderer} 会在 {@code setupAnim} 前读取该值，把手臂写成弩蓄满<</li>
@@ -55,10 +55,16 @@ public class GunItem extends Item implements IGun, GunDataAccessor {
      *     <li>FA 玩家包通过比对 {@code right_arm} 的 rx/ry 识别弩蓄满（{@code varb.rcrossbow_hold}）</li>
      *     <li>这个原版姿态可以被它自动接管，不需要额外资源包</li>
      * </ul>
+     * <ul>
+     *     副手
+     *     <li>副手枪械由 {@code HumanoidOffhandRender} 按固定姿态挂在背后渲染，不跟随手臂</li>
+     *     <li>用弩蓄满只会让空着的副手摆出持弩姿势，所以返回 {@link HumanoidModel.ArmPose#EMPTY}</li>
+     * </ul>
      */
     public static HumanoidModel.ArmPose getArmPose(ItemStack gunItem,
                                                    LivingEntity livingEntity, InteractionHand hand) {
-        return HumanoidModel.ArmPose.CROSSBOW_HOLD;
+        return hand == InteractionHand.MAIN_HAND ? HumanoidModel.ArmPose.CROSSBOW_HOLD
+                : HumanoidModel.ArmPose.EMPTY;
     }
 
     // --------Item--------

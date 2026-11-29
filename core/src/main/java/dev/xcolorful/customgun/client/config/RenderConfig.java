@@ -20,6 +20,7 @@ public class RenderConfig {
     public static IModConfigSpec<Integer> GUN_DESCRIPTION_WIDTH;
     public static IModConfigSpec<Boolean> APPEND_RESOURCE_LOCATION_IN_TOOLTIP;
 
+    public static IModConfigSpec<Boolean> HIDE_SURROUNDING_GUN;
     public static IModConfigSpec<Boolean> ENABLE_LASER_FADE_OUT;
     public static IModConfigSpec<Integer> BULLET_HOLE_PARTICLE_LIFE;
     public static IModConfigSpec<Double> BULLET_HOLE_PARTICLE_FADE_THRESHOLD;
@@ -67,6 +68,9 @@ public class RenderConfig {
         builder.addComment(ClientModConfigTag.appendResourceLocationInTooltip_comment);
         APPEND_RESOURCE_LOCATION_IN_TOOLTIP = builder.addConfig(ClientModConfigTag.appendResourceLocationInTooltip_path, true);
         ENABLE_RESOURCE_LOCATION_IN_TOOLTIP = APPEND_RESOURCE_LOCATION_IN_TOOLTIP;
+
+        builder.addComment(ClientModConfigTag.hideSurroundingGun_comment);
+        HIDE_SURROUNDING_GUN = builder.addConfig(ClientModConfigTag.hideSurroundingGun_path, true);
 
         builder.addComment(ClientModConfigTag.enableLaserFadeOut_comment);
         ENABLE_LASER_FADE_OUT = builder.addConfig(ClientModConfigTag.enableLaserFadeOut_path, true);

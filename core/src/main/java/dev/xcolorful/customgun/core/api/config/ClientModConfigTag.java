@@ -30,32 +30,23 @@ public class ClientModConfigTag {
     // RenderConfig
     public static final String render_path = "render";
 
-    public static final String enableLaserFadeOut_path = "EnableLaserFadeOut";
-    public static final String enableLaserFadeOut_comment = "Whether or not apply fadeout effect on the laser beam. Close this may improve laser performance under some shaders";
-
     public static final String gunLodRenderDistance_path = "GunLodRenderDistance";
     public static final String gunLodRenderDistance_comment = "How far to display the lod model, 0 means always display";
 
     public static final String disableGunTilting_path = "DisableGunTilting";
     public static final String disableGunTilting_comment = "Whether to disable gun tilting while crouching";
 
-    public static final String bulletHoleParticleLife_path = "BulletHoleParticleLife";
-    public static final String bulletHoleParticleLife_comment = "The existence time of bullet hole particles, in tick";
+    public static final String enableFirstPersonBulletTracer_path = "EnableFirstPersonBulletTracer";
+    public static final String enableFirstPersonBulletTracer_comment = "Whether to render the first-person bullet tracer";
 
-    public static final String bulletHoleParticleFadeThreshold_path = "BulletHoleParticleFadeThreshold";
-    public static final String bulletHoleParticleFadeThreshold_comment = "The threshold for fading out when rendering bullet hole particles";
+    public static final String renderFirstPersonInvisibleArm_path = "RenderFirstPersonInvisibleArm";
+    public static final String renderFirstPersonInvisibleArm_comment = "Whether to render the first-person arm while invisible";
 
     public static final String replaceVanillaCrosshair_path = "ReplaceVanillaCrosshair";
     public static final String replaceVanillaCrosshair_comment = "Whether to replace the vanilla crosshair when holding a gun";
 
     public static final String crosshairType_path = "CrosshairType";
     public static final String crosshairType_comment = "The crosshair when holding a gun";
-
-    public static final String hitMarkerStartPosition_path = "HitMarketStartPosition";
-    public static final String hitMarkerStartPosition_comment = "The starting position of the hit marker";
-
-    public static final String headShotDebugHitbox_path = "HeadShotDebugHitbox";
-    public static final String headShotDebugHitbox_comment = "Whether or not to display the head shot's hitbox";
 
     public static final String enableGunHUD_path = "EnableGunHUD";
     public static final String enableGunHUD_comment = "Whether to display the gun's HUD";
@@ -66,6 +57,36 @@ public class ClientModConfigTag {
     public static final String forceDisplayGunHUD_path = "ForceDisplayGunHUD";
     public static final String forceDisplayGunHUD_comment = "Whether to force the gun's HUD to be displayed";
 
+    public static final String enableShooterOperationHUD_path = "EnableShooterOperationHUD";
+    public static final String enableShooterOperationHUD_comment = "Whether to display the shooter operation's HUD";
+
+    public static final String gunDescriptionWidth_path = "GunDescriptionWidth";
+    public static final String gunDescriptionWidth_comment = "The maximum width of each line of the gun description in the item tooltip";
+
+    public static final String appendResourceLocationInTooltip_path = "AppendResourceLocationInTooltip";
+    public static final String appendResourceLocationInTooltip_comment = "Whether to append resource location after gunpack information in tooltips";
+
+    public static final String hideSurroundingGun_path = "HideSurroundingGun";
+    public static final String hideSurroundingGun_comment = "Whether to hide offhand and hotbar guns";
+
+    public static final String enableLaserFadeOut_path = "EnableLaserFadeOut";
+    public static final String enableLaserFadeOut_comment = "Whether or not apply fadeout effect on the laser beam. Close this may improve laser performance under some shaders";
+
+    public static final String bulletHoleParticleLife_path = "BulletHoleParticleLife";
+    public static final String bulletHoleParticleLife_comment = "The existence time of bullet hole particles, in tick";
+
+    public static final String bulletHoleParticleFadeThreshold_path = "BulletHoleParticleFadeThreshold";
+    public static final String bulletHoleParticleFadeThreshold_comment = "The threshold for fading out when rendering bullet hole particles";
+
+    public static final String disableMovementAttributeFov_path = "DisableMovementAttributeFov";
+    public static final String disableMovementAttributeFov_comment = "Disable the FOV effect from the movement speed attribute while holding a gun";
+
+    public static final String hitMarkerStartPosition_path = "HitMarketStartPosition";
+    public static final String hitMarkerStartPosition_comment = "The starting position of the hit marker";
+
+    public static final String headShotDebugHitbox_path = "HeadShotDebugHitbox";
+    public static final String headShotDebugHitbox_comment = "Whether or not to display the head shot's hitbox";
+
     public static final String killAmountEnable_path = "KillAmountEnable";
     public static final String killAmountEnable_comment = "Whether or not to display the kill amount";
 
@@ -75,29 +96,11 @@ public class ClientModConfigTag {
     public static final String targetRenderDistance_path = "TargetRenderDistance";
     public static final String targetRenderDistance_comment = "The farthest render distance of the target, including minecarts type";
 
-    public static final String enableFirstPersonBulletTracer_path = "EnableFirstPersonBulletTracer";
-    public static final String enableFirstPersonBulletTracer_comment = "Whether to render the first-person bullet tracer";
-
-    public static final String renderFirstPersonInvisibleArm_path = "RenderFirstPersonInvisibleArm";
-    public static final String renderFirstPersonInvisibleArm_comment = "Whether to render the first-person arm while invisible";
-
-    public static final String enableShooterOperationHUD_path = "EnableShooterOperationHUD";
-    public static final String enableShooterOperationHUD_comment = "Whether to display the shooter operation's HUD";
-
-    public static final String gunDescriptionWidth_path = "GunDescriptionWidth";
-    public static final String gunDescriptionWidth_comment = "The maximum width of each line of the gun description in the item tooltip";
-
     public static final String autoSelectGunSmithTableFilter_path = "AutoSelectGunSmithTableFilter";
     public static final String autoSelectGunSmithTableFilter_comment = "Whether or not to automatically select the gun smith table's held item filter when opening it with a gun, attachment or ammo in main hand";
 
     public static final String damageCounterResetTime_path = "DamageCounterResetTime";
     public static final String damageCounterResetTime_comment = "Max time the damage counter will reset";
-
-    public static final String disableMovementAttributeFov_path = "DisableMovementAttributeFov";
-    public static final String disableMovementAttributeFov_comment = "Disable the FOV effect from the movement speed attribute while holding a gun";
-
-    public static final String appendResourceLocationInTooltip_path = "AppendResourceLocationInTooltip";
-    public static final String appendResourceLocationInTooltip_comment = "Whether to append resource location after gunpack information in tooltips";
 
     public static final String blockEntityTranslucent_path = "EnableBlockEntityTranslucent";
     public static final String blockEntityTranslucent_comment = "Enable translucent while render block entity or not. Enable this option will result in ADDITIONAL PERFORMANCE OVERHEAD";

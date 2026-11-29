@@ -215,6 +215,11 @@ Compiles clean. I notice two docs changes in the working tree that I did not mak
 
 # 
 
+[fork2](#fork2)
+[fork3](#fork3)
+
+# fork2
+
 ```
 看一下26.2里ClientRenderHelper延迟渲染是否也用现在的方式包住来兼容EMF，如果不是就在1.20.1里说明
 ```
@@ -311,3 +316,355 @@ collector.submitCustomGeometry(matrixStack, bakedRenderType, (pose, vertexConsum
 ## 1.20.1 的说明已更新
 
 [ClientRenderHelper.java:216](core/src/main/java/dev/xcolorful/customgun/client/util/ClientRenderHelper.java:216) 的 `[26.2, )` 注释已改为上面核实后的结论（flush 时 `EMFState.state()` 为 null、暂停监听不生效、需要在 submit 阶段先消耗守卫）。26.2 工作树未改动。
+
+# fork3
+
+```
+看一下DefaultShooterAnimator在有第三人称玩家动画的时候是否会干扰EMF的手部动画？
+能否获取是否有第三人称玩家动画的信息并提前取消内置动画或覆盖？
+```
+
+# 
+
+I'll trace `DefaultShooterAnimator` and how it writes player poses in third person, then check the detection points for an active third-person player animation.
+
+Key finding: `ShooterAnimationManager` already skips `DefaultShooterAnimator` when the addon's `playAnimation` returns true. Let me read the injection point and the addon's takeover logic.
+
+Now let me check EMF's per-part "is this animated by EMF" API, which is the cleanest detection point.
+
+`isSetByAnimation` is never set in 3.3.12, so `isModelPartAnimatedByEMF` is unreliable. Let me confirm the model-level API and the render/reset ordering.
+
+## 结论
+
+**有 addon 的第三人称动画时，`DefaultShooterAnimator` 已经被跳过了**，不会干扰 EMF；只有 EMF 时，它仍会写手臂，但 EMF 在部件渲染期会覆盖掉，最终画面以 EMF 为准。
+
+## 实际调用链
+
+1. [HumanoidModelMixin.java:28](core/src/main/java/dev/xcolorful/customgun/client/mixin/model/HumanoidModelMixin.java:28)：`HumanoidModel#setupAnim` 的 TAIL 调 `setRotationAnglesHead`；`ageInTicks == 0`（第一人称）直接返回。
+2. [ShooterAnimationManager.java:96](core/src/main/java/dev/xcolorful/customgun/client/animation/shooter/ShooterAnimationManager.java:96)：
+
+```java
+if (PlayerAnimatorCompat.playAnimation(entityIn, gunDisplayInstance, limbSwingAmount)) return;
+this.playVanillaAnimation(...);   // ← DefaultShooterAnimator / AddonShooterAnimator
+```
+
+addon 的 `PlayerAnimatorCompatMixin` 在枪有 `player_animator` 数据时 `setReturnValue(true)`，所以**内置动画这一行根本不会执行**。这一层已经是“有第三人称玩家动画就取消内置”的现成机制。
+
+3. 只有 EMF（没装 addon，或该枪没有 addon 动画）时：`playVanillaAnimation` 执行，`DefaultShooterAnimator` 在 `setupAnim` 末尾写 `right_arm/left_arm` 的 x/y/zRot（[DefaultShooterAnimator.java:41](core/src/main/java/dev/xcolorful/customgun/client/animation/shooter/animator/DefaultShooterAnimator.java:41)）。
+4. EMF 的 `EMFModelPartWithState#render` 在每次绘制部件前跑 `root.animate()`，按 JPM 写 `right_arm/left_arm/torso/head`。它在 `setupAnim` **之后**，所以覆盖了内置动画的手臂。
+
+补充一点：`AddonShooterAnimator` 只是替换了 `DEFAULT` 分类并**委托给** `DefaultShooterAnimator.INSTANCE.animateShooter`；所以“addon 装了但该枪没动画数据”时，内置姿态仍会生效，这是有意的回退。
+
+**会不会干扰 EMF**：
+
+- FA 玩家包（`right_arm.*` / `left_arm.*` 都有通道）→ 内置的手臂写被完整覆盖，**不可见**。
+- 如果某个 CEM 包只动腿、不动手臂 → 内置的举枪姿态会保留下来。这是唯一会“混进”EMF 结果的情况。
+- `DefaultShooterAnimator` 只写三轴旋转，不写 `tx/ty/tz`、也不写 `head/body`，所以不会污染 EMF 的输入变量。
+
+## 能否检测并提前取消
+
+可以，但要选对 API：
+
+- **addon 的第三人称动画**：`PlayerAnimatorCompat.playAnimation(...)` 的返回值就是“是否接管”，现成可用；如果只想要查询而不播放，addon 侧有 `AnimationManager.hasPlayerAnimator3rd(display)`（core 的 `hasPlayerAnimator3rd` 目前是废弃 stub）。
+- **EMF 的玩家动画**：用 **model 级** `EMFAnimationApi.isModelAnimatedByEMF(EntityModel<?>)`（或 `isModelCustomizedByEMF`）。
+   - 不要用 `isModelPartAnimatedByEMF(ModelPart)`：我在 3.3.12 的 jar 里核对过，它依赖的 `isSetByAnimation` 只在构造器里置 `false`，全 jar 没有任何写入点，**永远返回 false**。
+   - 该 API 需要 model 实例；`HumanoidModelMixin` 里的 `this` 就是它（`PlayerModel`），可以传进去。
+   - 反射每帧调用一次 `Method.invoke`，建议在 `EntityModelFeaturesCompat` 里按 model 实例缓存（`WeakHashMap` 或资源重载时清空），避免每实体每帧反射。
+
+**落地位置**：检查要放在 `playVanillaAnimation` 之前，而不是 `setRotationAnglesHead` 开头——否则会连 addon 的 `playAnimation` / `stopAllAnimation` 一起跳过，导致停止持枪后 playerAnimator 图层残留。
+
+因为 `IShooterAnimationManager#setRotationAnglesHead` 目前没有 model 参数，需要加一个带 `EntityModel<?>` 的重载（给旧签名一个 default 委托即可），由 `HumanoidModelMixin` 调用新重载。
+
+## 取消还是覆盖
+
+建议**取消内置**（让 EMF 赢）：覆盖需要在内置写完之后再抢回手臂，而 EMF 是渲染期写入，只能像第一人称那样暂停 EMF 或事后重写，代价大且会把 EMF 的腿部也一起影响。取消的代价是：EMF + 只动腿的 CEM 包会失去内置举枪姿态——对 FA 包没有影响。
+
+需要的话我按这个方案加：`EntityModelFeaturesCompat.isModelAnimatedByEMF`（带缓存）+ `IShooterAnimationManager` 的 model 重载 + 在 `playVanillaAnimation` 前跳过。
+
+# 
+
+```
+目前测试环境是不装CGC Animation Addon的
+测试下来冲刺时：
+- 举剑没有抬手
+- 举蓄满的弩会抬手
+- 举弓（没蓄力）没有抬手
+- 举枪时镜头不动时保持抬手，当转动镜头时会手掉下去然后恢复，转的快的时候可能会抖得多一点
+
+排查下原因，是否需要取消DefaultShooterAnimator，或者能否直接让持枪时直接用弩蓄满时的手部动画
+```
+
+# 
+
+I'll inspect FA's third-person arm formulas to see whether EMF explains the "drop on camera rotation" behavior.
+
+FA's idle arm formula has `headyaw_speed`/`headpitch_speed`/`headyaw_drag` terms — that matches the "drop on camera rotation". Let me confirm how EMF applies these (absolute vs relative to the vanilla pose), since the charged-crossbow pose still shows.
+
+The third-person arm formulas matter here. Let me check the sprint/idle variables and head-speed definitions in FA's pack.
+
+Let me check FA's equipment animation (item-holding arm poses), which could explain a raised gun arm under EMF.
+
+Let me verify on 1.20.1 that the third-person model render actually dispatches through EMF's overridden 8-arg `render` (which is what runs `root.animate()`).
+
+Let me verify in the actual 3.3.12 jar that the part `render` triggers EMF's animation (this decides whether EMF overwrites the setup-time arm pose on 1.20.1).
+
+This behavior pattern suggests EMF's player *animation* may not actually be running (only its model). Let me check the test logs for EMF animation errors.
+
+The applier's semantics (set vs add) decide whether EMF preserves the vanilla crossbow pose. Let me check it in 3.3.12.
+
+DefaultShooterAnimator tracks `head.yRot`; let me confirm what `netHeadYaw` is relative to in 1.20.1 (body lag is the suspected transient source).
+
+# 
+
+```
+看下像dev.xcolorful.cgctactical.core.item.throwable.ThrowableItem这样加个UseAnim.CROSSBOW再让手持枪械的时候始终是使用状态是否能自动适配动画？
+以及这个做法是否有更好的兼容性？
+```
+
+# 
+
+You've sent a follow-up; I'll fold it in. Let me look at the addon's `ThrowableItem` and how CGC's gun item currently exposes use state.
+
+Let me verify whether vanilla's arm-pose selection keys off `getUseAnimation()` or the item identity, and what `isUsingItem` affects.
+
+`getArmPose` keys off `UseAnim` for the *using* case but yields `CROSSBOW_CHARGE`, not `CROSSBOW_HOLD`. Let me confirm the side effects of `isUsingItem` on speed/sprinting, and how CGC's gun item exposes client extensions.
+
+Let me confirm the `getArmPose` structure and the `isUsingItem` side effects (sprint/rotation) in 1.20.1.
+
+Let me confirm the sprint gate, the `CROSSBOW_HOLD` two-handed flag, and the Forge `getArmPose` signature.
+
+Let me confirm the charge-vs-hold difference to be precise.
+
+## 直接回答：`UseAnim.CROSSBOW` + 常驻“使用中”不行，兼容性反而最差
+
+### 1. 它拿不到“蓄满”姿态，拿到的是“拉弩中”
+
+1.20.1 的 `PlayerRenderer#getArmPose`（`PlayerRenderer.java:103-145`）只在 `getUsedItemHand() == hand && getUseItemRemainingTicks() > 0` 时读 `UseAnim`：
+
+```java
+if (useanim == UseAnim.CROSSBOW && hand == player.getUsedItemHand()) {
+    return HumanoidModel.ArmPose.CROSSBOW_CHARGE;   // 不是 HOLD
+}
+...
+} else if (!swinging && stack.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(stack)) {
+    return HumanoidModel.ArmPose.CROSSBOW_HOLD;      // 要求真的是 CrossbowItem
+}
+```
+
+所以自定义枪：
+
+- 就算常驻 `isUsingItem`，也只能命中 `CROSSBOW_CHARGE`，走 `AnimationUtils.animateCrossbowCharge`——按 `getTicksUsingItem()/25` 从“拉弩”插值到接近满，姿态 `yRot=-0.8`，和真正的 `CROSSBOW_HOLD`（`yRot=-0.3+head.yRot`、`xRot=-π/2+head.xRot+0.1`）不是一套。
+- 想走 `HOLD` 分支必须 `item instanceof CrossbowItem`，自定义 `GunItem` 做不到。
+
+### 2. “常驻使用状态”会直接破坏玩法
+
+`isUsingItem()` 不是随便设的客户端标志，它是服务端同步的 `startUsingItem` 状态。常驻会产生这些硬副作用（1.20.1 实测代码）：
+
+- `LocalPlayer.aiStep`：`isUsingItem` 时 `leftImpulse *= 0.2F; forwardImpulse *= 0.2F` → **移速只剩 20%**。
+- `LocalPlayer.canStartSprinting()`：要求 `!this.isUsingItem()` → **不能起跑**。你测试的正是“冲刺时”，这一条就等于判死刑。
+- `LivingEntity.updateUsingItem` 每 tick 调 `onUseTick`，切物品/松手调 `releaseUsing`；和射击的右键逻辑、盾牌、其他 mod 的 `isUsingItem` 判断全都会打架。
+- 服务端/其他玩家也要同步，否则第三人称看不到；而客户端单方面“常驻使用”又会被服务端纠正。
+
+所以这个做法**兼容性最差**，不建议。
+
+## 更好的做法：`IClientItemExtensions#getArmPose`
+
+CGC 的枪已经在 `forge-compat/.../GunItemMixin.java:29-37` 注册了 `IClientItemExtensions`，直接加一个方法即可：
+
+```java
+@Override
+public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
+    return HumanoidModel.ArmPose.CROSSBOW_HOLD;
+}
+```
+
+- 它是 Forge 官方扩展点，`PlayerRenderer#getArmPose` 末尾（`PlayerRenderer.java:141-142`）会对**所有玩家**调用，返回 `CROSSBOW_HOLD` 后 `HumanoidModel.poseRightArm` 自动走 `AnimationUtils.animateCrossbowHold`——正好是“弩蓄满”姿态。
+- 纯客户端、per-item、**零玩法副作用**：不改 `isUsingItem`、不影响冲刺/移速/服务端/其他 mod。
+- 注意 `CROSSBOW_HOLD` 是 `twoHanded=true`（`HumanoidModel.ArmPose` 常量表），会同时摆副手。如果枪要单手，用 Forge 的 `ArmPose.create(name, false, transformer)` 定义自己的单手姿态（`HumanoidModel.java:445`），也走同一扩展点。
+
+**需要同步改一处**：`DefaultShooterAnimator` 在 `HumanoidModel.setupAnim` 的 TAIL 执行，晚于 `poseRightArm`，会把这个 `ArmPose` 覆盖掉。要让 `getArmPose` 生效，得让 CGC 在持枪时不再跑 `playVanillaAnimation`（或者只在瞄准时跑）。否则两者姿态接近，但控制权仍在 CGC 手里。
+
+## 与 EMF 的关系（关键）
+
+`getArmPose` / `UseAnim` 都只影响 **vanilla `HumanoidModel`**。EMF 的 applier 是绝对赋值（`part.xRot = value`，已核对 3.3.12 字节码），并且它在**部件渲染期**执行，晚于 `setupAnim`。所以：
+
+- 装了 EMF/FA 时，`getArmPose` 给的姿态和 `DefaultShooterAnimator` 一样都会被 EMF 覆盖，**不会因为 `is_using_item` 就自动变成弩姿**（FA 的 JPM 只把 `is_using_item` 用在长矛蓄力上）。
+- 要在 EMF 下保留这个姿态，仍然得走前面说的“持枪时暂停 EMF 对手臂部件的写入”，这是两条独立的线。
+
+## 兼容性排序
+
+1. **最好**：`IClientItemExtensions#getArmPose` 返回 `CROSSBOW_HOLD` 或自定义单手 `ArmPose`——纯客户端、无副作用、对所有玩家生效。
+2. **次之**：保留 `DefaultShooterAnimator`（它本来就是这个姿态，缺点是要自己处理站位/朝向）。
+3. **最差**：`UseAnim.CROSSBOW` + 常驻使用——拉弩姿态、锁冲刺、移速 20%、服务端同步问题。
+
+补充一点：`getArmPose` 只被 `PlayerRenderer` 查询，非玩家的人形生物（比如拿枪的僵尸）不会走它，那类实体仍需要 `DefaultShooterAnimator`。
+
+要我按方案 1 接进 `GunItemMixin`，并让 `DefaultShooterAnimator` 在持枪时让位（`getArmPose` 优先）吗？
+
+# 
+
+```
+26.2neoforge IItemExtension没有这个扩展点
+需要研究这个做法在26.2是否成立，如不成立就不再1.20.1做
+
+最理想的状态是能在原版下用弩蓄力状态+瞄准时把持枪手伸直，在EMF下能用弩动画+瞄准时抬手（可以加资源包动画）
+如果EMF不行，始终保持弩蓄力姿势也行
+
+不考虑UseAnim.CROSSBOW方案
+先看能不能检测动画并暂停DefaultShooterAnimator写入
+```
+
+# 
+
+I'll check the 26.2 NeoForge workspace for the item client-extension API, then assess the "detect animation + pause DefaultShooterAnimator" path.
+
+26.2.0.88 sources are present. Let me locate the item client-extension and arm-pose APIs.
+
+`getArmPose` does exist in 26.2 — on `IClientItemExtensions`, not `IItemExtension`. Let me confirm its source and the call order.
+
+26.2 checks the extension **first**, so it will take priority. Let me confirm the exact `IClientItemExtensions#getArmPose` signature in 26.2.
+
+26.2 does have it — on `IClientItemExtensions`, and it's consulted first. Let me confirm how an item registers client extensions in 26.2 and whether CGC's 26.2 side already does.
+
+Let me confirm the 26.2 side has the same mixin hook and `ArmPose` constants.
+
+Let me confirm the 26.2 core shares the same manager/hook and check CGC's existing client-extension abstraction.
+
+## 26.2 结论：`getArmPose` 存在，只是不在 `IItemExtension`
+
+你查的 `IItemExtension` 是 common 层；客户端专用扩展在：
+
+```java
+net.neoforged.neoforge.client.extensions.common.IClientItemExtensions
+  default HumanoidModel.@Nullable ArmPose getArmPose(LivingEntity entityLiving, InteractionHand hand, ItemStack itemStack)
+```
+
+26.2.0.88 的 `AvatarRenderer.getArmPose`（`net/minecraft/client/renderer/entity/player/AvatarRenderer.java:96-99`）**第一步**就查它，甚至排在 `isEmpty` 和 `UseAnim` 之前：
+
+```java
+var extensions = IClientItemExtensions.of(itemInHand);
+var armPose = extensions.getArmPose(avatar, hand, itemInHand);
+if (armPose != null) return armPose;
+```
+
+所以在 26.2 返回 `CROSSBOW_HOLD` 不但成立，优先级还比 1.20.1 更高（1.20.1 是在方法末尾查）。26.2 还多了一个 `IClientItemExtensions#setupModelAnimations(...)` 钩子，可以作为以后给单件物品做手臂动画的入口。
+
+注册方式两版不同，但 CGC 都已具备：
+
+- 1.20.1：`forge-compat/.../GunItemMixin.java:29` 的 `initializeClient(Consumer<IClientItemExtensions>)`。
+- 26.2：`neoforge-compat/.../NeoModItems.java:48` 的 `RegisterClientExtensionsEvent`（目前是空壳校验），在 `event.registerItem(new IClientItemExtensions(){ getArmPose... }, gunItem)` 即可。
+
+**所以不需要放弃 1.20.1。**
+
+## “检测动画并暂停 DefaultShooterAnimator 写入”：可行
+
+两版 `ShooterAnimationManager.setRotationAnglesHead` 结构一致（26.2 在 `core` 同一份），关键在两行：
+
+```java
+if (PlayerAnimatorCompat.playAnimation(...)) return;   // 第 96 行：addon/playerAnimator 已接管
+this.playVanillaAnimation(...);                        // 第 99 行：DefaultShooterAnimator
+```
+
+方案：
+
+1. `IShooterAnimationManager` 加一个带 `EntityModel<?>` 的重载（default 委托旧方法），`HumanoidModelMixin` 把 `this`（`HumanoidModel`）传进去。26.2 的 mixin 走 `setupAnim(HumanoidRenderState)`，同样是 `this`。
+2. `ShooterAnimationManager` 在第 96 行之后、第 99 行之前加：
+   ```java
+   if (EntityModelFeaturesCompat.isModelAnimatedByEMF(model)) return;
+   ```
+   这样 addon 的 `playAnimation`/`stopAllAnimation` 语义不变，只跳过内置写入。
+3. `EntityModelFeaturesCompat.isModelAnimatedByEMF(Object model)`：反射调用 EMF 的**模型级** API `EMFAnimationApi.isModelAnimatedByEMF(EntityModel<?>)`。
+    - 不要用 `isModelPartAnimatedByEMF`：3.3.12 里它依赖的 `isSetByAnimation` 初始化后从未被置 true，恒 false。
+    - 用 `WeakHashMap<EntityModel<?>, Boolean>` 按模型实例缓存，避免每帧反射；资源重载会换模型实例，缓存自然失效。
+    - EMF 未加载时返回 false，行为和现在一致。
+
+**检测语义**：`isModelAnimatedByEMF` = EMF 根模型 `hasAnimation()`（有 JPM 就是 true）。playerAnimator 那边 `playAnimation` 的返回值已经是“有没有接管”，两者合起来覆盖两类第三方动画。
+
+**代价**：EMF 接管后手臂归 EMF；若 FA 包不写手臂，才会留下 `getArmPose`/原版 `setupAnim` 的姿态。也就是说这步只解决“别打架”，不保证 EMF 下一定是弩姿。
+
+## 最理想状态怎么拼
+
+- **原版**：`getArmPose` 返回 `CROSSBOW_HOLD`（或 `ArmPose.create("GUN_HOLD", false, transformer)` 自定义单手姿态），transformer 里读 `ILivingShooter` 的瞄准进度，把“弩蓄力 → 伸直”一起做掉。这样就不再依赖 `DefaultShooterAnimator` 写玩家手臂；它只保留给非玩家的人形生物（`AvatarRenderer` 的扩展点只覆盖玩家）。
+- **EMF**：用 EMF 的公共 API `EMFAnimationApi.registerSingletonAnimationVariable(name, modid, desc, BooleanSupplier)`（反射注册，和现有 compat 同一套路）暴露两个变量，例如：
+    - `cgc_holding_gun`（是否持 CGC 枪）
+    - `cgc_aim_progress`（0~1）
+
+  然后资源包的 JPM 就能写 `if(var.cgc_holding_gun, <弩姿>, <正常>)`，并用 `cgc_aim_progress` 插值抬手。这就是你说的“EMF 下用弩动画 + 瞄准抬手（加资源包动画）”，而且完全不和 EMF 抢写入。
+- **兜底（EMF 包不做）**：用 EMF 的 `pauseCustomAnimationsForThesePartsOfEntity(player, rightArm, leftArm)`（反射）暂停 EMF 对手臂通道的写入，让 `getArmPose`/内置姿态显示，腿/身体仍归 FA。注意 EMF 的 held-item positioner 可能仍按 CEM 手臂摆枪，需要实测。
+
+## 建议顺序
+
+1. 先落 `EntityModelFeaturesCompat.isModelAnimatedByEMF` + manager 的 model 重载 + 跳过 `playVanillaAnimation`（两版同一份 core）。
+2. 再在 1.20.1 `GunItemMixin` 和 26.2 `RegisterClientExtensionsEvent` 里接 `getArmPose`（先返回 `CROSSBOW_HOLD`）。
+3. EMF 变量注册 + 资源包 JPM 作为第三阶段，决定“EMF 下瞄准抬手”是否走包。
+
+要我先做第 1、2 步吗？
+
+# 
+
+```
+需要研究下如果做资源包的话能否只覆盖手的动作（即加载PA玩家动画的同时把他资源包里手部动作用叠加的资源包给替换掉）
+可以接受没有瞄准时抬手，直接复用FA+Player-v1.1.zip的弩动画，只让动画把持枪检测为弩蓄满即可（完全不加新资源包），最好直接往这个方向做
+无EMF时也可以接受只有弩蓄满的姿态，如果可以只注册一个原版pose（甚至不是自写transformer）
+```
+
+# 
+
+I'll research the resource-pack direction. First, what FA's pack actually keys on for a crossbow-hold arm pose.
+
+This is the key finding: FA **detects the vanilla ArmPose by matching the arm values written by `setupAnim`** (`varb.rcrossbow_hold` compares `rarm_ry`/`rarm_rx` against `-0.3+head_yaw` / `-π/2+head_pitch+0.1`). Let me confirm the variable source and the full detection/capture formulas.
+
+Let me confirm `var.rarm_rx` reads the live model part (set by `setupAnim`).
+
+The key is the exact `setupAnim` ordering (walk bob vs `poseRightArm`). Let me read it, plus FA's `body_yaw`/`head_yaw`.
+
+The mechanism is confirmed: FA detects `CROSSBOW_HOLD` by matching the arm values vanilla `setupAnim` writes (`var.rarm_rx/ry` read `right_arm`). So the fix is to give the gun the vanilla crossbow pose and stop CGC overwriting the arm. Let me confirm the Forge `getArmPose` signature, then implement.
+
+The mechanism is confirmed. Implementing: give `GunItem` the vanilla `CROSSBOW_HOLD` ArmPose, and stop `DefaultShooterAnimator` from overwriting the third-person arm.
+
+Compiles. Let me verify FA's `head_yaw` convention (relative vs absolute) to be sure the vanilla pose matches its detector.
+
+`poseRightArm` does run for a non-using item, so `getArmPose` takes effect. I also see `DefaultShooterAnimator.init()` was commented out on disk — leaving that. Let me recompile and review the diff.
+
+My manager edit was reverted concurrently (the parent is editing in parallel); `DefaultShooterAnimator.init()` is commented out there instead. Let me see what changed in `DefaultShooterAnimator` and rebuild the current state.
+
+**结论：不需要新增资源包。FA+Player 的“弩姿”是按原版写入 `right_arm` 的 rx/ry 值识别的，只要让枪走原版 `CROSSBOW_HOLD`，它就会自动套用弩动画。** 已改 `GunItemMixin` 并编译通过，未提交。
+
+## 资源包覆盖问题
+
+- **不能只覆盖手部**：EMF CEM 是**文件级**加载，`assets/minecraft/emf/cem/player.jem` 及其引用的 `.jpm` 由最高优先级资源包整份胜出，没有按骨骼/通道的跨包合并。想只改手臂，必须复制整份 `player.jem` 再改手臂行（不是薄叠加）。PlayerAnimator 同理，动画文件整体覆盖。
+- **但不需要覆盖**：FA 的 `a_player_variables.jpm` 里有：
+  ```
+  varb.rcrossbow_hold = between(var.rarm_ry, -0.3+torad(head_yaw))
+      && between(var.rarm_rx - walkBob, -pi/2 + torad(head_pitch) + 0.1 ± 0.0501)
+  var.rarm_rx = right_arm.rx + walkBob - crouchAdjust - body.ry
+  var.rarm_ry = wraprad(right_arm.ry)
+  ```
+  它比对的就是原版 `HumanoidModel.setupAnim` 写进 `right_arm` 的弩蓄满值（`eat` 容差 ±0.0501 正是留给 `bobModelPart` 的）。命中后 `varb.Raction` → `var.raction` → `RarmRX_drag` 捕获手臂并淡入，等于复用 FA 自己的弩动画。**没有 `is_using_item` 条件**，所以不需要“常驻使用状态”。
+
+## 已做改动（1.20.1）
+
+- `forge-compat/.../GunItemMixin.java`：在已有的 `IClientItemExtensions` 匿名类里加
+  ```java
+  @Override
+  public HumanoidModel.ArmPose getArmPose(LivingEntity entityLiving, InteractionHand hand, ItemStack itemStack) {
+      return HumanoidModel.ArmPose.CROSSBOW_HOLD;
+  }
+  ```
+  这是原版 pose，没有自写 transformer。
+- `DefaultShooterAnimator` 不再注册（并发改动：`ClientSetup` 注释了 `init()`，`init` 标 `@Deprecated`），避免它覆盖原版姿态导致 FA 识别不到。我原先加在 `ShooterAnimationManager` 的 DEFAULT 跳过逻辑已被并发改回，不再重复添加。
+- 编译：`:core:compileJava :forge-compat:compileJava` **BUILD SUCCESSFUL**。
+
+## 26.2 结论（成立）
+
+- 扩展点是 `net.neoforged.neoforge.client.extensions.common.IClientItemExtensions#getArmPose(LivingEntity, InteractionHand, ItemStack)`，**不在 `IItemExtension`**。
+- 26.2.0.88 的 `AvatarRenderer.getArmPose` **第一步**就查它（`AvatarRenderer.java:96-99`），比 1.20.1 末尾查优先级更高。
+- 注册方式：26.2 走 `RegisterClientExtensionsEvent`（`NeoModItems.registerClientExtensions` 目前是空壳）；1.20.1 走 `GunItem.initializeClient`。
+- 所以 26.2 可用，1.20.1 的实现方向成立。
+
+## 风险/待处理
+
+1. **addon 回退**：`AddonShooterAnimator.animateShooter` 会委托 `DefaultShooterAnimator.animateShooter`。装了 CGC Animation Addon 且该枪没有 playerAnimator 数据时，回退仍会写手臂，覆盖弩姿、FA 识别失败。需要在那条回退上也跳过。
+2. **无瞄准抬手**：`CROSSBOW_HOLD` 是固定姿态，瞄准不会伸直；符合“可以接受”。
+3. **趴下/骑乘**：现在也会保持弩姿；若要保留原来的趴下处理，可在 `DefaultShooterAnimator` 里只对趴下保留写入。
+4. 代码未提交，等你 review。

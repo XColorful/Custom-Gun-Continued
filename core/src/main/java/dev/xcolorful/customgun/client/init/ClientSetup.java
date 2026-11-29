@@ -28,7 +28,7 @@ public class ClientSetup {
         DefaultCrosshair.init();
         DefaultGunHud.init();
         DefaultShooterOperation.init();
-        DefaultShooterAnimator.init();
+//        DefaultShooterAnimator.init(); // 已改用别的方案
         ShoulderSurfingCompat.init();
         LocalShooterNameParser.init();
         PlayerReviveClientCompat.init();

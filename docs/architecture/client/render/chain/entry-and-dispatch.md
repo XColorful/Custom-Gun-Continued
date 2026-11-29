@@ -44,7 +44,7 @@ Forge 的手部事件由 `ForgeHooksClient.renderSpecificFirstPersonHand` 在 `r
 
 |判定|位置|代价类别|说明|
 |---|---|---|---|
-|Iris 半透明手部 pass|`IrisCompat.java:87`|常量|1.20.1 恒 `false`，26.2+ 才可能为真|
+|Iris 半透明手部 pass|`IrisCompat#isTranslucentHandPass`|常量|1.20.1 恒 `false`，26.2+ 才可能为真（手部在 26.2+ 搬进 `LevelRenderer` 后跑两遍，必须跳过半透明那遍）|
 |副手是否动画物品|`FirstPersonRender.java:71-77`|O(1) 取物品 + 工厂查找|为真则直接 `setCanceled` 并返回|
 |取动画物品接口|`FirstPersonRender.java:89`|O(1) 接口查找|物品层实现，无资源访问|
 |取 BEWLR 渲染器|`FirstPersonRender.java:96`|O(1)，懒加载后常驻|首次可能触发 `ItemRenderer` 注册|

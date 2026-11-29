@@ -128,14 +128,15 @@ public class ShellRender implements IModelComponentRenderer {
             if (shellDisplay == null) return;
         }
 
-        this.renderShell(poseStack, gunModelObject, ammoShellModelObject, shellDisplay, shellEjectionParam);
+        this.renderShell(poseStack, transformType, ammoShellModelObject, shellDisplay, shellEjectionParam, light, overlay);
     }
 
     private void renderShell(PoseStack poseStack,
-                             GunModelObject gunModelObject,
+                             ItemDisplayContext transformType,
                              AmmoModelObject ammoModelObject,
                              _ShellDisplay shellDisplay,
-                             _ShellEjectionParam shellEjectionParam) {
+                             _ShellEjectionParam shellEjectionParam,
+                             int light, int overlay) {
         @Nullable var shellTextureLocation = shellDisplay.getTextureLocation();
         if (shellTextureLocation == null) return;
 
@@ -157,12 +158,11 @@ public class ShellRender implements IModelComponentRenderer {
             }
         }
         
-        // 渲染抛壳
-        this.gunModelObject.delegateRender((_poseStack, _vertexConsumer, _transformType, light, overlay) -> {
-            this.shellQueue.forEach(data -> renderSingleShell(_transformType, light, overlay,
-                    ammoModelObject, shellTextureLocation, data,
-                    baseVelocity, acceleration, angularVelocity));
-        });
+        // 26.2 的委托在 flush 阶段执行，那时收集器已清空、追加的提交也不会进入本帧；
+        // 抛壳模型走 entityCutout（不透明、有深度测试），在提交阶段直接渲染即可，顺序不影响遮挡
+        this.shellQueue.forEach(data -> renderSingleShell(transformType, light, overlay,
+                ammoModelObject, shellTextureLocation, data,
+                baseVelocity, acceleration, angularVelocity));
     }
 
 

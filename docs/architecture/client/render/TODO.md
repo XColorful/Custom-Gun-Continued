@@ -58,7 +58,10 @@
     renderpearl 换包、`VertexConsumer#setUv3`、`RenderSetup#oitPipelineSet`、`cgc_baked_entity` 着色器改 26.3 写法，`build` 通过。
     见 [`refactor/b1a-static-bake.md`](./refactor/b1a-static-bake.md)「26.3」与 [`26.3-rendering-differences.md`](./26.3-rendering-differences.md)
   - [ ] 26.3 实机验收：画面、光影路径、`Bake rebuilds`，以及按 pass 计时的烘焙帧时间
+- [x] **跨版本统一（1.20.1–1.21.11）**：用户确认完成（2026-11-16）；1.21.11 / 26.1.x 的适配要点与未覆盖项见
+  [`refactor/b1a-static-bake.md`](./refactor/b1a-static-bake.md)「1.21.11」「26.1.x」
 - [ ] **待评估**：方案 C（动态实例 draw 合并 / 实例化）、方案 D 的剔除保留现状
+- [ ] **26.2 抛壳可能缺失（待验证）**：`ShellRender` 与枪口火焰同根因——委托在 flush 阶段才执行，收集器已清空；
 - [ ] **待评估：第一人称的分块 draw 数**：满配 35 次 CGC draw ≈0.27 ms，块切得越多 draw 越多；`b1-b-1` 实测换弹后的待机只 +2%，暂不紧迫。若要做，可考虑「长时间不脏的块回并到父块」或按 `RenderType` 合并相邻块（B2 只覆盖静态展示实例，不覆盖第一人称）
 - [ ] **外部参照验证**：[`refactor/reference-tacz-1.2.0.md`](./refactor/reference-tacz-1.2.0.md) 的 V1–V9，随对应阶段一起验证；只作验证项，不改变路线，也不改动既有 benchmark 数值
 

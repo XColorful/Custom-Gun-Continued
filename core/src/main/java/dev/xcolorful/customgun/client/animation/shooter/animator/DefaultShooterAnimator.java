@@ -23,6 +23,7 @@ public class DefaultShooterAnimator implements IShooterAnimator {
     protected DefaultShooterAnimator() {
     }
 
+    @Deprecated
     public static void init () {
         CustomGunClient.getShooterAnimationManager().registerAnimator(INSTANCE);
     }

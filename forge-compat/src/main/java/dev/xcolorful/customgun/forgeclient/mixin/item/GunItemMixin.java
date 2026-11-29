@@ -4,8 +4,12 @@ import dev.xcolorful.customgun.client.api.item.IAnimateGeoItem;
 import dev.xcolorful.customgun.client.api.item.IItemBEWLR;
 import dev.xcolorful.customgun.client.renderer.item.GunItemRenderer;
 import dev.xcolorful.customgun.core.item.gun.GunItem;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
@@ -32,6 +36,11 @@ public abstract class GunItemMixin extends Item implements IAnimateGeoItem, IIte
             @Override
             public BlockEntityWithoutLevelRenderer getCustomRenderer() {
                 return GunItemMixin.this.cgc$getBEWLR();
+            }
+
+            @Override
+            public HumanoidModel.ArmPose getArmPose(LivingEntity livingEntity, InteractionHand hand, ItemStack gunItem) {
+                return GunItem.getArmPose(gunItem, livingEntity, hand);
             }
         });
     }

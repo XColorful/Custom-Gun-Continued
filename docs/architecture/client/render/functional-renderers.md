@@ -37,6 +37,9 @@
 
 `ShellRender` 绑定到 `shell_origin`（及 `shell_1`、`shell_2` 等）节点。维护一个弹壳队列，每个弹壳记录创建时间戳、随机速度偏移和触发时的模型矩阵。渲染时按匀变速直线运动计算位移、按角速度计算旋转，用 `ClientAmmoIndexInstance` 里的弹壳模型绘制。
 
+> 26.2 起抛壳在提交阶段直接渲染（`ShellRender.renderShell` 不再走委托）：委托要到 flush 阶段才执行，那时收集器已清空。
+> 抛壳用不透明的 `entityCutout` + 深度测试，提交顺序不影响遮挡。背景见 [b1a 的「26.2」](./refactor/b1a-static-bake.md)。
+
 弹壳由状态机脚本通过 `popShellFrom(index)` 触发（见 [动画状态机脚本 API](./animation-script-api.md)），触发点对应脚本里「抛壳」的关键帧。队列有上限和存活时间清理，避免无限增长。
 
 ## 激光

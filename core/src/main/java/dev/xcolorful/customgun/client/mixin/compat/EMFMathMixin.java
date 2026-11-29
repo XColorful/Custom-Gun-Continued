@@ -22,9 +22,14 @@ import java.lang.reflect.Method;
  *     <li>这里对副手返回 false，FA 的 {@code var.lequip} 归零，该手臂保留普通摆动</li>
  * </ul>
  * 目标类来自可选的 EMF，未安装时该 mixin 不会被应用
+ * <ul>
+ *     1.20.2 / 1.20.4 的 EMF 停在 3.0.x
+ *     <li>{@code isHoldingItem} 在 {@code EMFAnimationEntityContext}，而不是 1.20.1 的 {@code EMFMath}</li>
+ *     <li>当前实体用公开的 {@code getEMFEntity()} 取，其实现直接转调私有 {@code emfEntity()}，与 {@code isHoldingItem} 内部取值一致</li>
+ * </ul>
  */
 @Pseudo
-@Mixin(targets = "traben.entity_model_features.models.animation.math.EMFMath", remap = false)
+@Mixin(targets = "traben.entity_model_features.models.animation.EMFAnimationEntityContext", remap = false)
 public class EMFMathMixin {
 
     @Unique
@@ -37,7 +42,7 @@ public class EMFMathMixin {
         LivingEntity livingEntity = cgc$currentLivingEntity();
         if (livingEntity == null) return;
 
-        // 与 EMFMath#isHoldingItem 一致：right 表示右手臂，而不是主手
+        // 与 EMFAnimationEntityContext#isHoldingItem 一致：right 表示右手臂，而不是主手
         boolean rightHanded = livingEntity.getMainArm() == HumanoidArm.RIGHT;
         InteractionHand hand = right == rightHanded ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         if (hand != InteractionHand.OFF_HAND) return;
@@ -51,15 +56,15 @@ public class EMFMathMixin {
         try {
             Method accessor = cgc$emfEntityAccessor;
             if (accessor == null) {
-                accessor = Class.forName("traben.entity_model_features.models.animation.state.EMFState", false,
-                        EMFMathMixin.class.getClassLoader()).getMethod("emfEntity");
+                accessor = Class.forName("traben.entity_model_features.models.animation.EMFAnimationEntityContext", false,
+                        EMFMathMixin.class.getClassLoader()).getMethod("getEMFEntity");
                 cgc$emfEntityAccessor = accessor;
             }
             return accessor.invoke(null) instanceof LivingEntity livingEntity ? livingEntity : null;
         } catch (ReflectiveOperationException e) {
-            // mixin 能应用就说明 EMF 在，走到这里通常意味着 EMF 挪了 EMFState#emfEntity
+            // mixin 能应用就说明 EMF 在，走到这里通常意味着 EMF 挪了 getEMFEntity
             cgc$emfEntityAccessorMissing = true;
-            CustomGun.LOGGER.warn("EMF offhand gun compat disabled: EMFState#emfEntity is unavailable", e);
+            CustomGun.LOGGER.warn("EMF offhand gun compat disabled: EMFAnimationEntityContext#getEMFEntity is unavailable", e);
             return null;
         }
     }

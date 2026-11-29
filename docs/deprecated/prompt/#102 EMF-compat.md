@@ -1104,3 +1104,88 @@ arm.render(...);                       // 守卫相等 → animate 变 no-op
 ```
 
 只动了 core1.20.1 检出，26.2 工作树未修改。这三条都标了「原因未查」——如果要继续排查，「按暂停偏移」通常指向暂停时 `partialTick`/玩家渲染状态的取值差异，「刚进游戏抖动」则可能是首帧 `entityRenderCount`/状态初始化造成的，可以分别单独看。
+
+# 
+
+```
+先写个26.2双渲染我看下问题有没解决
+```
+
+# 
+
+已写好，编译并打包完成。
+
+## 改了什么
+
+**双渲染**（[ClientRenderHelper.java:171](core/src/main/java/dev/xcolorful/customgun/client/util/ClientRenderHelper.java:171)）：
+
+```java
+if (EntityModelFeaturesCompat.isAvailable()) {
+    arm.visible = false;
+    arm.render(_poseStack, vertexConsumer, combinedLight, OverlayTexture.NO_OVERLAY); // 消耗守卫
+}
+arm.resetPose();
+arm.visible = true;
+...
+arm.render(_poseStack, vertexConsumer, ...); // animate() 此时是 no-op
+```
+
+- 不可见渲染仍会走 `EMFModelPartWithState.render` → `root.animate()`，把 `lastMobCountAnimatedOn` 更新到当前 `entityRenderCount`；随后正式渲染时守卫相等，EMF 不再写回姿态。
+- 两次渲染都在同一个 flush lambda 内，中间没有 mount/unmount，`entityRenderCount` 不会变。
+- [EntityModelFeaturesCompat](core/src/main/java/dev/xcolorful/customgun/client/compat/emf/EntityModelFeaturesCompat.java) 加了 `isAvailable()` 门控，未装 EMF 时不执行预渲染。
+- 原注释已同步改成实际实现，`begin/end` 包裹保留（无害，若 EMF 以后在 flush 期间挂状态仍会生效）。
+
+## 待测试
+
+jar 在 [neoforge-compat/build/libs/customgun-26.11.39-neoforge-26.2.jar](neoforge-compat/build/libs/customgun-26.11.39-neoforge-26.2.jar)（`jarJar` 产物，含嵌入依赖）。
+
+重点看两件事：
+1. **启用 FA+Player 后持枪走动/冲刺**：手臂是否还跟 CEM 动画摆动（这是双渲染直接针对的问题）。
+2. **刚进游戏抖动、按暂停（Esc）偏移**：这两条不一定来自 EMF 写姿态——双渲染只保证 `resetPose` 不被覆盖。如果它们还在，需要另查 `partialTick`/玩家渲染状态在 26.2 的取值。
+
+未提交，测完告诉我结果。
+
+# 
+
+```
+都正常了
+那么目前这个双渲染的方式是否1.20.1-26.2都可以只用提前渲染一次来解决？
+如果26.2以后又启用了这个标志位是否会导致每tick都多一次计数？
+26.2是否有不双渲染的方式？
+```
+
+# 
+
+三个问题分开答。
+
+## 1. 1.20.1–26.2 能否统一用「提前渲染一次」？
+
+机制上成立：EMF 3.3.x 各版本都是 `EMFModelPartWithState.render` 在 `visible` 检查之前就 `root.animate()`，所以不可见预渲染在任何版本都能消耗掉那条每帧守卫。EMF 3.3.12 和 3.3.13 这段代码是一致的。
+
+但不建议拿它替换老版本的暂停监听：
+
+- 暂停监听是 EMF 的公开 API，作用范围只有「这一次手臂渲染」。
+- 预渲染消耗的是**整个 root 本帧**的守卫。如果同一帧后面还有别的流程渲染同一个玩家模型（肩上视角、某些 mod 的额外渲染），那一帧的动画会被吃掉。
+
+想统一成一份代码也可以：把预渲染放进 `begin/end` 里面。监听有效时预渲染自己会被暂停（空操作），监听无效时它消耗守卫。两边都正确，代价只是老版本每帧多一次不可见 `render` 调用（很便宜）。
+
+## 2. 以后暂停标志生效，会不会每 tick 多一次计数？
+
+不会多计数：
+
+- `entityRenderCount` 只被 `ETFState` 的 mount/unMount 和逐层循环增加；预渲染不 mount、不逐层渲染，碰不到它。
+- 预渲染真正写的只有该 root 的 `lastMobCountAnimatedOn`，每个 root 独立，不会累加。
+
+唯一会多的是**每帧一次动画计算**，原因恰恰是现在预渲染在 `begin/end` 外面：将来监听生效时，预渲染还不知道要暂停，仍会先跑一遍动画（然后正式渲染被暂停）。把它挪进 `begin/end` 后，监听生效 → 预渲染的 `animate()` 直接被 `shouldAnimationsPause` 挡掉，零额外开销；监听无效时行为和现在完全一样。所以建议挪进去。
+
+## 3. 26.2 不双渲染的方式
+
+按可行性排序：
+
+1. **反射调一次 `arm.getRoot().animate()`**：`getRoot()`、`animate()` 都是 public（jar 已核对），不渲染、只消耗守卫。比双渲染少一次部件遍历，但仍是同一种「依赖每帧守卫」的耦合。
+2. **反射 mount/unmount EMF 状态**：flush 期间调 `EMFEntityRenderState.manualPlayerState()` + `ETFState.mount()` / `unMount()`，让现有暂停监听生效。语义最接近原方案，但每帧要构造并激活一个 render state，且必须 try/finally 配平状态栈，异常风险高于双渲染。
+3. **渲染纯 vanilla 克隆**：给 `ModelPart.cubes/children` 加 AT（或 accessor），用普通 `ModelPart` 渲染，完全绕开 EMF 的 `render` 覆写。这是唯一和 EMF 内部守卫/状态彻底解耦的方案，代价是 AT、克隆和各版本构造参数维护。
+
+另外 `EMFAnimationApi.registerAnimationHook` 看着最像公开 API，但 `EMFAnimationHook` 是 **abstract class** 而不是接口，纯反射没法实例化（`Proxy` 只能代理接口），要生成子类就得写字节码，不建议。
+
+我的建议：保留现在的双渲染（已实测正常）；只在「不想依赖 EMF 每帧守卫」时才值得走 vanilla 克隆。要不要我先把预渲染挪进 `begin/end`？这个改动今天行为不变，只是为将来监听重新生效做准备。

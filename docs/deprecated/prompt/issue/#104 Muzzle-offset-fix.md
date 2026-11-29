@@ -261,3 +261,44 @@ Build passed (`:core:compileJava`, `BUILD SUCCESSFUL`). Let me confirm the final
 - 未实机验证；枪包 LOD 数据本身仍不齐，代码以高模为基准，改包数据后修正会自动跟随。
 - 改动未提交，等你 review；文档已同步（[functional-renderers.md](docs/architecture/client/render/functional-renderers.md)、[TODO.md](docs/architecture/client/render/TODO.md)）。
 - 其他版本尚未改，等你确认是否按上面方式移植。
+
+# 
+
+```
+看下能否在低模缺失节点时仍然接上高模的枪口火焰渲染位置？
+```
+
+# 
+
+Good question — for a LOD that lacks `muzzle_flash`, I'll attach the flash to an existing positioning node and offset it to the high-poly muzzle position. Let me first check that a safe anchor exists in all LOD models (no geometry/children, visible ancestry).
+
+The pack has exactly this case: `cz75`, `g36k`, `m1866` LODs lack `muzzle_flash` while their high-poly models have it. I'll add a safe fallback: bind the flash to `thirdperson_hand` (verified geometry-free/visible in every LOD) and offset it to the high-poly muzzle. Let me read the current files first (they changed on disk).
+
+Fallback logic added. Compiling core1.20.1 again.
+
+`MuzzleFlashRender` no longer shows in the diff — let me check whether the correction application was moved or reverted.
+
+One robustness fix: detect the real node by graph reachability, not just map presence (the callback can leave an orphan across repeated resets).
+
+可以，已经实现并通过编译。低模没有 `muzzle_flash` 时，现在会自动挂到一个无几何的定位组上，再用同一套修正挪到高模枪口位置。
+
+**改动（core1.20.1，3 个源文件）**
+- [GunModelObject.java](core/src/main/java/dev/xcolorful/customgun/client/model/GunModelObject.java)：
+    - 新增 `hasMuzzleFlashNode` / `muzzleFlashAnchorPath`；`bindMuzzleFlashFallback()` 在缺骨骼时把 `MuzzleFlashRender` 挂到锚点末端节点。
+    - `computeMuzzleFlashCorrection` 改用 **实际锚点路径** 求差，并先检查高模是否真的有 `muzzle_flash`。
+- [_GunLoader.java](core/src/main/java/dev/xcolorful/customgun/client/model/_GunLoader.java)：
+    - 绑定前记录模型是否真的有该骨骼。注意不能看 `modelMap`，因为 `setFunctionalRenderer` 在节点缺失时会补一个**孤儿节点**；这里用场景图可达性（有父节点或在 `shouldRender` 里）判断。
+    - 锚点顺序：`muzzle_flash` → `thirdperson_hand` → `fixed` → `ground`。
+- [GunDisplayInstance.java](core/src/main/java/dev/xcolorful/customgun/client/resource/instance/assets/GunDisplayInstance.java)：算完修正后调用 `bindMuzzleFlashFallback()`。
+
+**为什么安全**
+- 默认包里正好有 5 把枪的 LOD 没有 `muzzle_flash`：`cz75`、`g36k`、`m1866`、`m320`、`rpg7`。前 3 把高模有该骨骼 → 会挂到 `thirdperson_hand` 并修正到高模枪口；后 2 把高模也没有 → 仍不渲染。
+- 全量核对了所有 LOD：`thirdperson_hand` 都存在、无方块、无子节点、祖先链没有 `visible:false`；高模/LOD 的 `thirdperson_hand`、`fixed`、`ground` 完整矩阵完全一致（含上述 5 把），所以 `锚点⁻¹ × 高模骨骼` 是精确解。
+- 锚点只替换该叶子节点，不会少画枪体；第一人称仍走 `muzzle_flash` 正常路径。
+
+**26.2+ 可行性**
+同样可行：三处改动在 1.21.11 / 26.1.2 / 26.2 / 26.3 都有对应位置，`MuzzleFlashRender` 的捕获块结构一致，26.2 提交阶段直提与本次修正不冲突。
+
+**待确认**
+- 未实机验证；改动未提交。
+- 文档已同步：[functional-renderers.md](docs/architecture/client/render/functional-renderers.md)、[TODO.md](docs/architecture/client/render/TODO.md)。

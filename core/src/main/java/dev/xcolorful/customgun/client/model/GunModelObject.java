@@ -11,6 +11,7 @@ import dev.xcolorful.customgun.client.api.model.gun.GunModelType;
 import dev.xcolorful.customgun.client.api.renderer.model.IModelComponentRenderer;
 import dev.xcolorful.customgun.client.model.bake.BakeDirtyTracker;
 import dev.xcolorful.customgun.client.model.bedrock.BedrockPart;
+import dev.xcolorful.customgun.client.renderer.model.MuzzleFlashRender;
 import dev.xcolorful.customgun.client.renderer.model.ShellRender;
 import dev.xcolorful.customgun.client.renderer.model.TextRender;
 import dev.xcolorful.customgun.client.resource.assets.display._ModelNodeTextDisplay;
@@ -97,12 +98,25 @@ public class GunModelObject extends AnimatedModelObject implements IGunModelObje
     /**
      * LOD 模型的枪口火焰位置修正（模型空间）
      * <ul>
-     *     <li>默认枪包多把枪的 LOD 模型 {@code muzzle_flash} 骨骼与高模不齐（见 docs 的「枪口火焰」已知问题）</li>
+     *     <li>默认枪包多把枪的 LOD 模型 {@link _BoneTag.Node#MUZZLE_FLASH_ORIGIN} 骨骼与高模不齐（见 docs 的「枪口火焰」已知问题）</li>
      *     <li>记录「LOD 骨骼 → 高模骨骼」的模型空间修正矩阵，渲染火焰时补上</li>
      *     <li>高模模型为 null</li>
      * </ul>
      */
     private @Nullable Matrix4f muzzleFlashCorrection;
+    /**
+     * 模型是否真的有 {@link _BoneTag.Node#MUZZLE_FLASH_ORIGIN} 骨骼
+     * <li>{@link #muzzleFlashPosPath} 可能指向注册回调时补出来的孤儿节点，不能用来判断</li>
+     */
+    boolean hasMuzzleFlashNode;
+    /**
+     * 枪口火焰实际挂载的定位组：
+     * <ul>
+     *     <li>有 {@link _BoneTag.Node#MUZZLE_FLASH_ORIGIN} 用它</li>
+     *     <li>没有则退回 {@link _BoneTag.Node#THIRD_PERSON_HAND_ORIGIN}/{@link _BoneTag.Node#FIXED_ORIGIN}/{@link _BoneTag.Node#GROUND_ORIGIN}，供 LOD 缺失节点时接高模位置</li>
+     * </ul>
+     */
+    @Nullable List<BedrockPart> muzzleFlashAnchorPath;
     /*
      * 根组
      * @deprecated 跟父类重复了
@@ -248,6 +262,12 @@ public class GunModelObject extends AnimatedModelObject implements IGunModelObje
     @Override public @Nullable Matrix4f getMuzzleFlashCorrection() {
         return this.muzzleFlashCorrection;
     }
+    @Override public boolean hasMuzzleFlashNode() {
+        return this.hasMuzzleFlashNode;
+    }
+    @Override public @Nullable List<BedrockPart> getMuzzleFlashAnchorPath() {
+        return this.muzzleFlashAnchorPath;
+    }
     @Override public @Nullable List<BedrockPart> getScopePosPath() {
         return this.scopePosPath;
     }
@@ -294,8 +314,12 @@ public class GunModelObject extends AnimatedModelObject implements IGunModelObje
      * </ul>
      */
     public static @Nullable Matrix4f computeMuzzleFlashCorrection(@NotNull GunModelObject highPoly, @NotNull GunModelObject lod) {
+        // 高模没有真实骨骼时没有参照（muzzleFlashPosPath 可能是回调补出来的孤儿）
+        if (!highPoly.hasMuzzleFlashNode()) return null;
+
         @Nullable Matrix4f high = modelSpaceMatrix(highPoly.getMuzzleFlashPosPath());
-        @Nullable Matrix4f lodMatrix = modelSpaceMatrix(lod.getMuzzleFlashPosPath());
+        // LOD 可能没有 muzzle_flash：用实际挂载的锚点求差，挂载后位置就是高模枪口
+        @Nullable Matrix4f lodMatrix = modelSpaceMatrix(lod.getMuzzleFlashAnchorPath());
         if (high == null || lodMatrix == null) return null;
 
         return new Matrix4f(lodMatrix).invert().mul(high);
@@ -308,6 +332,24 @@ public class GunModelObject extends AnimatedModelObject implements IGunModelObje
             path.get(i).translate_rotate_scale(poseStack);
         }
         return new Matrix4f(poseStack.last().pose());
+    }
+    /**
+     * LOD 缺失 {@code muzzle_flash} 时，把火焰挂到 {@link #muzzleFlashAnchorPath} 的末端节点上
+     * <ul>
+     *     <li>修正矩阵为「锚点 → 高模 muzzle_flash」，挂了之后渲染位置就是高模枪口</li>
+     *     <li>锚点都是无几何、无子节点的定位组，替换为 functional 节点不会少画东西</li>
+     *     <li>没有高模参照（{@link #muzzleFlashCorrection} 为 null）时不挂</li>
+     * </ul>
+     */
+    @ApiStatus.Internal
+    public void bindMuzzleFlashFallback() {
+        if (this.hasMuzzleFlashNode || this.muzzleFlashCorrection == null) return;
+
+        @Nullable List<BedrockPart> anchorPath = this.muzzleFlashAnchorPath;
+        if (anchorPath == null || anchorPath.isEmpty()) return;
+
+        this.setFunctionalRenderer(anchorPath.get(anchorPath.size() - 1).name,
+                ignored -> new MuzzleFlashRender(this));
     }
 
     // --------IGunModelObjectRender--------

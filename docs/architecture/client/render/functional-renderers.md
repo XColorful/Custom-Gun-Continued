@@ -32,6 +32,8 @@
 > 其它枪的 X / Y / Z 也各有偏差（两模型的定位组节点完全一致）。
 > `GunDisplayInstance#resetCache` 按两模型的 `muzzle_flash` 骨骼路径算出模型空间修正（`GunModelObject#computeMuzzleFlashCorrection`），
 > `MuzzleFlashRender` 捕获火焰位姿时补上；第一人称绕过 LOD，不受影响。枪包侧仍建议修正 LOD 数据，代码修正以高模为准、会跟随数据变化。
+> LOD **完全没有** `muzzle_flash` 时（默认包：`cz75` / `g36k` / `m1866` / `m320` / `rpg7`），火焰挂到 `thirdperson_hand`
+> （无几何、无子节点的定位组）上，再用同一条修正挪到高模枪口；高模也没有该骨骼的（`m320` / `rpg7`）不渲染。
 
 ## 抛壳
 

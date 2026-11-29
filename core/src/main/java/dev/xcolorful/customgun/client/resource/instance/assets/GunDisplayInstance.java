@@ -108,6 +108,8 @@ public final class GunDisplayInstance extends PojoInstance<GunDisplay> {
                 // LOD 的 muzzle_flash 骨骼与高模不齐时按高模修正（见 GunModelObject#muzzleFlashCorrection）
                 this.gunModelLod.setMuzzleFlashCorrection(
                         GunModelObject.computeMuzzleFlashCorrection(this.gunModel, this.gunModelLod));
+                // LOD 完全没有 muzzle_flash 骨骼时，挂到定位组上并复用同一条修正
+                this.gunModelLod.bindMuzzleFlashFallback();
             }
         }
 

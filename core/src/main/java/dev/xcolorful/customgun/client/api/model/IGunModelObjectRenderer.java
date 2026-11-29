@@ -25,6 +25,8 @@ public interface IGunModelObjectRenderer extends IGunModelObjectRender {
     @Nullable List<BedrockPart> getGroundOriginPath();
     @Nullable List<BedrockPart> getMuzzleFlashPosPath();
     @Nullable Matrix4f getMuzzleFlashCorrection();
+    boolean hasMuzzleFlashNode();
+    @Nullable List<BedrockPart> getMuzzleFlashAnchorPath();
     @Nullable List<BedrockPart> getScopePosPath();
     @ApiStatus.AvailableSince("26.2")
     @Nullable List<BedrockPart> getLeftHandPosPath();

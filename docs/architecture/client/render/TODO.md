@@ -62,7 +62,7 @@
   [`refactor/b1a-static-bake.md`](./refactor/b1a-static-bake.md)「1.21.11」「26.1.x」
 - [ ] **待评估**：方案 C（动态实例 draw 合并 / 实例化）、方案 D 的剔除保留现状
 - [x] **第三人称枪口火焰偏低（LOD）**：默认枪包 LOD 的 `muzzle_flash` 骨骼与高模不齐，`GunLodRenderDistance = 0`（总是低模）时触发；
-  core1.20.1 已用高模骨骼路径做模型空间修正（见 [`functional-renderers.md`](./functional-renderers.md)「枪口火焰」）；其余版本待适配
+  core1.20.1 已用高模骨骼路径做模型空间修正，低模缺骨骼时退回 `thirdperson_hand` 锚点（见 [`functional-renderers.md`](./functional-renderers.md)「枪口火焰」）；其余版本待适配
 - [x] **26.2 抛壳缺失（已修，实机确认 2026-11-29）**：`ShellRender` 与枪口火焰同根因——委托在 flush 阶段才执行，收集器已清空；
   2026-11-29 改为在提交阶段直接渲染
 - [ ] **待评估：第一人称的分块 draw 数**：满配 35 次 CGC draw ≈0.27 ms，块切得越多 draw 越多；`b1-b-1` 实测换弹后的待机只 +2%，暂不紧迫。若要做，可考虑「长时间不脏的块回并到父块」或按 `RenderType` 合并相邻块（B2 只覆盖静态展示实例，不覆盖第一人称）

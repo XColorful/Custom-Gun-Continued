@@ -219,6 +219,14 @@ public class ClientRenderHelper {
                  * 26.2 需要在 submit 阶段先消耗 EMF 的“每实体每帧一次”动画守卫，再于 flush 阶段 resetPose 后渲染；
                  * 26.2 分支当前未实现
                  */
+                /*
+                 * [26.2, ) 第一人称手臂与 26.1.2 的实测差异（原因未查）
+                 * <ul>
+                 *     <li>手臂位置与 26.1.2 略有偏差</li>
+                 *     <li>刚进游戏时手臂有轻微抖动</li>
+                 *     <li>26.1.2 按暂停（Esc）手臂位置不变；26.2 按暂停会偏移一点</li>
+                 * </ul>
+                 */
                 } EntityModelFeaturesCompat.endFirstPersonArmRender();
             }
 

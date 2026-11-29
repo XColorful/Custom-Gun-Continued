@@ -106,10 +106,31 @@ There's a new `#104 Muzzle-offset-fix.md` issue file staged. Let me read it.
 
 文档改动都在 `core1.20.1` 工作区（当前分支）。等编译结果。
 
+构建通过（`:core:compileJava`，`BUILD SUCCESSFUL`，只有既有的弃用告警）。这一轮的最终状态：
+
+**26.2 枪口火焰（已修，未实机验证）**
+- 根因：委托在 `submitCustomGeometry` 的延迟回调里执行，回调到 flush 阶段才跑；此时 `FirstPersonArmHelper` 的收集器已清空，而且 flush 阶段新增的提交不会进入本帧，所以火焰整帧丢失。
+- 修法：只改 `MuzzleFlashRender`——在 `render()`（提交阶段）直接调用 `doRender` 提交，不再走 `delegateRender`。
+- 我一开始试过“所有委托都改到提交阶段”，但发现 26.2 的 `_GunModelRender` 已经显式提交手部和配件，那样会让它们重复渲染，所以已回退，只保留火焰的窄修。
+
+**第三人称偏下（已确认，未改代码）**
+- 就是 LOD：默认 `GunLodRenderDistance=0` 表示总是低模，而默认包 LOD 的 `muzzle_flash` 骨骼与自身枪管不齐（ak47 低约 4.4 bedrock 单位 ≈0.27 格，高模是对齐的；各枪偏移方向和量都不同）。第一人称绕过 LOD，所以只影响第三人称。已按你的要求记成 Issue TODO：[functional-renderers.md](docs/architecture/client/render/functional-renderers.md)、[TODO.md](docs/architecture/client/render/TODO.md)。
+- `GunItemPoseCorrection` 不影响：它在 `renderItem` 前旋转 poseStack，枪和火焰捕获的位姿都包含它，不会产生两者间的相对偏移。
+
+**交接文档**
+- 已对照 `PLAN.md` / `b1a` / 26.2 文档补齐缺失信息：1.21.10 仅构建未实机、1.20.1–1.21.11 跨版本完成、26.3 雾/`assignPipeline(…, IrisProgram.ENTITIES)`/OIT、`IrisCompat#isTranslucentHandPass` 等；过时的“版本区间注释约定”没有迁入（已被 `PLAN.md` 的新规则取代）。文档改动都在 `core1.20.1` 工作区。
+- `D:\Temp-File\HANDOFF-static-bake-render.md` 已删除，并将一处指向它的旧链接改为指向 [b1a-static-bake.md](docs/architecture/client/render/refactor/b1a-static-bake.md)。
+
+**未做 / 待验证**
+- 26.2 需要你进游戏确认第一/第三人称火焰；第三人称仍会因 LOD 偏低（火焰已可见，但位置是 LOD 节点的问题）。
+- `ShellRender` 与火焰同根因，26.2 的抛壳也可能缺失（已记 TODO；上面按钮就是问这个）。
+- 改动未提交，等你 review。
+
 # 
 
 [fork1](#fork1)
 [fork2](#fork2)
+[fork3](#fork3)
 
 # fork1
 
@@ -202,3 +223,82 @@ There's a new `#104 Muzzle-offset-fix.md` issue file staged. Let me read it.
 - 当前工作区切到了 `1.20.1`，而你说文档写 `core1.20.1`，所以这两处我先没改。等切回 `core1.20.1` 我再补；如果你希望直接写在当前 `1.20.1`（docs 两个分支内容目前一致），也可以。
 
 改动未提交，等你 review。
+
+# fork3
+
+```
+火焰和抛壳的问题都已经修了，现在看LOD枪口火焰的位置怎么代码修复，在core1.20.1上实现，同时需要考虑26.2+是否可行
+```
+
+# 
+
+Data check: all 64 LOD/high pairs share identical `thirdperson_hand` origins and no rotations in the muzzle chains, so a model-space correction matrix from LOD→high-poly is exact. Let me verify when model paths are populated, then implement.
+
+Implementation plan is clear: compute a model-space LOD→high-poly correction from the two muzzle-flash bone paths (origins verified identical), store it on the LOD model, and apply it when capturing the flash pose. Implementing on core1.20.1 now.
+
+While the build runs, let me rigorously verify the two models' positioning origins match in rotation/scale too (not just translation).
+
+Build passed (`:core:compileJava`, `BUILD SUCCESSFUL`). Let me confirm the final change set and update the task list.
+
+已在 core1.20.1 实现 LOD 枪口火焰位置修正，`core:compileJava` 通过（`BUILD SUCCESSFUL`，仅既有弃用告警）。
+
+**改动（3 个文件）**
+- [GunModelObject.java](core/src/main/java/dev/xcolorful/customgun/client/model/GunModelObject.java)：新增 `muzzleFlashCorrection` 字段、getter/setter，以及 `computeMuzzleFlashCorrection(高模, LOD)`。它用 `muzzle_flash` 骨骼路径在模型空间累乘出两个矩阵，修正 = `inverse(LOD) × 高模`。
+- [GunDisplayInstance.java](core/src/main/java/dev/xcolorful/customgun/client/resource/instance/assets/GunDisplayInstance.java)：`resetCache()` 里创建完 LOD 模型后计算并挂到 LOD 模型上（资源重载会重算）。
+- [MuzzleFlashRender.java](core/src/main/java/dev/xcolorful/customgun/client/renderer/model/MuzzleFlashRender.java)：捕获火焰位姿时右乘修正矩阵；法线按 `(C⁻¹)ᵀ` 同步修正。
+
+**为什么这样是对的**
+- 逐把枪核对了 64 组高模/LOD：`thirdperson_hand`、`fixed`、`ground` 三个定位组的完整矩阵**完全一致**，`muzzle_flash` 链上也没有旋转，所以 `W×L×C = W×高模骨骼` 是精确解，不依赖近似。
+- 偏移量确实因枪而异：`ak47` LOD 比高模低 4.45 bedrock 单位（≈0.27 格），`db_long` 差 7、`rpk` 差 19、很多枪还有 1~2 格的 Z 偏差——所以只改 Y 不够，这次是三轴一起修。
+- 只影响本机玩家自己的第三人称（`isSelf`）；第一人称走 LOD 之外的高模，修正为 `null`，不受影响。
+
+**26.2+ 可行性：可行，且改动量相同**
+- `MuzzleFlashRender` 的捕获块（`muzzleFlashStartMark` 里的 normal/pose）在 1.21.11、26.1.2、26.2、26.3 中都存在且结构相同；`GunDisplayInstance` 的 LOD 创建块和 `GunModelObject` 也一致。
+- 每个分支只需同样三处：加字段/方法、LOD 创建后挂钩、捕获时应用。26.2 之前改过的“提交阶段直接提交”与这个修正互不冲突（修正发生在捕获矩阵上）。
+- 26.2/26.3 的 LOD 同样参与第三人物渲染，因此移植后同样受益。
+
+**未做/待确认**
+- 未实机验证；枪包 LOD 数据本身仍不齐，代码以高模为基准，改包数据后修正会自动跟随。
+- 改动未提交，等你 review；文档已同步（[functional-renderers.md](docs/architecture/client/render/functional-renderers.md)、[TODO.md](docs/architecture/client/render/TODO.md)）。
+- 其他版本尚未改，等你确认是否按上面方式移植。
+
+# 
+
+```
+看下能否在低模缺失节点时仍然接上高模的枪口火焰渲染位置？
+```
+
+# 
+
+Good question — for a LOD that lacks `muzzle_flash`, I'll attach the flash to an existing positioning node and offset it to the high-poly muzzle position. Let me first check that a safe anchor exists in all LOD models (no geometry/children, visible ancestry).
+
+The pack has exactly this case: `cz75`, `g36k`, `m1866` LODs lack `muzzle_flash` while their high-poly models have it. I'll add a safe fallback: bind the flash to `thirdperson_hand` (verified geometry-free/visible in every LOD) and offset it to the high-poly muzzle. Let me read the current files first (they changed on disk).
+
+Fallback logic added. Compiling core1.20.1 again.
+
+`MuzzleFlashRender` no longer shows in the diff — let me check whether the correction application was moved or reverted.
+
+One robustness fix: detect the real node by graph reachability, not just map presence (the callback can leave an orphan across repeated resets).
+
+可以，已经实现并通过编译。低模没有 `muzzle_flash` 时，现在会自动挂到一个无几何的定位组上，再用同一套修正挪到高模枪口位置。
+
+**改动（core1.20.1，3 个源文件）**
+- [GunModelObject.java](core/src/main/java/dev/xcolorful/customgun/client/model/GunModelObject.java)：
+    - 新增 `hasMuzzleFlashNode` / `muzzleFlashAnchorPath`；`bindMuzzleFlashFallback()` 在缺骨骼时把 `MuzzleFlashRender` 挂到锚点末端节点。
+    - `computeMuzzleFlashCorrection` 改用 **实际锚点路径** 求差，并先检查高模是否真的有 `muzzle_flash`。
+- [_GunLoader.java](core/src/main/java/dev/xcolorful/customgun/client/model/_GunLoader.java)：
+    - 绑定前记录模型是否真的有该骨骼。注意不能看 `modelMap`，因为 `setFunctionalRenderer` 在节点缺失时会补一个**孤儿节点**；这里用场景图可达性（有父节点或在 `shouldRender` 里）判断。
+    - 锚点顺序：`muzzle_flash` → `thirdperson_hand` → `fixed` → `ground`。
+- [GunDisplayInstance.java](core/src/main/java/dev/xcolorful/customgun/client/resource/instance/assets/GunDisplayInstance.java)：算完修正后调用 `bindMuzzleFlashFallback()`。
+
+**为什么安全**
+- 默认包里正好有 5 把枪的 LOD 没有 `muzzle_flash`：`cz75`、`g36k`、`m1866`、`m320`、`rpg7`。前 3 把高模有该骨骼 → 会挂到 `thirdperson_hand` 并修正到高模枪口；后 2 把高模也没有 → 仍不渲染。
+- 全量核对了所有 LOD：`thirdperson_hand` 都存在、无方块、无子节点、祖先链没有 `visible:false`；高模/LOD 的 `thirdperson_hand`、`fixed`、`ground` 完整矩阵完全一致（含上述 5 把），所以 `锚点⁻¹ × 高模骨骼` 是精确解。
+- 锚点只替换该叶子节点，不会少画枪体；第一人称仍走 `muzzle_flash` 正常路径。
+
+**26.2+ 可行性**
+同样可行：三处改动在 1.21.11 / 26.1.2 / 26.2 / 26.3 都有对应位置，`MuzzleFlashRender` 的捕获块结构一致，26.2 提交阶段直提与本次修正不冲突。
+
+**待确认**
+- 未实机验证；改动未提交。
+- 文档已同步：[functional-renderers.md](docs/architecture/client/render/functional-renderers.md)、[TODO.md](docs/architecture/client/render/TODO.md)。

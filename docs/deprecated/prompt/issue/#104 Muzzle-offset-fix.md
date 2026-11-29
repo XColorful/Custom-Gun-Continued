@@ -105,3 +105,64 @@ There's a new `#104 Muzzle-offset-fix.md` issue file staged. Let me read it.
 - **交接文档**：已对照 `PLAN.md` / `b1a` / `26.2` 文档核过时效性，补齐了 1.21.10 仅构建、1.20.1–1.21.11 跨版本完成、26.3 雾/`assignPipeline`/OIT、`isTranslucentHandPass` 等缺失信息，并删除了 `D:\Temp-File\HANDOFF-static-bake-render.md`。
 
 文档改动都在 `core1.20.1` 工作区（当前分支）。等编译结果。
+
+# 
+
+```
+26.2枪口火焰修复了，这个修复是否能cherry pick到26.3？是否改变26.3已有行为？
+```
+
+# 
+
+我把两份文件和 26.3 的执行时序核一下，再回答能不能 cherry-pick、会不会改变行为。
+
+能，而且补丁本质上是干净的；但它**确实会改变 26.3 的执行时机**，所以值不值得套取决于你要不要统一两版的写法。
+
+**能不能 cherry-pick**
+可以，无冲突。修复前 26.2 与 26.3 的 `MuzzleFlashRender` 逐字节相同，`ModelObject`、`ClientRenderHelper.FirstPersonArmHelper` 两端也一致；补丁只动 `MuzzleFlashRender`（`renderMuzzleFlash` 不再 `delegateRender`，改为在 `render()` 里直接 `doRender`）。你现在 26.2 文件里把 `doRender` 包了一层 `{ }`，功能不变，套过去时按你的格式保留即可。
+如果 26.2 还没提交，就是把这一个文件的 diff 复制到 26.3；提交之后再走 `git cherry-pick` 也一样。
+
+**会不会改变 26.3 已有行为**
+会，但只影响“什么时候、按什么顺序提交”，不影响画什么：
+- **提交阶段前移**：现在走委托，回调在 `prepareGroup`（prepare 阶段）执行；打完补丁后在模型状态段（submit）直接提交，同一帧、同一个收集器、同样的 `entityTranslucent` + `energySwirl` 两个 RenderType，**不会重复提交**。
+- **顺序变化**：`translucentCustomGeometry` 里的插入点会提前到 `super_render` 内（相对手部、文字、激光更早）。有深度测试兜底，通常看不出差别，但第一人称下火焰与手/瞄具的叠放属于需要肉眼确认的部分。
+- 不涉及 OIT/模板：RenderType 没变，`OitPipelineSet` 走原RenderType。
+- 26.3 现在能正常显示，说明它当前的委托路径能拿到收集器；我静态对比时两端 `prepareGroup` 都会执行 `buildGroup`，所以具体是收集器窗口与 prepare 时机哪一处把它救了回来，我没法只靠代码断言。补丁的好处正是不再依赖这一点——提交阶段收集器一定有效。
+
+**建议**：26.3 不修也能用；如果目标是 26.2/26.3 写法统一、去掉对后端时序的隐式依赖，就套用并做一次第一/第三人称实机确认。你要是选“打到26.3并编译”，我就按你的文件格式改好并跑 `:core:compileJava`。
+
+# 
+
+```
+先应用相同修改在26.3我测一下
+```
+
+# 
+
+已把相同的改动套到 26.3：`renderMuzzleFlash` 不再走 `delegateRender`，改在 `render()` 里直接 `doRender`（提交阶段提交）。26.2 与 26.3 的 `MuzzleFlashRender` 现在逐字节一致。`:core:compileJava` 正在后台跑，完成后我回报结果，然后你就可以进游戏测了。
+
+26.3 已应用相同修改，编译通过。
+
+- **改动**：`MuzzleFlashRender.renderMuzzleFlash` 不再 `delegateRender`，改为在 `render()`（提交阶段）直接 `doRender`；现在 26.2 与 26.3 的这个文件逐字节一致。
+- **验证**：`:core:compileJava` `BUILD SUCCESSFUL`（只有既有的弃用告警），尚未实机。
+- **未提交**，等你测。
+
+测试时建议覆盖：第一人称与第三人称各开几枪；有条件的话分别关/开光影各看一次，重点确认火焰出现、位置随枪口、以及第一人称下和手/瞄具的叠放没有明显异常。测完告诉我结果，我再决定是否把 26.3 这条也记进 b1a 的 26.3 小节。
+
+# 
+
+```
+26.3开关光影都没问题
+```
+
+# 
+
+26.3 确认通过，已把这结果记进 [b1a-static-bake.md](docs/architecture/client/render/refactor/b1a-static-bake.md) 的 26.3 小节（提交时机从委托前移到模型状态段，关/开光影均正常）。
+
+当前状态：
+- `26.2neoforge`：`MuzzleFlashRender` 修复，编译通过、你已实测。
+- `26.3neoforge`：同一修改，编译通过、你已实测（关/开光影）。
+- `core1.20.1`：文档更新（含 LOD Issue TODO、交接文档并入）。
+- 三处都**未提交**，等你 review。
+
+提醒一句：这次的修复只解决“火焰不显示”。第三人称“火焰偏低”仍是独立问题——默认 `GunLodRenderDistance=0`（总是低模）时，LOD 模型的 `muzzle_flash` 骨骼比枪管低，和这次改动无关；如果你刚才的 26.3 测试包含第三人称且没设 LOD 距离，那里应该仍会偏低。LOD 的修法还挂在 TODO 里。

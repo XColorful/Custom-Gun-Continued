@@ -354,6 +354,8 @@ Iris 的 `PipelineMixin#toBuilder` / `PipelineBuilderMixin#build` 会把 program
     已用与 26.3 同版本的 shaderc（lwjgl 3.4.3）单独编译两条 shader 验证通过。
   - 合并残留：`BeamRender` 里 26.2 之前的即时管线两行（`MultiBufferSource`）删除，与 26.2 一致；
     `GunItemRenderer#_renderSlotTexture` 补回 `profSlot` 起点。
+- **枪口火焰（2026-11-29）**：套用 26.2 的同一修正——`MuzzleFlashRender.renderMuzzleFlash` 改为在 `render()` 的提交阶段直接 `doRender`，
+  不再走委托（机制见上「26.2」）。26.3 原本就能显示，但提交时机从委托前移到模型状态段；关 / 开光影均实机确认正常。
 - 若收回自有绘制权（把 26.2 的「常驻显存」路径搬到 26.3）：`entity.vsh` 用原始 `Position` 算雾，而烘焙网格是模型空间，
   需要标量雾或自定义着色器确认；自定义管线要 `assignPipeline(…, IrisProgram.ENTITIES)`，走自定义管线还要处理 OIT（「改进透明」）。
 - 未完成：实机画面与光影路径；`Bake rebuilds`、烘焙帧时间与 pass 计时（26.3 的 render pass 是最大单项，按 pass 计时验收，

@@ -9,6 +9,7 @@ import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.api.item.IAnimateGeoItem;
 import dev.xcolorful.customgun.client.api.renderer.item.IAnimateGeoItemRenderer;
 import dev.xcolorful.customgun.client.input.player.DebugKey;
+import dev.xcolorful.customgun.client.mixin.renderer.GunItemPoseCorrection;
 import dev.xcolorful.customgun.client.model.bake.StaticBake;
 import dev.xcolorful.customgun.core.init.registry.ModItems;
 import dev.xcolorful.customgun.core.item.gun.GunItem;
@@ -32,6 +33,9 @@ public class _DebugCommand {
                 .then(Commands.literal("enableReloadAnimationDebugTest")
                         .then(Commands.argument("bool", BoolArgumentType.bool())
                                 .executes(_DebugCommand::setEnableReloadTest)))
+                .then(Commands.literal("enableGunItemPoseCorrection")
+                        .then(Commands.argument("bool", BoolArgumentType.bool())
+                                .executes(_DebugCommand::setEnableGunItemPoseCorrection)))
                 .then(Commands.literal("clientMixinTest")
                         .then(Commands.literal("IAnimateGeoItem")
                                 .executes(_DebugCommand::testIAnimateGeoItemMixin)))
@@ -76,6 +80,12 @@ public class _DebugCommand {
         boolean enable = BoolArgumentType.getBool(context, "bool");
         DebugKey.enableReloadTest = enable;
         context.getSource().sendSuccess(() -> Component.literal("ReloadTest: " + enable), false);
+        return Command.SINGLE_SUCCESS;
+    }
+    private static int setEnableGunItemPoseCorrection(CommandContext<CommandSourceStack> context) {
+        boolean enable = BoolArgumentType.getBool(context, "bool");
+        DebugKey.enableGunItemPoseCorrection = enable;
+        context.getSource().sendSuccess(() -> Component.literal("EnableGunItemPoseCorrection: " + enable), false);
         return Command.SINGLE_SUCCESS;
     }
 }

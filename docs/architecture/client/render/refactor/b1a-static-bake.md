@@ -232,7 +232,12 @@ uniform 补不回来，烘焙块的法线仍会少一次姿态。只在 `[1.21.6
   `VertexConsumer`，位置/法线用提交时姿态变换，**法线从位置矩阵现算**（与即时块同口径）。
 - 回放走 `submitCustomGeometry`：与其它 CGC 几何同一 feature type、同一提交顺序、同一套原版管线。
 - 光照解耦（B1-c-B）仍然成立：光照变化改写副本里的 uv2，不需要重新发射几何。
-- 即时块 / 委托的绘制回调里写回提交时快照的节点姿态（`NodeTransform`），画完还原；烘焙网格本身不需要节点状态。
+- 即时块在绘制回调里写回提交时快照的节点姿态（`NodeTransform`），画完还原；烘焙网格本身不需要节点状态。
+- 26.2 起**手部与配件**不再走委托通道：`_GunModelRender` 在提交阶段沿手部 / 配件定位组路径显式提交（委托在 flush 阶段拿不到收集器）。
+  其余委托（枪口火焰 / 抛壳 / 文字）仍由 `cgc$submitDelegates` 在绘制回调里执行；枪口火焰的例外见下一条。
+- **枪口火焰**（2026-11-29 修正）改为在 `MuzzleFlashRender.render()` 的提交阶段直接提交：留在绘制回调里会整帧丢失
+  （flush 阶段 `FirstPersonArmHelper` 的收集器已清空，且新增提交不会进入本帧）。
+  不能把所有委托都挪到提交阶段——手部 / 配件已有显式提交，会重复渲染。
 - 代价：每帧一次顶点拷贝。**这一代价已于 2026-11-17 消除**，见下节「静态优化：常驻显存绘制」。
 - 代码组织（2026-11-17 起）：旧版本独有的函数保留原名与原签名（参数类型可放宽为 `Object`），内部实现可整段删除；
   26.2 的新实现使用 `26_2` 后缀（`bake26_2` / `drawOrBake26_2` / `drawOrBakePatchable26_2` / `drawMesh26_2`），
@@ -349,6 +354,10 @@ Iris 的 `PipelineMixin#toBuilder` / `PipelineBuilderMixin#build` 会把 program
     已用与 26.3 同版本的 shaderc（lwjgl 3.4.3）单独编译两条 shader 验证通过。
   - 合并残留：`BeamRender` 里 26.2 之前的即时管线两行（`MultiBufferSource`）删除，与 26.2 一致；
     `GunItemRenderer#_renderSlotTexture` 补回 `profSlot` 起点。
+- **枪口火焰（2026-11-29）**：套用 26.2 的同一修正——`MuzzleFlashRender.renderMuzzleFlash` 改为在 `render()` 的提交阶段直接 `doRender`，
+  不再走委托（机制见上「26.2」）。26.3 原本就能显示，但提交时机从委托前移到模型状态段；关 / 开光影均实机确认正常。
+- 若收回自有绘制权（把 26.2 的「常驻显存」路径搬到 26.3）：`entity.vsh` 用原始 `Position` 算雾，而烘焙网格是模型空间，
+  需要标量雾或自定义着色器确认；自定义管线要 `assignPipeline(…, IrisProgram.ENTITIES)`，走自定义管线还要处理 OIT（「改进透明」）。
 - 未完成：实机画面与光影路径；`Bake rebuilds`、烘焙帧时间与 pass 计时（26.3 的 render pass 是最大单项，按 pass 计时验收，
   见 [TODO](../TODO.md) 阶段 4）。`Bake upload bytes` 口径与 26.2 相同（拷贝字节数），旧报告数值不可直接对比。
 

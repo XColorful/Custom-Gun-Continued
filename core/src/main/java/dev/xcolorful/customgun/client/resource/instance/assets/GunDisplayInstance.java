@@ -104,6 +104,13 @@ public final class GunDisplayInstance extends PojoInstance<GunDisplay> {
             } else {
                 CustomGun.LOGGER.debug("GunDisplayInstance: BedrockModel (for lod) {} not found", lodModelLocation);
             }
+            if (this.gunModel != null && this.gunModelLod != null) {
+                // LOD 的 muzzle_flash 骨骼与高模不齐时按高模修正（见 GunModelObject#muzzleFlashCorrection）
+                this.gunModelLod.setMuzzleFlashCorrection(
+                        GunModelObject.computeMuzzleFlashCorrection(this.gunModel, this.gunModelLod));
+                // LOD 完全没有 muzzle_flash 骨骼时，挂到定位组上并复用同一条修正
+                this.gunModelLod.bindMuzzleFlashFallback();
+            }
         }
 
         Map<String, _SurroundDisplay> surroundDisplayByHotbar = pojo.getSurroundDisplayByHotbar();

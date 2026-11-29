@@ -64,6 +64,11 @@ public class CustomGunClient {
         return CustomGunClient.inputKeyManager;
     }
     private static IShooterAnimationManager shooterAnimationManager;
+    /**
+     * {@link IShooterAnimationManager} 可能有更合适的替代方案 {@link dev.xcolorful.customgun.core.item.gun.GunItem#getArmPose}，目前保留原接口
+     */
+    @SuppressWarnings("DeprecatedIsStillUsed")
+    @Deprecated
     public static IShooterAnimationManager getShooterAnimationManager() {
         return CustomGunClient.shooterAnimationManager;
     }

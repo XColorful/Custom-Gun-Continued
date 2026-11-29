@@ -172,8 +172,8 @@ public class ClientRenderHelper {
             if (EntityModelFeaturesCompat.isAvailable()) {
                 // [26.2, )
                 // 见下方 EMF 说明
-//                arm.visible = false;
-//                arm.render(_poseStack, vertexConsumer, combinedLight, OverlayTexture.NO_OVERLAY);
+                arm.visible = false;
+                arm.render(_poseStack, vertexConsumer, combinedLight, OverlayTexture.NO_OVERLAY);
             }
             arm.resetPose();
             arm.visible = true;

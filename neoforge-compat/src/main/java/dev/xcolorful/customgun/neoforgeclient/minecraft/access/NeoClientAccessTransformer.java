@@ -42,8 +42,8 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
             Pack.Info info,
             PackCompatibility compatibility
     ) {
-        return new Pack.Info(info.description(), info.dataFormat(), info.resourceFormat(),
-                compatibility, info.requestedFeatures(), info.overlays(), info.isHidden());
+        return new Pack.Info(info.description(), compatibility,
+                info.requestedFeatures(), info.overlays(), info.isHidden());
     }
 
     @Override public @Nullable Component

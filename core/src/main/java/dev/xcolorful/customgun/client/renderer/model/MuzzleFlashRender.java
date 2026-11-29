@@ -126,6 +126,13 @@ public class MuzzleFlashRender implements IModelComponentRenderer {
         if (State.muzzleFlashStartMark) {
             State.muzzleFlashNormal = new Matrix3f(poseStack.last().normal());
             State.muzzleFlashPose = new Matrix4f(poseStack.last().pose());
+
+            // LOD 的 muzzle_flash 骨骼与高模不齐：补上模型空间修正（高模为 null）
+            @Nullable Matrix4f correction = gunModelObject.getMuzzleFlashCorrection();
+            if (correction != null) {
+                State.muzzleFlashPose.mul(correction);
+                State.muzzleFlashNormal.mul(new Matrix3f(correction).invert().transpose());
+            }
         }
         gunModelObject.delegateRender((_poseStack, _vertexConsumer, _transformType, light, overlay) ->
                 this.doRender(light, overlay, currentTimeMillis, muzzleFlashDisplay));

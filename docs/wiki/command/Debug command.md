@@ -1,7 +1,7 @@
 [English](#English)
 
 # 调试指令
-> wiki 版本：`26.11.35.1`.7
+> wiki 版本：`26.11.39`.8
 
 ## 服务端指令
 
@@ -76,8 +76,13 @@
 
 - `bool`（bool）：是否为调试键启用装弹动画测试
 
+### 启用枪械物品姿势修正
+> _/customgun debug enableGunItemPoseCorrection [bool]_
+
+- `bool`（bool）：是否在第三人称渲染启用手持枪械物品朝向修正
+
 # English
-> wiki version: `26.11.35.1`.7
+> wiki version: `26.11.39`.8
 
 ## Server command
 
@@ -151,3 +156,8 @@ Disable this feature if rendering is abnormal
 > _/customgun debug enableReloadAnimationDebugTest [bool]_
 
 - `bool` (bool): Whether to enable reload animation test for debug key
+
+### Enable gun item pose correction
+> _/customgun debug enableGunItemPoseCorrection [bool]_
+
+- `bool` (bool): Whether to enable held gun item orientation correction in third-person rendering

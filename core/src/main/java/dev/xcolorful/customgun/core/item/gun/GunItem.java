@@ -18,7 +18,9 @@ import dev.xcolorful.customgun.core.gui.tooltip.gun.GunTooltip;
 import dev.xcolorful.customgun.core.init.registry.ModItems;
 import dev.xcolorful.customgun.core.resource.data.index.GunIndex;
 import dev.xcolorful.customgun.core.resource.instance.data.GunIndexInstance;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -37,6 +39,26 @@ public class GunItem extends Item implements IGun, GunDataAccessor {
     }
     public GunItem() {
         this(ModItems.CUSTOM_ITEM_PROPERTY.apply(ItemType.GUN.getRegistryLocation()));
+    }
+
+    // --------
+    // 可用于Forge IClientItemExtensions#getArmPose
+    /**
+     * 第三人称持枪手臂使用原版弩蓄满姿态
+     * <ul>
+     *     原版
+     *     <li>{@code AvatarRenderer} 会在 {@code setupAnim} 前读取该值，把手臂写成弩蓄满<</li>
+     *     <li>一般来说用原版方式更容易被兼容/接管</li>
+     * </ul>
+     * <ul>
+     *     Entity Model Features
+     *     <li>FA 玩家包通过比对 {@code right_arm} 的 rx/ry 识别弩蓄满（{@code varb.rcrossbow_hold}）</li>
+     *     <li>这个原版姿态可以被它自动接管，不需要额外资源包</li>
+     * </ul>
+     */
+    public static HumanoidModel.ArmPose getArmPose(ItemStack gunItem,
+                                                   LivingEntity livingEntity, InteractionHand hand) {
+        return HumanoidModel.ArmPose.CROSSBOW_HOLD;
     }
 
     // --------Item--------

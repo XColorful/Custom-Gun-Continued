@@ -38,6 +38,7 @@ public abstract class GunItemMixin extends Item implements IAnimateGeoItem, IIte
                 return GunItemMixin.this.cgc$getBEWLR();
             }
 
+            @Deprecated(since = "1.21.4")
             @Override
             public HumanoidModel.ArmPose getArmPose(LivingEntity livingEntity, InteractionHand hand, ItemStack gunItem) {
                 return GunItem.getArmPose(gunItem, livingEntity, hand);

@@ -1018,3 +1018,89 @@ private void cgc$renderItemWithCrossbowHoldCorrection(
 - `@Inject` 的 handler 参数顺序与 `renderArmWithItem` 完全一致，编译通过；refmap 已确认 `renderArmWithItem -> m_117184_`、`renderItem -> m_269530_`。
 
 `RenderLayerAccessor`、`GunItemPoseCorrection` 的 mixin 注册都保持不变。未进游戏实测。
+
+# 
+---
+
+```
+读26.2的ClientRenderHelper#renderFirstPersonArm，目前测试下来应该是没问题的，检查下EntityModelFeaturesCompat在26.2是否成立，测试用的.jar在D:\Temp-File\下，优先看EMF仓库源码，.jar字节码仅供验证
+```
+
+# 
+
+I'll start by reading the docs index and locating the relevant classes.
+
+# 
+
+```
+如果没问题就改coer1.20.1里的注释
+```
+
+# 
+
+I've confirmed the EMF 26.2 mechanics. Now let me verify the 26.2 render pipeline ordering (where the hand collector is flushed) from the actual platform sources.
+
+Let me verify the actual 26.2 jar bytecode against the source findings.
+
+分析完成。我用 EMF 3.3.13 的 26.2 分支源码（master 即 3.3.13）逐条对照，并用 `D:\Temp-File` 的 jar 字节码验证了关键点。
+
+## 26.2 的 `renderFirstPersonArm` 链路
+
+[ClientRenderHelper.java:125](core/src/main/java/dev/xcolorful/customgun/client/util/ClientRenderHelper.java:125) 里 `resetPose` / `arm.render` / `begin`·`end` 都写在 `collector.submitCustomGeometry(...)` 的 lambda 内。26.2 的 `GameRenderer` 是：
+
+```java
+itemInHandRenderer.submitHandsWithItems(...);
+featureRenderDispatcher.renderAllFeatures(handAndScreenSubmitNodeStorage);  // lambda 在这里才执行
+```
+
+## 核对结果：EntityModelFeaturesCompat 在 26.2 **不成立**
+
+反射本身没问题（jar 已确认 `EMFAnimationPauseHandler.pauseListeners` 是 `public static List<Function<EMFEntity,Boolean>>`），`init()` 不会崩；但监听器永远不会被调用：
+
+1. **状态在 flush 前就弹栈了**：EMF 的 `Mixin_WrapFirstPersonHandRender` 用 `@WrapMethod("submitHandsWithItems")`，`finally post()` 里 `ETFState.unMount()`。`submitHandsWithItems` 一返回状态栈即空，而 `renderAllFeatures` 在它之后。
+2. **`shouldAnimationsPause(null)` 直接返回 false**：字节码第 0–5 行就是 `if (state == null) return false;`，根本不会遍历 `pauseListeners`。
+3. **flush 时动画仍会重跑**：CGC 调的是 4 参 `ModelPart.render`，26.2 里它虚调用 5 参，正好命中 `EMFModelPartWithState.render` → `root.animate()`。守卫是 `lastMobCountAnimatedOn != entityRenderCount`；submit 阶段没有任何地方给玩家 root 消耗守卫（枪的主手被 `RenderHandEvent` 取消、空副手又不画手臂），所以到 flush 守卫仍不相等。
+4. `unMount` 里的 `deactivate` 是空实现，不增加计数——这点只影响「submit 阶段消耗守卫」方案的可行性，不改变第 3 点。
+
+空状态下 `EMFMath` 返回 0 而不是 NaN，所以重跑的是 FA Player 的**非第一人称** idle/movement 公式。
+
+## 为什么测试看起来没问题
+
+站立不动时，FA 的非第一人称公式在 limb/head 全为 0 时与 `resetPose` 很接近，肉眼差别小；**走动、冲刺、转头时手臂就会摆**。另一种可能是测试时没启用 `FA+Player`（`player.jem` + `a_player_firstperson.jpm`）——那样本来就没有玩家 CEM 动画。
+
+## 若要在 26.2 真正压住
+
+注释里写的「submit 阶段先消耗守卫」可行，但依赖 submit→flush 之间 `entityRenderCount` 不变；hand storage 的 prepare 阶段若有 model submit，ETF 的 `prepareModel` mount/unmount 会把计数改掉。更稳的是**在同一个 flush lambda 内双渲染**：
+
+```java
+arm.visible = false; arm.render(...);  // 消耗守卫（EMF 不可见时也会先 animate）
+arm.visible = true; arm.resetPose();
+arm.render(...);                       // 守卫相等 → animate 变 no-op
+```
+
+因为现有判断被证实是对的，我没有按「没问题」去改 core1.20.1 的注释，等你定方向。
+
+补充一点判定建议：用同一个测试环境启用 `FA+Player` 后持枪**走动或冲刺**再看手臂。若待机正常、走动摆动，就证实是空状态下的 idle/movement 公式在 flush 重跑，而不是兼容生效。
+
+# 
+
+```
+目前26.2手臂位置跟26.1.2有点偏差，刚进游戏的时候有点抖动，并且26.1.2-按下暂停时手臂位置不变，26.2按暂停会偏移一点位置，写到1.20.1注释
+```
+
+# 
+
+已写入 core1.20.1 的 [ClientRenderHelper.java:224](D:/Github/Custom-Gun-Continued/core/src/main/java/dev/xcolorful/customgun/client/util/ClientRenderHelper.java:224)，紧跟在原 [26.2, ) EMF 说明之后：
+
+```java
+/*
+ * [26.2, ) 第一人称手臂与 26.1.2 的实测差异（原因未查）
+ * <ul>
+ *     <li>手臂位置与 26.1.2 略有偏差</li>
+ *     <li>刚进游戏时手臂有轻微抖动</li>
+ *     <li>26.1.2 按暂停（Esc）手臂位置不变；26.2 按暂停会偏移一点</li>
+ * </ul>
+ */
+```
+
+只动了 core1.20.1 检出，26.2 工作树未修改。这三条都标了「原因未查」——如果要继续排查，「按暂停偏移」通常指向暂停时 `partialTick`/玩家渲染状态的取值差异，「刚进游戏抖动」则可能是首帧 `entityRenderCount`/状态初始化造成的，可以分别单独看。

@@ -35,6 +35,7 @@ public final class AmmoIndex extends _DataIndex<AmmoIndex> {
                     case AmmoIndexTag.HIDE_IN_GAME, AmmoIndexTag.HIDE_IN_GAME_OLD1 -> pojo.setHideInGame(JsonUtils.readBoolean(reader));
 
                     case AmmoIndexTag.AMMO_CATEGORY -> pojo.ammoCategory = JsonUtils.readFromString(reader, AmmoCategory::fromString);
+
                     case AmmoIndexTag.MAX_STACK_SIZE, AmmoIndexTag.MAX_STACK_SIZE_OLD1 -> pojo.maxStackSize = JsonUtils.readInt(reader);
                     default -> this.readCustomKey(reader, key);
                 }
@@ -62,6 +63,7 @@ public final class AmmoIndex extends _DataIndex<AmmoIndex> {
             JsonUtils.writeBoolean(writer, AmmoIndexTag.HIDE_IN_GAME, this.getHideInGame());
 
             JsonUtils.writeToString(writer, AmmoIndexTag.AMMO_CATEGORY, this.ammoCategory);
+
             JsonUtils.writeInt(writer, AmmoIndexTag.MAX_STACK_SIZE, this.maxStackSize);
             writeCustomValue(writer);
         }
@@ -78,6 +80,7 @@ public final class AmmoIndex extends _DataIndex<AmmoIndex> {
         if (!this.isValid()) return;
 
         if (this.ammoCategory == null) this.ammoCategory = AmmoCategory.AMMO;
+
         if (this.maxStackSize < 1) this.maxStackSize = 1;
         this.setValid(true);
     }

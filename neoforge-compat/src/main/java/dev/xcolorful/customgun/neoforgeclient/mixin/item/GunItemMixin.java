@@ -39,7 +39,7 @@ public abstract class GunItemMixin extends Item implements IAnimateGeoItem, IIte
             }
 
             @Deprecated(since = "1.21.4")
-            @Override
+//            @Override
             public HumanoidModel.ArmPose getArmPose(LivingEntity livingEntity, InteractionHand hand, ItemStack gunItem) {
                 return GunItem.getArmPose(gunItem, livingEntity, hand);
             }

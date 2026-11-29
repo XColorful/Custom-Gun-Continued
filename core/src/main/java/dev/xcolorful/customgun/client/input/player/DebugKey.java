@@ -88,6 +88,8 @@ public final class DebugKey extends InputKey {
 
     public static boolean enableReloadTest = false;
 
+    public static boolean enableGunItemPoseCorrection = true;
+
     public static class DebugKeyReloadTest implements IEventHandler {
         public static final DebugKeyReloadTest INSTANCE = new DebugKeyReloadTest();
         @Override public String getEventHandlerName() {

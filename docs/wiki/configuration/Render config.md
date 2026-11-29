@@ -1,7 +1,7 @@
 [English](#English)
 
 # 渲染配置
-> wiki 版本：`26.9.26`.16
+> wiki 版本：`26.11.39`.18
 
 路径：`render`
 - `GunLodRenderDistance`（整数）：远距离模型显示距离，设为0则始终显示
@@ -25,6 +25,7 @@
 - `EnableShooterOperationHUD`（bool）：是否显示射手操作HUD
 - `GunDescriptionWidth`（int）：物品提示框中每行枪械描述的最大宽度
 - `AppendResourceLocationInTooltip`（bool）：是否在提示框枪包信息后附加显示资源位置
+- `HideSurroundingGun`（bool）：是否隐藏副手及快捷栏枪械
 - `EnableLaserFadeOut`（bool）：是否对激光应用淡出效果
 - `BulletHoleParticleLife`（整数）：弹孔粒子存在时间（tick）
 - `BulletHoleParticleFadeThreshold`（浮点，0.0~1.0）：弹孔粒子渲染淡出阈值
@@ -43,6 +44,7 @@
 	EnableShooterOperationHUD = true
 	GunDescriptionWidth = 180
 	AppendResourceLocationInTooltip = true
+	HideSurroundingGun = true
 	EnableLaserFadeOut = true
 	BulletHoleParticleLife = 400
 	BulletHoleParticleFadeThreshold = 0.98
@@ -50,7 +52,7 @@
 ```
 
 # English
-> wiki version: `26.10.28.1`.17
+> wiki version: `26.11.39`.18
 
 Path: `render`
 - `GunLodRenderDistance` (integer): How far to display the LOD model, 0 means always display
@@ -74,6 +76,7 @@ Path: `render`
 - `EnableShooterOperationHUD` (bool): Whether to display the shooter operation's HUD
 - `GunDescriptionWidth` (int): The maximum width of each line of the gun description in the item tooltip
 - `AppendResourceLocationInTooltip` (bool): Whether to append resource location after gunpack information in tooltips
+- `HideSurroundingGun` (bool): Whether to hide offhand and hotbar guns
 - `EnableLaserFadeOut` (bool): Whether to apply fadeout effect on the laser beam
 - `BulletHoleParticleLife` (integer): The existence time of bullet hole particles, in ticks
 - `BulletHoleParticleFadeThreshold` (float, 0.0~1.0): The threshold for fading out when rendering bullet hole particles
@@ -92,6 +95,7 @@ Path: `render`
 	EnableShooterOperationHUD = true
 	GunDescriptionWidth = 180
 	AppendResourceLocationInTooltip = true
+	HideSurroundingGun = true
 	EnableLaserFadeOut = true
 	BulletHoleParticleLife = 400
 	BulletHoleParticleFadeThreshold = 0.98

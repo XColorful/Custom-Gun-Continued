@@ -2,6 +2,7 @@ package dev.xcolorful.customgun.client.renderer.shooter;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
+import dev.xcolorful.customgun.client.config.RenderConfig;
 import dev.xcolorful.customgun.client.resource.assets.display.GunDisplay;
 import dev.xcolorful.customgun.client.resource.assets.display.gun._SurroundDisplay;
 import dev.xcolorful.customgun.client.resource.instance.assets.GunDisplayInstance;
@@ -33,6 +34,7 @@ public class HumanoidOffhandRender {
                    MultiBufferSource buffer,
                    int lightCoords,
                    LivingEntity entity) {
+        if (RenderConfig.HIDE_SURROUNDING_GUN.get()) return;
         renderOffhandGun(renderState, matrixStack, buffer, lightCoords, entity);
         renderHotbarGun(renderState, matrixStack, buffer, lightCoords, entity);
     }

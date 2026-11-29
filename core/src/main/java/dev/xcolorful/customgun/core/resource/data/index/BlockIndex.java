@@ -40,6 +40,7 @@ public final class BlockIndex extends _DataIndex<BlockIndex> {
                     case BlockIndexTag.HIDE_IN_GAME, BlockIndexTag.HIDE_IN_GAME_OLD1 -> pojo.setHideInGame(JsonUtils.readBoolean(reader));
 
                     case BlockIndexTag.BLOCK_LOCATION, BlockIndexTag.BLOCK_LOCATION_OLD1 -> pojo.blockLocation = JsonUtils.readResourceLocation(reader);
+
                     case BlockIndexTag.MAX_STACK_SIZE, BlockIndexTag.MAX_STACK_SIZE_OLD1 -> pojo.maxStackSize = JsonUtils.readInt(reader);
                     default -> this.readCustomKey(reader, key);
                 }
@@ -68,6 +69,7 @@ public final class BlockIndex extends _DataIndex<BlockIndex> {
             JsonUtils.writeBoolean(writer, BlockIndexTag.HIDE_IN_GAME, this.getHideInGame());
 
             JsonUtils.writeResourceLocation(writer, BlockIndexTag.BLOCK_LOCATION, this.blockLocation);
+
             JsonUtils.writeInt(writer, BlockIndexTag.MAX_STACK_SIZE, this.maxStackSize);
             writeCustomValue(writer);
         }
@@ -89,6 +91,7 @@ public final class BlockIndex extends _DataIndex<BlockIndex> {
             return;
         }
 
+        if (this.maxStackSize < 1) this.maxStackSize = 1;
         this.setValid(true);
     }
 

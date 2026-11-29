@@ -5,6 +5,7 @@
   "refmap": "customgun.refmap.json",
   "client": [
     "MouseHandlerMixin",
+    "compat.EMFMathMixin",
     "entity.LocalPlayerMixin",
     "gui.AbstractButtonMixin",
     "model.HumanoidModelMixin",

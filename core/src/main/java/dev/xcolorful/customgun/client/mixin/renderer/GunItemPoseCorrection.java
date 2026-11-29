@@ -69,7 +69,8 @@ public class GunItemPoseCorrection {
         if (!(parentModel instanceof HumanoidModel<?> humanoidModel)) return;
 
         boolean leftHand = arm == HumanoidArm.LEFT;
-        HumanoidModel.ArmPose armPose = leftHand ? humanoidModel.leftArmPose : humanoidModel.rightArmPose;
+        HumanoidModel.ArmPose armPose = leftHand ?
+                humanoidModel.leftArmPose : humanoidModel.rightArmPose;
 
         if (armPose == HumanoidModel.ArmPose.CROSSBOW_HOLD) {
             cgc$applyCrossbowHoldCorrection(poseStack,

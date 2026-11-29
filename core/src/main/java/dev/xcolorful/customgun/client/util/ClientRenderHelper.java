@@ -15,6 +15,7 @@ import dev.xcolorful.customgun.client.api.minecraft.stencil.StencilFunction;
 import dev.xcolorful.customgun.client.api.minecraft.stencil.StencilOperation;
 import dev.xcolorful.customgun.client.api.minecraft.stencil.StencilState;
 import dev.xcolorful.customgun.client.compat.ar.ARCompat;
+import dev.xcolorful.customgun.client.compat.emf.EntityModelFeaturesCompat;
 import dev.xcolorful.customgun.client.compat.optifine.OptifineCompat;
 import dev.xcolorful.customgun.client.config.RenderConfig;
 import net.minecraft.client.Minecraft;
@@ -182,6 +183,8 @@ public class ClientRenderHelper {
 //            model.leftArm.zRot = -0.1F;
 //            model.rightArm.zRot = 0.1F;
             {
+                // EMF 在部件 render 内会重跑 CEM 动画，这里暂停它，保住下面 resetPose 的清零
+                EntityModelFeaturesCompat.beginFirstPersonArmRender(); {
                 /**
                  * 袖子跟随手臂：对应原版 PlayerModel#setupAnim 末尾的 copyFrom，以及 {@link PlayerRenderer#renderHand} 的两段式渲染
                  */
@@ -215,6 +218,16 @@ public class ClientRenderHelper {
                         vertexConsumer,
                         combinedLight,
                         OverlayTexture.NO_OVERLAY);
+
+                /*
+                 * [26.2, ) 此包裹在 26.2 无效（已核对 EMF 3.3.x 源码）
+                 * 26.2 走 SubmitNodeCollector.submitCustomGeometry，lambda 在 flush 阶段才执行；
+                 * EMF 的 submitHandsWithItems 包装在返回时就 unMount 了玩家状态，
+                 * flush 时 EMFState.state() 为 null → shouldAnimationsPause 直接返回 false，暂停监听不会被调用
+                 * 26.2 需要在 submit 阶段先消耗 EMF 的“每实体每帧一次”动画守卫，再于 flush 阶段 resetPose 后渲染；
+                 * 26.2 分支当前未实现
+                 */
+                } EntityModelFeaturesCompat.endFirstPersonArmRender();
             }
 
             ARCompat.resetRenderingLevel();

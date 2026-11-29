@@ -42,6 +42,13 @@ public class EntityModelFeaturesCompat {
     }
 
     /**
+     * EMF 已加载且暂停监听注册成功；未加载时调用方零开销
+     */
+    public static boolean isAvailable() {
+        return available;
+    }
+
+    /**
      * 必须在第一人称手臂 render 之前调用，与 {@link #endFirstPersonArmRender()} 成对使用
      * <ul>
      *     <li>EMF 的 {@code EMFModelPartWithState#render} 在每次绘制部件前都会执行 {@code EMFModelPartRoot#animate()}</li>

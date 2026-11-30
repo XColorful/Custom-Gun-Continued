@@ -52,7 +52,10 @@ public class NetworkUtils {
     }
 
     public static void writeResourceLocationMap(FriendlyByteBuf buffer, Map<ResourceLocation, String> map) {
-        buffer.writeMap(map, FriendlyByteBuf::writeResourceLocation, FriendlyByteBuf::writeUtf);
+        // NeoForge 的 IFriendlyByteBufExtension#writeMap 重载会与方法引用产生歧义
+        buffer.writeMap(map,
+                (buf, key) -> buf.writeResourceLocation(key),
+                (buf, value) -> buf.writeUtf(value));
     }
     public static Map<ResourceLocation, String> readResourceLocationMap(FriendlyByteBuf buffer) {
         return buffer.readMap(NetworkUtils::readResourceLocation, NetworkUtils::readUtf);

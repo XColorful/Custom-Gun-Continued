@@ -257,37 +257,37 @@ public class ClientInputUtils {
         // ----导航键----
 
         public static int _KEY_INSERT() {
-            return GLFW.GLFW_KEY_INSERT; // InputConstants.KEY_INSERT;
+            return InputConstants.KEY_INSERT;
         }
         public static int _KEY_HOME() {
-            return GLFW.GLFW_KEY_HOME; // InputConstants.KEY_HOME;
+            return InputConstants.KEY_HOME;
         }
         public static int _KEY_PAGE_UP() {
-            return GLFW.GLFW_KEY_PAGE_UP; // InputConstants.KEY_PAGEUP;
+            return InputConstants.KEY_PAGEUP;
         }
         public static int _KEY_DELETE() {
-            return GLFW.GLFW_KEY_DELETE; // InputConstants.KEY_DELETE;
+            return InputConstants.KEY_DELETE;
         }
         public static int _KEY_END() {
-            return GLFW.GLFW_KEY_END; // InputConstants.KEY_END;
+            return InputConstants.KEY_END;
         }
         public static int _KEY_PAGE_DOWN() {
-            return GLFW.GLFW_KEY_PAGE_DOWN; // InputConstants.KEY_PAGEDOWN;
+            return InputConstants.KEY_PAGEDOWN;
         }
 
         // ----方向键----
 
         public static int _KEY_UP() {
-            return GLFW.GLFW_KEY_UP; // InputConstants.KEY_UP;
+            return InputConstants.KEY_UP;
         }
         public static int _KEY_DOWN() {
-            return GLFW.GLFW_KEY_DOWN; // InputConstants.KEY_DOWN;
+            return InputConstants.KEY_DOWN;
         }
         public static int _KEY_LEFT() {
-            return GLFW.GLFW_KEY_LEFT; // InputConstants.KEY_LEFT;
+            return InputConstants.KEY_LEFT;
         }
         public static int _KEY_RIGHT() {
-            return GLFW.GLFW_KEY_RIGHT; // InputConstants.KEY_RIGHT;
+            return InputConstants.KEY_RIGHT;
         }
 
         // ----鼠标----

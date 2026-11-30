@@ -164,6 +164,116 @@ public class MathUtil {
         return h1 * y[1] + h2 * y[2] + h3 * v0 + h4 * v1;
     }
 
+    public static class Fov {
+
+        /**
+         * 眼点后移（eye relief）后，为保持目镜（ocular）在屏幕上的大小不变，手部渲染 FOV 应改成多少
+         * <p>
+         * <b>世界 FOV 与手部 FOV 的区别（务必区分）：</b>
+         * <ul>
+         *     <li>本函数只计算<b>手部渲染 pass</b> 的 FOV，即 display 的 {@code scope_view_fov} / {@code scopeViewFov}，
+         *         它决定枪械/瞄具模型在屏幕上的取景大小</li>
+         *     <li><b>世界渲染 pass</b> 的 FOV（决定世界的放大倍率）由 {@code scope_zoom_scale} 经
+         *         {@link #magnificationToFov(double, double)} 单独计算，本函数<b>不改变</b>它</li>
+         *     <li>因此使用本函数时应保持 {@code scope_zoom_scale} 不变——世界倍率不变，只有手部取景随眼距补偿</li>
+         * </ul>
+         * 后移 {@code eyeRelief} 后，目镜到眼点的距离由 {@code eyeDistance} 变为 {@code eyeDistance + eyeRelief}；
+         * 要让它屏幕大小不变（dolly zoom / 长焦压缩，可逼近正射），半视角正切须满足：
+         * <pre>
+         *     tan(fov'/2) * (eyeDistance + eyeRelief) = tan(fov/2) * eyeDistance
+         *     fov' = 2 * atan( tan(fov/2) * eyeDistance / (eyeDistance + eyeRelief) )
+         * </pre>
+         * {@code eyeRelief} 是带符号的 z 增量（Blockbench：−Z 为 N/前，+Z 为后）：
+         * + = +Z 后移，− = −Z 前移；{@code eyeDistance = z_scope_view - z_ocular}。
+         * <p>
+         * 详见 {@code docs/wiki/resource/artist/Scope framing introduction.md}（瞄具取景说明）；
+         * 本方法与文档中的 Python {@code fov_after_eye_relief} 绑定，改动任一方需同步另一方。
+         * @param currentFov  后移前的手部 FOV（角度制，通常为 70；须在 (0,180) 内）
+         * @param eyeDistance 眼点（{@code scope_view}）到目镜的轴向距离 {@code z_scope_view - z_ocular}（须大于 0）
+         * @param eyeRelief   眼点沿 z 的增量（+ = +Z 后移，− = −Z 前移；须使 {@code eyeDistance + eyeRelief > 0}）
+         * @return 后移后应使用的手部 FOV（角度制，即 {@code scope_view_fov} / {@code scopeViewFov}）
+         */
+        public static double scopeViewFovAfterEyeRelief(double currentFov, double eyeDistance, double eyeRelief) {
+            return Math.toDegrees(Math.atan(
+                    Math.tan(Math.toRadians(currentFov / 2)) * eyeDistance / (eyeDistance + eyeRelief)
+            )) * 2;
+        }
+        /**
+         * 当前手部 FOV 不是目标值（如 70）时，为了让换成目标 FOV 后目镜在屏幕上大小不变，
+         * 眼点（{@code scope_view}）需沿视轴移动多少距离
+         * <p>
+         * 同样只作用于<b>手部渲染 pass</b> 的 FOV（{@code scope_view_fov} / {@code scopeViewFov}）；
+         * <b>世界 FOV</b> 由 {@code scope_zoom_scale} 经 {@link #magnificationToFov(double, double)} 决定，
+         * 本函数不涉及，使用时应保持 {@code scope_zoom_scale} 不变。
+         * <p>
+         * 由「目镜屏幕大小不变」的不变量 {@code tan(fov/2) * eyeDistance = 常数} 推出：
+         * <pre>
+         *     distance' = eyeDistance * tan(fov/2) / tan(targetFov/2)
+         *     eyeRelief = distance' - eyeDistance
+         *               = eyeDistance * ( tan(fov/2) / tan(targetFov/2) - 1 )
+         * </pre>
+         * 正值=+Z 后移，负值=−Z 前移（Blockbench：−Z 为 N/前，+Z 为后）。把所有瞄具都统一到同一 {@code targetFov}（如 70）后，手部这一层的
+         * 投影畸变（含画面边缘拉伸）就由 FOV 统一决定，不再随各瞄具自己的 {@code scope_view_fov} 变化；
+         * 世界层的畸变仍由 {@code scope_zoom_scale} 决定。
+         * <p>
+         * 详见 {@code docs/wiki/resource/artist/Scope framing introduction.md}（瞄具取景说明）；
+         * 本方法与文档中的 Python {@code eye_relief_for_fov} 绑定，改动任一方需同步另一方。
+         * @param currentFov  当前手部 FOV（角度制，即 {@code scope_view_fov} / {@code scopeViewFov}，须在 (0,180) 内）
+         * @param eyeDistance 当前眼点（{@code scope_view}）到目镜的轴向距离（须大于 0）
+         * @param targetFov   目标手部 FOV（角度制，通常为 70，须在 (0,180) 内）
+         * @return 眼点沿 z 的偏移量；+ = +Z 后移，− = −Z 前移（N 方向）
+         */
+        public static double scopeEyeReliefForViewFov(double currentFov, double eyeDistance, double targetFov) {
+            return eyeDistance * (
+                    Math.tan(Math.toRadians(currentFov / 2)) / Math.tan(Math.toRadians(targetFov / 2)) - 1
+            );
+        }
+        /**
+         * 眼点后移并保持目镜屏幕占比后，准心（division）应收敛到的 z
+         * （Blockbench 坐标：−Z 为 N/前，+Z 为后）
+         * <p>
+         * 后移 {@code eyeRelief}（+ = +Z 后移，− = −Z 前移）并按
+         * {@link #scopeViewFovAfterEyeRelief(double, double, double)} 收窄手部 FOV 后，准心的放大倍数为
+         * {@code k = ((zEye - zOcular + eyeRelief) / (zEye - zOcular)) * ((zEye - zReticle) / (zEye - zReticle + eyeRelief))}；
+         * 准心比目镜越深（{@code zReticle} 越小），放大越多。要保持原来的屏幕大小与位置（横向不变）：
+         * <pre>
+         *     zAfter = zReticle + eyeRelief * (zReticle - zOcular) / (zEye - zOcular)
+         * </pre>
+         * <p>
+         * 详见 {@code docs/wiki/resource/artist/Scope framing introduction.md}（瞄具取景说明）；
+         * 本方法与文档中的 Python {@code reticle_z_after_eye_relief} 绑定，改动任一方需同步另一方。
+         * @param zEye      眼点（{@code scope_view}）的 z（Blockbench 坐标）
+         * @param zOcular   目镜的 z
+         * @param zReticle  准心的 z（移动前）
+         * @param eyeRelief 眼点沿 z 的后移量（+ = +Z 后移，− = −Z 前移）
+         * @return 准心补偿后的 z（−Z 为 N/前，+Z 为后）
+         */
+        public static double scopeReticleZAfterEyeRelief(double zEye, double zOcular, double zReticle, double eyeRelief) {
+            return zReticle + eyeRelief * (zReticle - zOcular) / (zEye - zOcular);
+        }
+        /**
+         * 眼点后移并保持目镜屏幕占比后，准心（division）应沿 z 移动的偏移量
+         * （Blockbench 坐标：−Z 为 N/前，+Z 为后）
+         * <p>
+         * 公式（{@link #scopeReticleZAfterEyeRelief(double, double, double, double)} 减去原 z）：
+         * <pre>
+         *     zShift = eyeRelief * (zReticle - zOcular) / (zEye - zOcular)
+         * </pre>
+         * 准心比目镜深（{@code zReticle} 更小）时 {@code zShift} 为负，即向 −Z（N/前方）移动；反之向 +Z。
+         * <p>
+         * 详见 {@code docs/wiki/resource/artist/Scope framing introduction.md}（瞄具取景说明）；
+         * 本方法与文档中的 Python {@code reticle_z_shift_for_eye_relief} 绑定，改动任一方需同步另一方。
+         * @param zEye      眼点（{@code scope_view}）的 z（Blockbench 坐标）
+         * @param zOcular   目镜的 z
+         * @param zReticle  准心的 z（移动前）
+         * @param eyeRelief 眼点沿 z 的后移量（+ = +Z 后移，− = −Z 前移）
+         * @return 准心沿 z 的偏移量（−Z 为 N/前，+Z 为后）
+         */
+        public static double scopeReticleZShiftForEyeRelief(double zEye, double zOcular, double zReticle, double eyeRelief) {
+            return eyeRelief * (zReticle - zOcular) / (zEye - zOcular);
+        }
+    }
+
     public static class Quaternion {
 
         public static final float[] QUATERNION_ONE = {0, 0, 0, 1};

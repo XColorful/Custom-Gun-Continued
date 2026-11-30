@@ -258,6 +258,7 @@ public final class ZoomKey extends InputKey implements IEventHandler {
         }
         if (fromScopeViewIndex == toScopeViewIndex) return;
 
+        if (PlannedRefactor.SMOOTH_ZOOM_SCROLLING) {}
         SendUtils.sendMessageToServer(new C2SMessageShooterZoom(fromScopeViewIndex, toScopeViewIndex));
     }
 

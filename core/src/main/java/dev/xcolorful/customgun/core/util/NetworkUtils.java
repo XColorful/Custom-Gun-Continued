@@ -1,5 +1,7 @@
 package dev.xcolorful.customgun.core.util;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -10,7 +12,19 @@ import java.util.Map;
 public class NetworkUtils {
 
     public static void writeItem(FriendlyByteBuf buffer, ItemStack item){
-        buffer.writeItemStack(item, false);
+        // 等价于原版 writeItemStack(item, false)；NeoForge 运行时没有该重载
+        if (item.isEmpty()) {
+            buffer.writeBoolean(false);
+            return;
+        }
+        buffer.writeBoolean(true);
+        buffer.writeId(BuiltInRegistries.ITEM, item.getItem());
+        buffer.writeByte(item.getCount());
+        CompoundTag tag = null;
+        if (item.getItem().canBeDepleted() || item.getItem().shouldOverrideMultiplayerNbt()) {
+            tag = item.getTag();
+        }
+        buffer.writeNbt(tag);
     }
     public static ItemStack readItem(FriendlyByteBuf buffer){
         return buffer.readItem();

@@ -1,11 +1,17 @@
 package dev.xcolorful.customgun.client.renderer.item.gun;
 
+import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.api.event.IClientTickEvent;
 import dev.xcolorful.customgun.core.api.event.*;
+import dev.xcolorful.customgun.core.api.event.projectile.ProjectileHitBlockEvent;
 import dev.xcolorful.customgun.core.api.event.shooter.ShooterSwitchAimEvent;
+import dev.xcolorful.customgun.core.util.ChatUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -95,6 +101,48 @@ public class GunZeroingAddon implements IEventHandler {
             if (!livingShooter.equals(localPlayer)) return;
 
             GunZeroingAddon.get().checkAndUpdate();
+        }
+    }
+
+    /**
+     * 测试用日志
+     */
+    @Deprecated(forRemoval = true)
+    public static class Debugger implements ICustomEventHandler {
+        private static class DebuggerHolder {
+            private static final Debugger INSTANCE = new Debugger();
+        }
+        public static Debugger get() {
+            return DebuggerHolder.INSTANCE;
+        }
+        protected Debugger() {}
+        @Override public String getEventHandlerName() {
+            return this.getClass().getName();
+        }
+        @Override
+        public void handleEvent(CustomEventType eventType, ICustomEvent event) {
+            switch (eventType) {
+                case PROJECTILE_HIT_BLOCK_EVENT -> {
+                    onProjectileHitBlock((ProjectileHitBlockEvent) event);
+                }
+                default -> {
+                    onReceiveWrongEvent(eventType);
+                }
+            }
+        }
+        public static void onGunFire(Level level, Vec3 spawnPos) {
+            if (level instanceof ServerLevel serverLevel) {
+                ChatUtils.sendMessageToAllPlayers(serverLevel, String.format("Gun Projectile %s", spawnPos));
+            } else {
+                CustomGun.LOGGER.debug("(Non ServerLevel) Gun Projectile spawn position: {}", spawnPos);
+            }
+        }
+        private void onProjectileHitBlock(ProjectileHitBlockEvent event) {
+            // 纯服务端事件
+            // 发送落点信息
+            ServerLevel serverLevel = (ServerLevel) event.getGunProjectile().level();
+            Vec3 pos = event.getBlockHitResult().getLocation();
+            ChatUtils.sendMessageToAllPlayers(serverLevel, String.format("Hit %s", pos));
         }
     }
 }

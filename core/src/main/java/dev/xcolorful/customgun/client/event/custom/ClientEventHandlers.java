@@ -49,5 +49,6 @@ public class ClientEventHandlers {
         CoreEventHandlers.register(customEventRegister, _LocalHitHandler.get(), CustomEventType.PROJECTILE_KILL_ENTITY_EVENT, EventPriority.NORMAL, false);
         CoreEventHandlers.register(customEventRegister, _LocalPerspectiveHandler.get(), CustomEventType.SHOOTER_SWITCH_AIM_EVENT, EventPriority.LOWEST, true);
         CoreEventHandlers.register(customEventRegister, GunZeroingAddon.Notifier.get(), CustomEventType.SHOOTER_SWITCH_AIM_EVENT,  EventPriority.LOW, false);
+        CoreEventHandlers.register(customEventRegister, GunZeroingAddon.Debugger.get(), CustomEventType.PROJECTILE_HIT_BLOCK_EVENT, EventPriority.LOWEST, false);
     }
 }

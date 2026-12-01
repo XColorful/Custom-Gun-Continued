@@ -19,7 +19,10 @@ import dev.xcolorful.customgun.core.api.resource.ResourceApi;
 import dev.xcolorful.customgun.core.config.AmmoConfig;
 import dev.xcolorful.customgun.core.entity.shooter.LivingShooterZoom;
 import dev.xcolorful.customgun.core.projectile.physics.ProjectilePhysicsManager;
+import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import dev.xcolorful.customgun.core.resource.data.data.gun._BulletData;
+import dev.xcolorful.customgun.core.resource.instance.data.AttachmentIndexInstance;
 import dev.xcolorful.customgun.core.resource.instance.data.GunIndexInstance;
 import dev.xcolorful.customgun.core.util.ChatUtils;
 import dev.xcolorful.customgun.core.util.MathUtil;
@@ -90,15 +93,23 @@ public class GunZeroingAddon implements IEventHandler {
         @Nullable IGun iGun = IGunGetter.fromItemStack(gunItem);
         if (iGun == null) return false;
 
-        @Nullable CompoundTag scopeCustomDataTag = iGun.getAttachmentCustomDataTag(gunItem, AttachmentCategory.SCOPE);
+        final var SCOPE = AttachmentCategory.SCOPE;
+        @Nullable CompoundTag scopeCustomDataTag = iGun.getAttachmentCustomDataTag(gunItem, SCOPE);
         if (scopeCustomDataTag == null) return false;
 
-        int[] zeroingData = LivingShooterZoom.tempZeroingData;
-        if (zeroingData.length == 0) return false;
+        var scopeLocation = iGun.getAttachmentLocation(gunItem, SCOPE);
+        @Nullable AttachmentIndexInstance attachmentIndexInstance = ResourceApi.getAttachmentIndexInstance(scopeLocation);
+        if (attachmentIndexInstance == null) return false;
+
+        AttachmentData attachmentData = attachmentIndexInstance.getAttachmentData();
+        @Nullable _ScopeData scopeData = attachmentData.getScopeData();
+        if (scopeData == null) return false;
+        int @Nullable [] scopeZeroing = scopeData.getScopeZeroing();
+        if (scopeZeroing == null || scopeZeroing.length == 0) return false;
 
         int scopeZeroingIndex = AttachmentNBTAccessor.INSTANCE.getScopeZeroingIndex(scopeCustomDataTag);
-        int zeroingIndex = Mth.clamp(scopeZeroingIndex, 0, zeroingData.length - 1);
-        this.zeroing = zeroingData[zeroingIndex];
+        int zeroingIndex = Mth.clamp(scopeZeroingIndex, 0, scopeZeroing.length - 1);
+        this.zeroing = scopeZeroing[zeroingIndex];
         return true;
     }
 

@@ -63,12 +63,12 @@ public class ZeroingParser implements IPlaceholderParser {
 
         AttachmentData attachmentData = attachmentIndexInstance.getAttachmentData();
         @Nullable _ScopeData scopeData = attachmentData.getScopeData();
-        int[] zeroingData = LivingShooterZoom.tempZeroingData;
-
-        if (zeroingData.length == 0) return -1;
+        if (scopeData == null) return -1;
+        int @Nullable [] scopeZeroing = scopeData.getScopeZeroing();
+        if (scopeZeroing == null || scopeZeroing.length == 0) return -1;
 
         int scopeZeroingIndex = AttachmentNBTAccessor.INSTANCE.getScopeZeroingIndex(scopeCustomDataTag);
-        int zeroingIndex = Mth.clamp(scopeZeroingIndex, 0, zeroingData.length - 1);
-        return zeroingData[zeroingIndex];
+        int zeroingIndex = Mth.clamp(scopeZeroingIndex, 0, scopeZeroing.length - 1);
+        return scopeZeroing[zeroingIndex];
     }
 }

@@ -72,11 +72,6 @@ public class LivingShooterZoom extends LivingShooterAspect {
         return;
     }
 
-    /**
-     * TODO 临时测试用数据
-     */
-    public static final int[] tempZeroingData = new int[]{0, 100, 200, 300};
-
     public void zeroing(int fromScopeZeroingIndex, int toScopeZeroingIndex) {
         // 1. 手持枪械检查
         if (this.shooterProperty.currentGunItem == null) return;
@@ -86,9 +81,6 @@ public class LivingShooterZoom extends LivingShooterAspect {
 
         _doZeroing(iGun, gunItem, fromScopeZeroingIndex, toScopeZeroingIndex);
     }
-    /**
-     * TODO
-     */
     private void _doZeroing(IGun iGun, ItemStack gunItem,
                             int fromScopeZeroingIndex, int toScopeZeroingIndex) {
         final var SCOPE = AttachmentCategory.SCOPE;
@@ -101,16 +93,16 @@ public class LivingShooterZoom extends LivingShooterAspect {
 
         AttachmentData attachmentData = attachmentIndexInstance.getAttachmentData();
         @Nullable _ScopeData scopeData = attachmentData.getScopeData();
-        int[] zeroingData = tempZeroingData;
-
-        if (zeroingData.length == 0) return;
+        if (scopeData == null) return;
+        int @Nullable [] scopeZeroing = scopeData.getScopeZeroing();
+        if (scopeZeroing == null || scopeZeroing.length == 0) return;
 
         int scopeZeroingIndex = AttachmentNBTAccessor.INSTANCE.getScopeZeroingIndex(scopeCustomDataTag);
         if (scopeZeroingIndex != fromScopeZeroingIndex) { // 客户端还没收到更新就又调整
             // 同_doZoom，但是没有鼠标滚轮，人工点按基本按不出这个问题
         }
 
-        toScopeZeroingIndex = Mth.clamp(toScopeZeroingIndex, 0, zeroingData.length - 1);
+        toScopeZeroingIndex = Mth.clamp(toScopeZeroingIndex, 0, scopeZeroing.length - 1);
         if (scopeZeroingIndex == toScopeZeroingIndex) return;
 
         { // 写入操作需要保存

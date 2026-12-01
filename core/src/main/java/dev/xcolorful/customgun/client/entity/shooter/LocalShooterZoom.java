@@ -105,9 +105,9 @@ public class LocalShooterZoom extends LocalShooterAspect {
 
         AttachmentData attachmentData = attachmentIndexInstance.getAttachmentData();
         @Nullable _ScopeData scopeData = attachmentData.getScopeData();
-        int[] zeroingData = LivingShooterZoom.tempZeroingData;
-
-        if (zeroingData.length == 0) return;
+        if (scopeData == null) return;
+        int @Nullable [] scopeZeroing = scopeData.getScopeZeroing();
+        if (scopeZeroing == null || scopeZeroing.length == 0) return;
 
         final int fromScopeZeroingIndex = AttachmentNBTAccessor.INSTANCE.getScopeZeroingIndex(scopeCustomDataTag);
         int scopeZeroingIndex = fromScopeZeroingIndex;
@@ -116,7 +116,7 @@ public class LocalShooterZoom extends LocalShooterAspect {
         }
 
         int toScopeZeroingIndex; {
-            toScopeZeroingIndex = Mth.clamp(scopeZeroingIndex + offset, 0, zeroingData.length);
+            toScopeZeroingIndex = Mth.clamp(scopeZeroingIndex + offset, 0, scopeZeroing.length);
         }
         if (fromScopeZeroingIndex == toScopeZeroingIndex) return;
 

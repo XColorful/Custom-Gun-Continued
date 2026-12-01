@@ -6,6 +6,7 @@ import dev.xcolorful.customgun.client.api.sound.attachment.AttachmentSoundType;
 import dev.xcolorful.customgun.client.resource.instance.data.ClientAttachmentIndexInstance;
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
 import dev.xcolorful.customgun.core.api.resource.assets.display.AttachmentDisplayTag;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import dev.xcolorful.customgun.core.util.JsonUtils;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
@@ -275,6 +276,7 @@ public final class AttachmentDisplay extends _AssetsDisplay<AttachmentDisplay> {
         return this;
     }
     /**
+     * 对齐 {@link _ScopeData#applyScopeBackCompatibility()}
      * {@link ClientAttachmentIndexInstance#checkScopeLengthMatch}
      */
     public void applyScopeBackCompatibility() {

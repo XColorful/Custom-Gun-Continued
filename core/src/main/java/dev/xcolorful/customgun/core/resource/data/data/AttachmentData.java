@@ -15,7 +15,7 @@ import java.io.IOException;
 public final class AttachmentData extends ResourcePojo<AttachmentData> {
 
     // 瞄具
-    private @Nullable _ScopeData scopeData; // TODO
+    private @Nullable _ScopeData scopeData;
     private @Nullable _SimpleModifierData adsModifier;
 
     // 子弹属性
@@ -58,6 +58,7 @@ public final class AttachmentData extends ResourcePojo<AttachmentData> {
             while (reader.hasNext()) {
                 String key = reader.nextName();
                 switch (key) {
+                    case AttachmentDataTag.SCOPE_DATA -> pojo.scopeData = JsonUtils.read(reader, _ScopeData::fromJson);
                     case AttachmentDataTag.ADS -> pojo.adsModifier = JsonUtils.read(reader, _SimpleModifierData::fromJson); case AttachmentDataTag.ADS_OLD1 -> { _SimpleModifierData modifier = new _SimpleModifierData(); modifier.setSharedBaseAdd(JsonUtils.readFloat(reader)); pojo.adsModifier = modifier; }
 
                     case AttachmentDataTag.ARMOR_IGNORE_PERCENT, AttachmentDataTag.ARMOR_IGNORE_PERCENT_OLD1 -> pojo.armorIgnorePercentModifier = JsonUtils.read(reader, _SimpleModifierData::fromJson);
@@ -101,6 +102,7 @@ public final class AttachmentData extends ResourcePojo<AttachmentData> {
     @Override
     public void toJson(JsonWriter writer) throws IOException {
         writer.beginObject(); {
+            JsonUtils.write(writer, AttachmentDataTag.SCOPE_DATA, this.scopeData, _ScopeData::toJson);
             JsonUtils.write(writer, AttachmentDataTag.ADS, this.adsModifier, _SimpleModifierData::toJson);
 
             JsonUtils.write(writer, AttachmentDataTag.ARMOR_IGNORE_PERCENT, this.armorIgnorePercentModifier, _SimpleModifierData::toJson);
@@ -139,14 +141,15 @@ public final class AttachmentData extends ResourcePojo<AttachmentData> {
     protected void validatePojo() {
         if (ENABLE_BACK_COMPATIBILITY) this.applyBackCompatibility();
 
+        if (this.scopeData != null) this.scopeData.validate();
         if (this.fireAspectModifier != null) this.fireAspectModifier.validate();
         if (this.bulletExplosionModifier != null) this.bulletExplosionModifier.validate();
         if (this.recoilDataModifier != null) this.recoilDataModifier.validate();
         if (this.weightModifier != null) this.weightModifier.validate();
         if (this.muzzleModifier != null) this.muzzleModifier.validate();
         if (this.meleeModifier != null) this.meleeModifier.validate();
-        boolean v1 = ((this.fireAspectModifier == null || this.fireAspectModifier.isValid()) & (this.bulletExplosionModifier == null || this.bulletExplosionModifier.isValid()) & (this.recoilDataModifier == null || this.recoilDataModifier.isValid()) & (this.weightModifier == null || this.weightModifier.isValid()));
-        boolean v2 = ((this.muzzleModifier == null || this.muzzleModifier.isValid()) & (this.meleeModifier == null || this.meleeModifier.isValid()));
+        boolean v1 = ((this.scopeData == null || this.scopeData.isValid()) & (this.fireAspectModifier == null || this.fireAspectModifier.isValid()) & (this.bulletExplosionModifier == null || this.bulletExplosionModifier.isValid()) & (this.recoilDataModifier == null || this.recoilDataModifier.isValid()));
+        boolean v2 = ((this.weightModifier == null || this.weightModifier.isValid()) & (this.muzzleModifier == null || this.muzzleModifier.isValid()) & (this.meleeModifier == null || this.meleeModifier.isValid()));
         if (!(v1 & v2)) {
             this.setValid(false);
             return;
@@ -157,6 +160,7 @@ public final class AttachmentData extends ResourcePojo<AttachmentData> {
 
     @Override
     protected AttachmentData copyTo(final AttachmentData pojo) {
+        pojo.setScopeData(this.scopeData);
         @Nullable _SimpleModifierData adsModifier = null; {
             if (this.adsModifier != null) adsModifier = this.adsModifier.copy();
         } pojo.setAdsModifier(adsModifier);
@@ -295,6 +299,9 @@ public final class AttachmentData extends ResourcePojo<AttachmentData> {
         return magazineCategory;
     }
 
+    public void setScopeData(_ScopeData scopeData) {
+        this.scopeData = scopeData;
+    }
     public void setAdsModifier(_SimpleModifierData adsModifier) {
         this.adsModifier = adsModifier;
     }
@@ -360,6 +367,7 @@ public final class AttachmentData extends ResourcePojo<AttachmentData> {
 
     @Override
     public AttachmentData applyBackCompatibility() {
+        if (this.scopeData != null) this.scopeData.applyBackCompatibility();
         if (this.adsModifier != null) this.adsModifier.applyBackCompatibility();
 
         if (this.armorIgnorePercentModifier != null) this.armorIgnorePercentModifier.applyBackCompatibility();

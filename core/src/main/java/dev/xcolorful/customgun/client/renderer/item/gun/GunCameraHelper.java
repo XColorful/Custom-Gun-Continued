@@ -117,6 +117,9 @@ public class GunCameraHelper implements IEventHandler {
     private static double xRotO = 0;
     private static double yRotO = 0;
 
+    /**
+     * 本方法监听优先级需在 {@link GunZeroingAddon#onComputeCameraAngles} 之前
+     */
     private void onComputeCameraAngles(IComputeCameraAnglesEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (

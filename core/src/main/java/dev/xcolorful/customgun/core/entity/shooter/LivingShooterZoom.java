@@ -75,7 +75,7 @@ public class LivingShooterZoom extends LivingShooterAspect {
     /**
      * TODO 临时测试用数据
      */
-    public static final int[] tempZeroingData = new int[]{100, 200, 300};
+    public static final int[] tempZeroingData = new int[]{0, 100, 200, 300};
 
     public void zeroing(int fromScopeZeroingIndex, int toScopeZeroingIndex) {
         // 1. 手持枪械检查

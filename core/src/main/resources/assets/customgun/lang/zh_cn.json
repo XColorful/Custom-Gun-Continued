@@ -45,5 +45,7 @@
 	"customgun.ammocategory.ammo": "子弹",
 	"customgun.ammocategory.explosive": "爆弹",
 
-	"customgun.command.reload_all_pack": "已重载全部枪包 (%s 秒)"
+	"customgun.command.reload_all_pack": "已重载全部枪包 (%s 秒)",
+
+	"customgun.text.zeroing": "归零距离"
 }

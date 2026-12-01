@@ -10,6 +10,7 @@ import dev.xcolorful.customgun.client.resource.assets.display._LodDisplay;
 import dev.xcolorful.customgun.client.resource.assets.model.BedrockModel;
 import dev.xcolorful.customgun.client.resource.instance.assets.GunDisplayInstance;
 import dev.xcolorful.customgun.core.api.resource.ResourceApi;
+import dev.xcolorful.customgun.core.resource.ResourcePojo;
 import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
 import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import dev.xcolorful.customgun.core.resource.data.index.AttachmentIndex;
@@ -110,7 +111,12 @@ public final class ClientAttachmentIndexInstance extends PojoInstance<Attachment
 
     /**
      * 向后兼容：把 display 里瞄具数据移到 {@link AttachmentData}
-     * <li>没有反向复制：新枪包要么数据包/资源包都写（兼容旧代码），要么只写数据包</li>
+     * <ul>
+     *     <li>没有反向复制：新枪包要么数据包/资源包都写（兼容旧代码），要么只写数据包</li>
+     *     <li>只根据 {@link AttachmentDisplay} 判断，服务端可能有自动补数据（{@link AttachmentData#autoInferScopeZeroing}）</li>
+     *     <li>可能会出现 {@link _ScopeData#getEnableSight()} 和 {@link _ScopeData#getEnableScope()} 不一致</li>
+     *     <li>只对 {@link _ScopeData} 自身做 {@link ResourcePojo#isValid()} 保证，不保证影响原 {@link AttachmentData#isValid()}，目前由 {@link AttachmentData#scopeData} 声明</li>
+     * </ul>
      */
     @SuppressWarnings("all")
     private void _moveScopeDataToAttachmentData(@NotNull AttachmentData attachmentData,
@@ -128,7 +134,10 @@ public final class ClientAttachmentIndexInstance extends PojoInstance<Attachment
             scopeData.setScopeViewIndex(attachmentDisplay.getScopeViewIndex());
             scopeData.setScopeViewFov(attachmentDisplay.getScopeViewFov());
         }
-        attachmentData.setScopeData(scopeData);
+        scopeData.validate();
+        if (scopeData.isValid()) {
+            attachmentData.setScopeData(scopeData);
+        }
     }
 
     /**

@@ -8,6 +8,7 @@ import dev.xcolorful.customgun.core.resource.ResourcePojo;
 import dev.xcolorful.customgun.core.resource.data.data.attachment.*;
 import dev.xcolorful.customgun.core.resource.data.data.gun._InaccuracyData;
 import dev.xcolorful.customgun.core.util.JsonUtils;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -15,6 +16,9 @@ import java.io.IOException;
 public final class AttachmentData extends ResourcePojo<AttachmentData> {
 
     // 瞄具
+    /**
+     * 设置 {@link ResourcePojo#isValid()} 的 {@link _ScopeData} 将不影响 {@link AttachmentData#isValid()}
+     */
     private @Nullable _ScopeData scopeData;
     private @Nullable _SimpleModifierData adsModifier;
 
@@ -392,5 +396,57 @@ public final class AttachmentData extends ResourcePojo<AttachmentData> {
 
         if (this.meleeModifier != null) this.meleeModifier.applyBackCompatibility();
         return this;
+    }
+
+    @ApiStatus.Internal
+    public void autoInferScopeZeroing() {
+        // mixin注入点
+
+        if (
+                // 非瞄具
+                this.scopeData == null
+                // 已有瞄具归零
+                || this.scopeData.getScopeZeroing() != null
+        ) return;
+
+        boolean enableSight = this.scopeData.getEnableSight();
+        boolean enableScope = this.scopeData.getEnableScope();
+        if (enableSight & !enableScope) {
+            // 纯瞄具
+            this.scopeData.setScopeZeroing(
+                    new int[]{100}
+            );
+        } else if (!enableSight & enableScope) {
+            // 纯倍镜
+            this.scopeData.setScopeZeroing(
+                    new int[]{100, 200, 300,
+                            400, 500, 600, 700, 800, 900, 1000} // 给超视距模组
+            );
+        } else {
+            // 非瞄具 或 组合镜
+            return;
+        }
+
+        // 未重新做整体校验
+    }
+
+    @ApiStatus.Internal
+    @Deprecated public void _legacyPackTransformation(String attachmentPath) {
+        if (this.scopeData != null) return; // 已有瞄具数据
+
+        if (attachmentPath.length() < 5) return;
+
+        boolean hasSight = attachmentPath.contains("sight");
+        boolean hasScope = attachmentPath.contains("scope");
+        if (!hasScope & !hasScope) return;
+        _ScopeData scopeData = new _ScopeData();
+
+        scopeData.validate();
+        if (scopeData.isValid()) {
+            this.scopeData = scopeData;
+            // 未重新做整体校验
+            this.scopeData.setEnableSight(hasSight);
+            this.scopeData.setEnableScope(hasScope);
+        }
     }
 }

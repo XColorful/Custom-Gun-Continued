@@ -64,5 +64,5 @@ public class PlannedRefactor {
     // 等异步射击的设计确定且实装后再考虑这个问题
     public static final boolean SMOOTH_ZOOM_SCROLLING = false;
     // 数据包瞄具归零
-    public static final boolean SCOPE_ZEROING_DATA = true;
+    @Deprecated(forRemoval = true) public static final boolean SCOPE_ZEROING_DATA = true;
 }

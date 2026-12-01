@@ -57,13 +57,14 @@
 	- LivingShooterBolt：拉栓
 	- LivingShooterProne：趴下
 	- LivingShooterRefit：装配检查
-	- LivingShooterDrawGun：切枪
-	- LivingShooterSwitchFireMode：切换开火模式
+	- LivingShooterDraw：切枪
 	- LivingShooterHeat：热量
 	- LivingShooterMelee：近战
 	- LivingShooterReload：换弹
 	- LivingShooterShoot：射击
 	- LivingShooterSprint：冲刺
+	- LivingShooterSwitchFireMode：切换开火模式
+	- LivingShooterZoom：缩放
 	- modifier：[射手修饰框架](./entity/shooter/modifier/Home.md)
 		- ShooterGunModifierManager：射手枪械修饰管理器
 	- player：射手玩家
@@ -295,13 +296,14 @@ Module division based on the `dev.xcolorful.customgun.core` top-level package
 	- LivingShooterBolt: Bolt
 	- LivingShooterProne: Prone
 	- LivingShooterRefit: Refit check
-	- LivingShooterDrawGun: Draw gun
-	- LivingShooterSwitchFireMode: Switch fire mode
+	- LivingShooterDraw: Draw gun
 	- LivingShooterHeat: Heat
 	- LivingShooterMelee: Melee
 	- LivingShooterReload: Reload
 	- LivingShooterShoot: Shoot
 	- LivingShooterSprint: Sprint
+	- LivingShooterSwitchFireMode: Switch fire mode
+	- LivingShooterZoom: Zoom
 	- modifier: [Shooter modifier framework](./entity/shooter/modifier/Home.md#English)
 		- ShooterGunModifierManager: Shooter gun modifier manager
 	- player: Player shooter

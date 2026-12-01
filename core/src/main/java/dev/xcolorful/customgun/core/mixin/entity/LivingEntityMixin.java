@@ -35,6 +35,7 @@ public abstract class LivingEntityMixin extends Entity implements ILivingShooter
     private final LivingShooterDraw cgc$draw = new LivingShooterDraw(cgc$shooter, cgc$shooterProperty);
     private final LivingShooterSwitchFireMode cgc$switchFireMode = new LivingShooterSwitchFireMode(cgc$shooter, cgc$shooterProperty);
     private final LivingShooterAim cgc$aim = new LivingShooterAim(cgc$shooter, cgc$shooterProperty);
+    private final LivingShooterZoom cgc$zoom = new LivingShooterZoom(cgc$shooter, cgc$shooterProperty);
     private final LivingShooterMelee cgc$melee = new LivingShooterMelee(cgc$shooter, cgc$shooterProperty, cgc$draw);
     private final LivingShooterShoot cgc$shoot = new LivingShooterShoot(cgc$shooter, cgc$shooterProperty, cgc$draw);
     private final LivingShooterBolt cgc$bolt = new LivingShooterBolt(cgc$shooter, cgc$shooterProperty, cgc$draw, cgc$shoot);
@@ -141,7 +142,7 @@ public abstract class LivingEntityMixin extends Entity implements ILivingShooter
         this.cgc$aim.aim(isAiming);
     }
     @Override public void cgc$zoom(int fromScopeViewIndex, int toScopeViewIndex) {
-        this.cgc$aim.zoom(fromScopeViewIndex, toScopeViewIndex);
+        this.cgc$zoom.zoom(fromScopeViewIndex, toScopeViewIndex);
     }
 
     @Override

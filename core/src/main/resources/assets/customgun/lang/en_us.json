@@ -10,6 +10,8 @@
 	"key.customgun.debug": "[CGC] Debug",
 	"key.category.customgun.shooter": "Custom Gun Continued: Shooter",
 	"key.customgun.aim": "Aim",
+	"key.customgun.decrease_zeroing": "Decrease zeroing",
+	"key.customgun.increase_zeroing": "Increase zeroing",
 	"key.customgun.inspect": "Inspect",
 	"key.customgun.melee": "Melee",
 	"key.customgun.prone": "Prone",

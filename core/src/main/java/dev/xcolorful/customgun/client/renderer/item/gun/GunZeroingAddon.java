@@ -5,6 +5,8 @@ import dev.xcolorful.customgun.client.api.event.IClientTickEvent;
 import dev.xcolorful.customgun.core.api.event.*;
 import dev.xcolorful.customgun.core.api.event.projectile.ProjectileHitBlockEvent;
 import dev.xcolorful.customgun.core.api.event.shooter.ShooterSwitchAimEvent;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._SimpleModifierData;
+import dev.xcolorful.customgun.core.resource.data.data.gun._InaccuracyData;
 import dev.xcolorful.customgun.core.util.ChatUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -129,6 +131,21 @@ public class GunZeroingAddon implements IEventHandler {
                     onReceiveWrongEvent(eventType);
                 }
             }
+        }
+        public static final float bulletSpeed = 840; // 不取整
+        public static final float gravity = 0.0245f;
+        public static final float friction = 0.03322f;
+        public static final float[] recoilRange = new float[]{0, 0};
+        public static final _InaccuracyData inaccuracyData = new _InaccuracyData();
+        public static final @Nullable _SimpleModifierData nullModifier = null;
+        static {
+            inaccuracyData.setStand(0);
+            inaccuracyData.setMove(0);
+            inaccuracyData.setRide(0);
+            inaccuracyData.setSneak(0);
+            inaccuracyData.setProne(0);
+            inaccuracyData.setAim(0);
+            inaccuracyData.setLevitate(0);
         }
         public static void onGunFire(Level level, Vec3 spawnPos) {
             if (level instanceof ServerLevel serverLevel) {

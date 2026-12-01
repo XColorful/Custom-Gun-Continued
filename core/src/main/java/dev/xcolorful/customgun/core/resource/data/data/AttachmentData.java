@@ -247,6 +247,7 @@ public final class AttachmentData extends ResourcePojo<AttachmentData> {
         return damageCalculationModifier;
     }
     public @Nullable _SimpleModifierData getBulletSpeedModifier() {
+        if (true) return dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon.Debugger.nullModifier;
         return bulletSpeedModifier;
     }
     public @Nullable _SimpleModifierData getPierceCountModifier() {
@@ -277,15 +278,19 @@ public final class AttachmentData extends ResourcePojo<AttachmentData> {
         return muzzleModifier;
     }
     public @Nullable _SimpleModifierData getAimInaccuracyModifier() {
+        if (true) return dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon.Debugger.nullModifier;
         return aimInaccuracyModifier;
     }
     public @Nullable _SimpleModifierData getSneakInaccuracyModifier() {
+        if (true) return dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon.Debugger.nullModifier;
         return sneakInaccuracyModifier;
     }
     public @Nullable _SimpleModifierData getProneInaccuracyModifier() {
+        if (true) return dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon.Debugger.nullModifier;
         return proneInaccuracyModifier;
     }
     public @Nullable _SimpleModifierData getOtherInaccuracyModifier() {
+        if (true) return dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon.Debugger.nullModifier;
         return otherInaccuracyModifier;
     }
     public @Nullable _MeleeModifierData getMeleeModifier() {

@@ -170,15 +170,12 @@ public final class _BulletData extends ResourcePojo<_BulletData> {
         return lifetimeSeconds;
     }
     public float getBulletSpeed() {
-        if (true) return dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon.Debugger.bulletSpeed;
         return bulletSpeed;
     }
     public float getGravity() {
-        if (true) return dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon.Debugger.gravity;
         return gravity;
     }
     public float getFriction() {
-        if (true) return dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon.Debugger.friction;
         return friction;
     }
     public int getBulletSplitAmount() {

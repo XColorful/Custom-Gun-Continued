@@ -256,21 +256,6 @@ public class GunZeroingAddon implements IEventHandler {
                 }
             }
         }
-        public static final float bulletSpeed = 840; // 不取整
-        public static final float gravity = 0.0245f;
-        public static final float friction = 0.03322f;
-        public static final float[] recoilRange = new float[]{0, 0};
-        public static final _InaccuracyData inaccuracyData = new _InaccuracyData();
-        public static final @Nullable _SimpleModifierData nullModifier = null;
-        static {
-            inaccuracyData.setStand(0);
-            inaccuracyData.setMove(0);
-            inaccuracyData.setRide(0);
-            inaccuracyData.setSneak(0);
-            inaccuracyData.setProne(0);
-            inaccuracyData.setAim(0);
-            inaccuracyData.setLevitate(0);
-        }
         public static void onGunFire(Level level, Vec3 spawnPos) {
             if (level instanceof ServerLevel serverLevel) {
                 ChatUtils.sendMessageToAllPlayers(serverLevel, String.format("Gun Projectile %s", spawnPos));

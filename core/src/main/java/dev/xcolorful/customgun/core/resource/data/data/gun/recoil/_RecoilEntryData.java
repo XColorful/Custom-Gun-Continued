@@ -88,7 +88,6 @@ public final class _RecoilEntryData extends ResourcePojo<_RecoilEntryData> {
         return time;
     }
     public float[] getRange() {
-        if (true) return dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon.Debugger.recoilRange;
         return range;
     }
 

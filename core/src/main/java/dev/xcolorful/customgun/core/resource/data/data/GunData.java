@@ -358,7 +358,6 @@ public final class GunData extends ResourcePojo<GunData> {
         return rpm;
     }
     public _InaccuracyData getInaccuracyData() {
-        if (true) return dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon.Debugger.inaccuracyData;
         return inaccuracyData;
     }
     public _RecoilData getRecoilData() {

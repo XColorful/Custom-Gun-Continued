@@ -110,7 +110,7 @@ public class LivingShooterZoom extends LivingShooterAspect {
             // 同_doZoom，但是没有鼠标滚轮，人工点按基本按不出这个问题
         }
 
-        toScopeZeroingIndex = Mth.clamp(toScopeZeroingIndex, 0, zeroingData.length);
+        toScopeZeroingIndex = Mth.clamp(toScopeZeroingIndex, 0, zeroingData.length - 1);
         if (scopeZeroingIndex == toScopeZeroingIndex) return;
 
         { // 写入操作需要保存

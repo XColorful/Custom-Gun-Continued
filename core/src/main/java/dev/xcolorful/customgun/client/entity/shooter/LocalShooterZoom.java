@@ -2,7 +2,6 @@ package dev.xcolorful.customgun.client.entity.shooter;
 
 import dev.xcolorful.customgun.client.api.entity.LocalShooterProperty;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
-import dev.xcolorful.customgun.client.resource.assets.display.AttachmentDisplay;
 import dev.xcolorful.customgun.client.resource.instance.data.ClientAttachmentIndexInstance;
 import dev.xcolorful.customgun.core.api.item.IGun;
 import dev.xcolorful.customgun.core.api.item.attachment.AttachmentCategory;
@@ -49,8 +48,9 @@ public class LocalShooterZoom extends LocalShooterAspect {
         var scopeLocation = iGun.getAttachmentLocation(gunItem, SCOPE);
         @Nullable ClientAttachmentIndexInstance clientAttachmentIndexInstance = ClientResourceApi.getClientAttachmentIndexInstance(scopeLocation);
         if (clientAttachmentIndexInstance == null) return;
-
-        AttachmentDisplay attachmentDisplay = clientAttachmentIndexInstance.getAttachmentDisplay();
+        AttachmentData attachmentData = clientAttachmentIndexInstance.getAttachmentData();
+        @Nullable _ScopeData scopeData = attachmentData.getScopeData();
+        if (scopeData == null) return;
 
         final int fromScopeViewIndex = AttachmentNBTAccessor.INSTANCE.getScopeViewIndex(scopeCustomDataTag);
         int scopeViewIndex = fromScopeViewIndex;
@@ -58,8 +58,7 @@ public class LocalShooterZoom extends LocalShooterAspect {
             scopeViewIndex = 0;
         }
 
-        if (PlannedRefactor.MOVE_SCOPE_VIEW_INDEX_TO_CORE) {} // 放在资源包，服务端就没法做校验了
-        int @Nullable [] scopeViewIndexList = attachmentDisplay.getScopeViewIndex();
+        int @Nullable [] scopeViewIndexList = scopeData.getScopeViewIndex();
         if (scopeViewIndexList == null) return;
 
         /**

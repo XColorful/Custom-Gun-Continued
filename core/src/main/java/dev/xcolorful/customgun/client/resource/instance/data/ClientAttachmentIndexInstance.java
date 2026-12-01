@@ -8,25 +8,34 @@ import dev.xcolorful.customgun.client.resource.assets.display.AttachmentDisplay;
 import dev.xcolorful.customgun.client.resource.assets.display._LaserDisplay;
 import dev.xcolorful.customgun.client.resource.assets.display._LodDisplay;
 import dev.xcolorful.customgun.client.resource.assets.model.BedrockModel;
+import dev.xcolorful.customgun.client.resource.instance.assets.GunDisplayInstance;
 import dev.xcolorful.customgun.core.api.resource.ResourceApi;
 import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
 import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import dev.xcolorful.customgun.core.resource.data.index.AttachmentIndex;
 import dev.xcolorful.customgun.core.resource.instance.PojoInstance;
 import dev.xcolorful.customgun.core.resource.instance.data.AttachmentIndexInstance;
-import dev.xcolorful.customgun.core.util.ComponentUtils;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
+/**
+ *
+ * <ul>
+ *     <li>与 {@link ClientGunIndexInstance} 不同的是，刚需 {@link #getAttachmentData()} 不为空</li>
+ *     <li>类比：相当于内置 {@link GunDisplayInstance} 的 {@link ClientGunIndexInstance}</li>
+ *     <li>为了向后兼容旧格式（瞄具参数写在资源包），创建本类时会在从服务端同步的 {@link _ScopeData} 为空时，尝试取资源包的 {@link AttachmentDisplay} 进行覆盖</li>
+ *     <li>在确定纯客户端执行的环境下，用 {@link ClientResourceApi#getClientAttachmentIndexInstance} 比 {@link ResourceApi#getAttachmentIndexInstance} 要快一点，但不保证有 {@link AttachmentIndexInstance}</li>
+ * </ul>
+ */
 public final class ClientAttachmentIndexInstance extends PojoInstance<AttachmentIndex> {
 
     private @Nullable AttachmentModelObject attachmentModel;
     private @Nullable AttachmentModelObject attachmentModelLod;
 
-    private @Nullable AttachmentData attachmentDataCache;
+    private AttachmentData attachmentDataCache;
     private AttachmentDisplay attachmentDisplayCache;
 
     private ClientAttachmentIndexInstance(@NotNull AttachmentIndex pojo) {
@@ -43,6 +52,15 @@ public final class ClientAttachmentIndexInstance extends PojoInstance<Attachment
     @Override public boolean resetCache() {
         var pojo = this.getPojo();
 
+        this.attachmentDataCache = ResourceApi.getAttachmentData(pojo.getDataLocation());
+        if (this.attachmentDataCache == null) {
+            CustomGun.LOGGER.debug("ClientAttachmentIndexInstance: AttachmentData {} not found", pojo.getDataLocation());
+            return false;
+        } else if (!this.attachmentDataCache.isValid()) {
+            CustomGun.LOGGER.debug("ClientAttachmentIndexInstance: AttachmentData {} not valid", pojo.getDataLocation());
+            return false;
+        }
+
         this.attachmentDisplayCache = ClientResourceApi.getAttachmentDisplay(pojo.getDisplayIndexLocation());
         if (this.attachmentDisplayCache == null) {
             CustomGun.LOGGER.debug("ClientAttachmentIndexInstance: AttachmentDisplay {} not found", pojo.getDisplayIndexLocation());
@@ -52,17 +70,22 @@ public final class ClientAttachmentIndexInstance extends PojoInstance<Attachment
             return false;
         }
 
+        this._moveScopeDataToAttachmentData(this.attachmentDataCache, this.attachmentDisplayCache);
+
         @Nullable var modelLocation = this.attachmentDisplayCache.getModelLocation();
         if (modelLocation != null) {
             @Nullable BedrockModel bedrockModel = ClientResourceApi.getBedrockModel(modelLocation);
             if (bedrockModel != null) {
                 this.attachmentModel = AttachmentModelObject.fromPojo(bedrockModel);
                 if (this.attachmentModel != null) {
+                    @Nullable _ScopeData scopeData = this.attachmentDataCache.getScopeData();
+                    if (scopeData != null) {
                     // 把 display 里的 scope/sight 标记同步到模型，否则倍镜不会走模板渲染，ocular 会显示成黑色
-                    this.attachmentModel.setEnableScope(this.attachmentDisplayCache.getEnableScope());
-                    this.attachmentModel.setEnableSight(this.attachmentDisplayCache.getEnableSight());
+                    this.attachmentModel.setEnableScope(scopeData.getEnableScope());
+                    this.attachmentModel.setEnableSight(scopeData.getEnableSight());
                     this.attachmentModel.setTextShowList(this.attachmentDisplayCache.getModelNodeTextDisplay());
                     this._correctScopeViewIndex(this.attachmentModel); // 向后兼容
+                    }
                 } else {
                     CustomGun.LOGGER.debug("ClientAttachmentIndexInstance: Failed to create AttachmentModelObject {}", modelLocation);
                 }
@@ -86,6 +109,30 @@ public final class ClientAttachmentIndexInstance extends PojoInstance<Attachment
     }
 
     /**
+     * 向后兼容：把 display 里瞄具数据移到 {@link AttachmentData}
+     * <li>没有反向复制：新枪包要么数据包/资源包都写（兼容旧代码），要么只写数据包</li>
+     */
+    @SuppressWarnings("all")
+    private void _moveScopeDataToAttachmentData(@NotNull AttachmentData attachmentData,
+                                                @NotNull AttachmentDisplay attachmentDisplay) {
+        if ( // 检查是否为瞄具
+                !attachmentDisplay.getEnableSight() | !attachmentDisplay.getEnableScope() // 没启用sight/scope
+                && attachmentDisplay.getScopeViewIndex() == null // 没有开镜view位置
+        ) return;
+
+        @Nullable _ScopeData scopeData = attachmentData.getScopeData(); {
+            if (scopeData == null) scopeData = new _ScopeData();
+            scopeData.setEnableSight(attachmentDisplay.getEnableSight());
+            scopeData.setEnableScope(attachmentDisplay.getEnableScope());
+            scopeData.setScopeZoomScale(attachmentDisplay.getScopeZoomScale());
+            scopeData.setScopeViewIndex(attachmentDisplay.getScopeViewIndex());
+            scopeData.setScopeViewFov(attachmentDisplay.getScopeViewFov());
+        }
+        attachmentData.setScopeData(scopeData);
+    }
+
+    /**
+     * 执行本方法前确保已做 {@link #_moveScopeDataToAttachmentData}
      * 向后兼容：修正 display 里越界的 views 索引
      * <ul>
      *     旧资源包（以TaCZ为例）
@@ -96,7 +143,9 @@ public final class ClientAttachmentIndexInstance extends PojoInstance<Attachment
      * 服务端侧见 {@link AttachmentIndexInstance#_correctScopeViewIndex}
      */
     private void _correctScopeViewIndex(@NotNull AttachmentModelObject attachmentModel) {
-        int @Nullable [] scopeViewIndex = this.attachmentDisplayCache.getScopeViewIndex();
+        @Nullable _ScopeData scopeData = this.attachmentDataCache.getScopeData();
+        if (scopeData == null) return;
+        int @Nullable [] scopeViewIndex = scopeData.getScopeViewIndex();
         if (scopeViewIndex == null) return;
 
         // 模型没有 scope_view 时不存在可映射的定位组，保持原值让校验按原样处理
@@ -122,10 +171,14 @@ public final class ClientAttachmentIndexInstance extends PojoInstance<Attachment
 
         int errorMask = 0;
         // AttachmentDisplay
-        errorMask |= checkScopeViewFov(this.attachmentDisplayCache) ? ERR_SCOPE_VIEW_FOV : 0;
-        errorMask |= checkScopeZoomScale(this.attachmentDisplayCache) ? ERR_SCOPE_ZOOM_SCALE : 0;
-        errorMask |= checkScopeViewIndex(this.attachmentDisplayCache) ? ERR_SCOPE_VIEW_INDEX : 0;
-        errorMask |= checkScopeLengthMatch(this.attachmentDisplayCache) ? ERR_SCOPE_LENGTH_MATCH : 0;
+        @Nullable _ScopeData scopeData = this.attachmentDataCache.getScopeData();
+        if (scopeData != null) {
+            // super.isPojoValid 已经调了 this.resetCache -> this._moveScopeDataToAttachmentData
+        errorMask |= checkScopeViewFov(scopeData) ? ERR_SCOPE_VIEW_FOV : 0;
+        errorMask |= checkScopeZoomScale(scopeData) ? ERR_SCOPE_ZOOM_SCALE : 0;
+        errorMask |= checkScopeViewIndex(scopeData) ? ERR_SCOPE_VIEW_INDEX : 0;
+        errorMask |= checkScopeLengthMatch(scopeData) ? ERR_SCOPE_LENGTH_MATCH : 0;
+        }
         if (errorMask != 0) {
             this.logAllErrors(errorMask);
             return false;
@@ -134,45 +187,24 @@ public final class ClientAttachmentIndexInstance extends PojoInstance<Attachment
         return true;
     }
     @Override protected void logAllErrors(int errorMask) {
-        StringBuilder sb = new StringBuilder("ClientAttachmentIndexInstance: AttachmentDisplay ").append(this.getPojo().getDisplayIndexLocation()).append(" is invalid because:");
+        StringBuilder sb = new StringBuilder("ClientAttachmentIndexInstance: AttachmentData ").append(this.getPojo().getDataLocation()).append(" is invalid because:");
         if ((errorMask & ERR_SCOPE_VIEW_FOV) != 0) sb.append("\n\t- scopeViewFov <= 0");
         if ((errorMask & ERR_SCOPE_ZOOM_SCALE) != 0) sb.append("\n\t- scopeZoomScale < 1");
         if ((errorMask & ERR_SCOPE_VIEW_INDEX) != 0) sb.append("\n\t- scopeViewIndex < 1");
         if ((errorMask & ERR_SCOPE_LENGTH_MATCH) != 0) sb.append("\n\t- scopeViewFov, scopeZoomScale, scopeViewIndex length not match");
         CustomGun.LOGGER.debug(sb.toString());
     }
-    public static boolean checkScopeViewFov(@NotNull AttachmentDisplay pojo) {
-        float @Nullable [] scopeViewFov = pojo.getScopeViewFov();
-        if (scopeViewFov == null || scopeViewFov.length == 0) return false;
-        for (int i = 0; i < scopeViewFov.length; i++) {
-            if (scopeViewFov[i] <= 0) return true;
-        }
-        return false;
+    public static boolean checkScopeViewFov(@NotNull _ScopeData scopeData) {
+        return AttachmentIndexInstance.checkScopeViewFov(scopeData);
     }
-    public static boolean checkScopeZoomScale(@NotNull AttachmentDisplay pojo) {
-        float @Nullable [] scopeZoomScale = pojo.getScopeZoomScale();
-        if (scopeZoomScale == null || scopeZoomScale.length == 0) return false;
-        for (int i = 0; i < scopeZoomScale.length; i++) {
-            if (scopeZoomScale[i] < 1) return true;
-        }
-        return false;
+    public static boolean checkScopeZoomScale(@NotNull _ScopeData scopeData) {
+        return AttachmentIndexInstance.checkScopeZoomScale(scopeData);
     }
-    public static boolean checkScopeViewIndex(@NotNull AttachmentDisplay pojo) {
-        int @Nullable [] scopeViewIndex = pojo.getScopeViewIndex();
-        if (scopeViewIndex == null || scopeViewIndex.length == 0) return false;
-        for (int i = 0; i < scopeViewIndex.length; i++) {
-            if (scopeViewIndex[i] < 1) return true;
-        }
-        return false;
+    public static boolean checkScopeViewIndex(@NotNull _ScopeData scopeData) {
+        return AttachmentIndexInstance.checkScopeViewIndex(scopeData);
     }
-    public static boolean checkScopeLengthMatch(@NotNull AttachmentDisplay pojo) {
-        float @Nullable [] scopeViewFov = pojo.getScopeViewFov();
-        int length = scopeViewFov != null ? scopeViewFov.length : 0;
-        float @Nullable [] scopeZoomScale = pojo.getScopeZoomScale();
-        if (length != (scopeZoomScale != null ? scopeZoomScale.length : 0)) return true;
-        int @Nullable [] scopeViewIndex = pojo.getScopeViewIndex();
-        if (length != (scopeViewIndex != null ? scopeViewIndex.length : 0)) return true;
-        return false;
+    public static boolean checkScopeLengthMatch(@NotNull _ScopeData scopeData) {
+        return AttachmentIndexInstance.checkScopeLengthMatch(scopeData);
     }
 
     // --------Getter--------
@@ -184,11 +216,7 @@ public final class ClientAttachmentIndexInstance extends PojoInstance<Attachment
         return this.attachmentModelLod;
     }
 
-    public @Nullable AttachmentData getAttachmentData() {
-        if (this.attachmentDataCache == null) {
-            AttachmentData attachmentData = ResourceApi.getAttachmentData(this.getPojo().getDataLocation());
-            if (attachmentData != null && attachmentData.isValid()) this.attachmentDataCache = attachmentData;
-        }
+    public AttachmentData getAttachmentData() {
         return this.attachmentDataCache;
     }
     public AttachmentDisplay getAttachmentDisplay() {
@@ -204,16 +232,19 @@ public final class ClientAttachmentIndexInstance extends PojoInstance<Attachment
         return this.getPojo().getTooltipLang();
     }
     @Deprecated public boolean isSight() {
-        return this.attachmentDisplayCache.getEnableSight();
+        @Nullable _ScopeData scopeData = this.attachmentDataCache.getScopeData();
+        return scopeData != null && scopeData.getEnableSight();
     }
     @Deprecated public boolean isScope() {
-        return this.attachmentDisplayCache.getEnableScope();
+        @Nullable _ScopeData scopeData = this.attachmentDataCache.getScopeData();
+        return scopeData != null && scopeData.getEnableScope();
     }
     @Deprecated public String getAdapterNodeName() {
         return this.attachmentDisplayCache.getAdapterNodeName();
     }
     @Deprecated public float[] getViewsFov() {
-        return this.attachmentDisplayCache.getScopeViewFov();
+        @Nullable _ScopeData scopeData = this.attachmentDataCache.getScopeData();
+        return scopeData != null ? scopeData.getScopeViewFov() : null;
     }
     @Deprecated public boolean isShowMuzzle() {
         return this.attachmentDisplayCache.getShowMuzzle();

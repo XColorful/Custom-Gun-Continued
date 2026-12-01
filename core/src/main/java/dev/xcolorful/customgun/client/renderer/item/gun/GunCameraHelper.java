@@ -19,7 +19,6 @@ import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.compat.shouldersurfing.ShoulderSurfingCompat;
 import dev.xcolorful.customgun.client.config.RenderConfig;
 import dev.xcolorful.customgun.client.mixin.renderer.GameRendererMixin;
-import dev.xcolorful.customgun.client.resource.assets.display.AttachmentDisplay;
 import dev.xcolorful.customgun.client.resource.assets.display.GunDisplay;
 import dev.xcolorful.customgun.client.resource.instance.assets.GunDisplayInstance;
 import dev.xcolorful.customgun.client.resource.instance.data.ClientAttachmentIndexInstance;
@@ -41,7 +40,9 @@ import dev.xcolorful.customgun.core.api.resource.ResourceApi;
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
 import dev.xcolorful.customgun.core.developer.PlannedRefactor;
 import dev.xcolorful.customgun.core.entity.shooter.LivingShooterAim;
+import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
 import dev.xcolorful.customgun.core.resource.data.data.GunData;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import dev.xcolorful.customgun.core.resource.data.data.gun._RecoilData;
 import dev.xcolorful.customgun.core.resource.instance.data.GunIndexInstance;
 import dev.xcolorful.customgun.core.util.MathUtil;
@@ -241,8 +242,9 @@ public class GunCameraHelper implements IEventHandler {
                  * scopeViewIndex会超过 pojo 列表长度的原因见{@link LivingShooterAim#_doZoom}
                  */
                 { // scopeViewFov获取
-                    AttachmentDisplay attachmentDisplay = clientAttachmentIndexInstance.getAttachmentDisplay();
-                    float @Nullable [] scopeViewFovList = attachmentDisplay.getScopeViewFov();
+                    AttachmentData attachmentData = clientAttachmentIndexInstance.getAttachmentData();
+                    @Nullable _ScopeData scopeData = attachmentData.getScopeData();
+                    float @Nullable [] scopeViewFovList = scopeData != null ? scopeData.getScopeViewFov() : null;
                     if (scopeViewFovList != null) {
                         /**
                          * {@link ClientAttachmentIndexInstance#checkScopeViewFov}不保证列表长度不为0

@@ -14,13 +14,14 @@ import dev.xcolorful.customgun.client.config.ZoomConfig;
 import dev.xcolorful.customgun.client.entity.shooter.LocalShooterZoom;
 import dev.xcolorful.customgun.client.init.registry.ClientInputCategory;
 import dev.xcolorful.customgun.client.input.InputKey;
-import dev.xcolorful.customgun.client.resource.assets.display.AttachmentDisplay;
 import dev.xcolorful.customgun.client.resource.instance.data.ClientAttachmentIndexInstance;
 import dev.xcolorful.customgun.client.util.ClientInputUtils;
 import dev.xcolorful.customgun.core.api.event.*;
 import dev.xcolorful.customgun.core.api.item.IGun;
 import dev.xcolorful.customgun.core.api.item.attachment.AttachmentCategory;
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
+import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
@@ -152,10 +153,11 @@ public final class ZoomKey extends InputKey implements IEventHandler {
             var scopeLocation = iGun.getAttachmentLocation(gunItem, SCOPE);
             @Nullable ClientAttachmentIndexInstance clientAttachmentIndexInstance = ClientResourceApi.getClientAttachmentIndexInstance(scopeLocation);
             if (clientAttachmentIndexInstance == null) return false;
+            AttachmentData attachmentData = clientAttachmentIndexInstance.getAttachmentData();
+            @Nullable _ScopeData scopeData = attachmentData.getScopeData();
+            if (scopeData == null) return false;
 
-            AttachmentDisplay attachmentDisplay = clientAttachmentIndexInstance.getAttachmentDisplay();
-
-            int @Nullable [] scopeViewIndexList = attachmentDisplay.getScopeViewIndex();
+            int @Nullable [] scopeViewIndexList = scopeData.getScopeViewIndex();
             if (scopeViewIndexList == null) return false;
 
             /**

@@ -1,8 +1,8 @@
 package dev.xcolorful.customgun.client.api.entity.shooter;
 
-import dev.xcolorful.customgun.client.resource.assets.display.AttachmentDisplay;
 import dev.xcolorful.customgun.core.api.entity.ShootResult;
 import dev.xcolorful.customgun.core.api.entity.shooter.ICommonGunOperator;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import net.minecraft.world.item.ItemStack;
 
 public interface IClientGunOperator extends ICommonGunOperator {
@@ -34,7 +34,7 @@ public interface IClientGunOperator extends ICommonGunOperator {
     @Override void cgc$aim(boolean isAiming);
     /**
      * 客户端倍镜缩放
-     * @param offset {@link AttachmentDisplay#getScopeViewIndex()}偏移量，{@code +1}则切换到下一个
+     * @param offset {@link _ScopeData#getScopeViewIndex()}偏移量，{@code +1}则切换到下一个
      * @param cycle 是否循环切换
      */
     void cgc$zoom(int offset, boolean cycle);

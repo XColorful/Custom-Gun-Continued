@@ -25,7 +25,7 @@ public interface IAttachmentNBTAccess {
     void setAttachmentCategory(CompoundTag attachmentCustomDataTag, AttachmentCategory attachmentCategory);
 
     /**
-     * {@link AttachmentDisplay#getScopeViewIndex()}
+     * {@link _ScopeData#getScopeViewIndex()}
      */
     int getScopeViewIndex(CompoundTag attachmentCustomDataTag);
     void setScopeViewIndex(CompoundTag attachmentCustomDataTag, int scopeViewIndex);

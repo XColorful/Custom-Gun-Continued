@@ -34,7 +34,7 @@ public interface IAttachmentDataAccess extends IAttachmentStateAccess,
     @NotNull AttachmentCategory getBuiltinAttachmentCategory(ItemStack attachmentItem);
 
     /**
-     * {@link AttachmentDisplay#getScopeViewIndex()}
+     * {@link _ScopeData#getScopeViewIndex()}
      */
     int getScopeViewIndex(ItemStack attachmentItem);
     void setScopeViewIndex(ItemStack attachmentItem, int scopeViewIndex);

@@ -10,8 +10,10 @@ import dev.xcolorful.customgun.client.resource.assets.display._LodDisplay;
 import dev.xcolorful.customgun.client.resource.assets.model.BedrockModel;
 import dev.xcolorful.customgun.core.api.resource.ResourceApi;
 import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import dev.xcolorful.customgun.core.resource.data.index.AttachmentIndex;
 import dev.xcolorful.customgun.core.resource.instance.PojoInstance;
+import dev.xcolorful.customgun.core.resource.instance.data.AttachmentIndexInstance;
 import dev.xcolorful.customgun.core.util.ComponentUtils;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
@@ -86,11 +88,12 @@ public final class ClientAttachmentIndexInstance extends PojoInstance<Attachment
     /**
      * 向后兼容：修正 display 里越界的 views 索引
      * <ul>
-     *     旧资源包（以官包为例）的标准
+     *     旧资源包（以TaCZ为例）
      *     <li>{@code tacz:scope_elcan_4x} 存在 {@code views: [2]} 但模型只有一个{@code scope_view} 的情况</li>
      *     <li>原模组越界时会回退到第一个定位组，这里把越界的索引改成1（views是1-based）</li>
      *     <li>只修改内存中的 pojo，不主动写入资源包文件</li>
      * </ul>
+     * 服务端侧见 {@link AttachmentIndexInstance#_correctScopeViewIndex}
      */
     private void _correctScopeViewIndex(@NotNull AttachmentModelObject attachmentModel) {
         int @Nullable [] scopeViewIndex = this.attachmentDisplayCache.getScopeViewIndex();

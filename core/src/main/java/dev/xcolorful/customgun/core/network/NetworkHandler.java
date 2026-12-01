@@ -31,7 +31,7 @@ public class NetworkHandler {
     private final AtomicInteger ID_COUNT = new AtomicInteger(0);
     private final AtomicInteger HANDSHAKE_ID_COUNT = new AtomicInteger(0);
 
-    public static final int protocol_version = 38;
+    public static final int protocol_version = 40;
     @Deprecated(forRemoval = true)
     public static final String PROTOCOL_VERSION = String.valueOf(protocol_version);
     @Deprecated(forRemoval = true)
@@ -72,6 +72,7 @@ public class NetworkHandler {
         adapter.registerMessage(ID_COUNT.getAndIncrement(), S2CMessagePlayerCraft.class, S2CMessagePlayerCraft::decode, MessageDirection.SERVER_TO_CLIENT);
 
         adapter.registerMessage(ID_COUNT.getAndIncrement(), C2SMessageShooterZoom.class, C2SMessageShooterZoom::decode, MessageDirection.CLIENT_TO_SERVER);
+        adapter.registerMessage(ID_COUNT.getAndIncrement(), C2SMessageShooterZeroing.class, C2SMessageShooterZeroing::decode, MessageDirection.CLIENT_TO_SERVER);
         adapter.registerMessage(ID_COUNT.getAndIncrement(), C2SMessageShooterRefit_install.class, C2SMessageShooterRefit_install::decode, MessageDirection.CLIENT_TO_SERVER);
         adapter.registerMessage(ID_COUNT.getAndIncrement(), S2CMessageShooterRefit_refresh.class, S2CMessageShooterRefit_refresh::decode, MessageDirection.SERVER_TO_CLIENT);
         adapter.registerMessage(ID_COUNT.getAndIncrement(), C2SMessageShooterRefit_unload.class, C2SMessageShooterRefit_unload::decode, MessageDirection.CLIENT_TO_SERVER);

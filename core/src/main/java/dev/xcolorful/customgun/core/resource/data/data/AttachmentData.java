@@ -1,7 +1,6 @@
 package dev.xcolorful.customgun.core.resource.data.data;
 
 import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
 import dev.xcolorful.customgun.core.api.item.attachment.MagazineCategory;
 import dev.xcolorful.customgun.core.api.resource.data.data.AttachmentDataTag;
@@ -15,7 +14,8 @@ import java.io.IOException;
 
 public final class AttachmentData extends ResourcePojo<AttachmentData> {
 
-    // 瞄准速度
+    // 瞄具
+    private @Nullable _ScopeData scopeData; // TODO
     private @Nullable _SimpleModifierData adsModifier;
 
     // 子弹属性
@@ -231,6 +231,9 @@ public final class AttachmentData extends ResourcePojo<AttachmentData> {
 
     // --------Getter & Setter--------
 
+    public @Nullable _ScopeData getScopeData() {
+        return scopeData;
+    }
     public @Nullable _SimpleModifierData getAdsModifier() {
         return adsModifier;
     }

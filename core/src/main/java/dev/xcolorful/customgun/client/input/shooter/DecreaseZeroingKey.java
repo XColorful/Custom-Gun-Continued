@@ -1,16 +1,21 @@
 package dev.xcolorful.customgun.client.input.shooter;
 
 import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.client.api.entity.ILocalShooter;
+import dev.xcolorful.customgun.client.api.entity.shooter.ILocalShooterGetter;
 import dev.xcolorful.customgun.client.api.event.IInputKeyEvent;
 import dev.xcolorful.customgun.client.api.event.IMouseButtonEvent;
-import dev.xcolorful.customgun.client.api.input.IInputKeyManager;
-import dev.xcolorful.customgun.client.api.input.IKeyConflictContext;
-import dev.xcolorful.customgun.client.api.input.IKeyMapping;
-import dev.xcolorful.customgun.client.api.input.IKeyModifier;
+import dev.xcolorful.customgun.client.api.input.*;
 import dev.xcolorful.customgun.client.api.minecraft.input.CustomInputKey;
 import dev.xcolorful.customgun.client.init.registry.ClientInputCategory;
 import dev.xcolorful.customgun.client.input.InputKey;
 import dev.xcolorful.customgun.client.util.ClientInputUtils;
+import dev.xcolorful.customgun.core.api.item.IGun;
+import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 public class DecreaseZeroingKey extends InputKey {
 
@@ -59,5 +64,22 @@ public class DecreaseZeroingKey extends InputKey {
         this.onDecreaseZeroingPress(event.getAction());
     }
     private void onDecreaseZeroingPress(int action) {
+        if (InputAction.of(action) != InputAction.PRESS) return;
+
+        if (!ClientInputUtils.isGameplayFocused()) return; // 不在焦点
+
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null
+                || player.isSpectator() // 旁观模式
+        ) return;
+
+        ILocalShooter iLocalShooter = ILocalShooterGetter.fromLocalPlayer(player);
+        if (!iLocalShooter.cgc$isAim()) return; // 不在瞄准
+
+        ItemStack gunItem = player.getMainHandItem();
+        @Nullable IGun iGun = IGunGetter.fromItemStack(gunItem);
+        if (iGun == null) return; // 主手没枪
+
+        iLocalShooter.cgc$zeroing(-1);
     }
 }

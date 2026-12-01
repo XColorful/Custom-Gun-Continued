@@ -38,6 +38,11 @@ public interface IClientGunOperator extends ICommonGunOperator {
      * @param cycle 是否循环切换
      */
     void cgc$zoom(int offset, boolean cycle);
+    /**
+     * 客户端瞄具归零
+     * @param offset 偏移量，{@code +1}则切换到下一个
+     */
+    void cgc$zeroing(int offset);
 
     /**
      * 客户端近战（刺刀）

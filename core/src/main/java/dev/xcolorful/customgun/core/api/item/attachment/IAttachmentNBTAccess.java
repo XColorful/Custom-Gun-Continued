@@ -30,6 +30,12 @@ public interface IAttachmentNBTAccess {
     void setScopeViewIndex(CompoundTag attachmentCustomDataTag, int scopeViewIndex);
 
     /**
+     * TODO {@link dev.xcolorful.customgun.core.developer.PlannedRefactor#SCOPE_ZEROING_DATA}
+     */
+    int getScopeZeroingIndex(CompoundTag attachmentCustomDataTag);
+    void setScopeZeroingIndex(CompoundTag attachmentCustomDataTag, int scopeZeroingIndex);
+
+    /**
      * {@link AttachmentDisplay#getLaserDisplay()}
      */
     boolean hasLaserColor(CompoundTag attachmentCustomDataTag);

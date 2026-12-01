@@ -38,6 +38,12 @@ public interface IGunOperator extends ICommonGunOperator {
      * @param toScopeViewIndex 客户端本地期望的合法数据，目前服务端暂无校验方式 ({@link PlannedRefactor#MOVE_SCOPE_VIEW_INDEX_TO_CORE})
      */
     void cgc$zoom(int fromScopeViewIndex, int toScopeViewIndex);
+    /**
+     * 瞄具归零 (服务端)
+     * @param fromScopeZeroingIndex 客户端本地数据，可能是垃圾信息或非法数据
+     * @param toScopeZeroingIndex 客户端本地期望的合法数据，目前服务端暂无校验方式 ({@link PlannedRefactor#SCOPE_ZEROING_DATA)
+     */
+    void cgc$zeroing(int fromScopeZeroingIndex, int toScopeZeroingIndex);
 
     /**
      * 刺刀/近战 (服务端)

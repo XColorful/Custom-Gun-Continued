@@ -141,8 +141,13 @@ public abstract class LivingEntityMixin extends Entity implements ILivingShooter
     public void cgc$aim(boolean isAiming) {
         this.cgc$aim.aim(isAiming);
     }
-    @Override public void cgc$zoom(int fromScopeViewIndex, int toScopeViewIndex) {
+    @Override
+    public void cgc$zoom(int fromScopeViewIndex, int toScopeViewIndex) {
         this.cgc$zoom.zoom(fromScopeViewIndex, toScopeViewIndex);
+    }
+    @Override
+    public void cgc$zeroing(int fromScopeZeroingIndex, int toScopeZeroingIndex) {
+        this.cgc$zoom.zeroing(fromScopeZeroingIndex, toScopeZeroingIndex);
     }
 
     @Override

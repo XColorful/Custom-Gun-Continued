@@ -11,6 +11,7 @@ import dev.xcolorful.customgun.client.api.input.*;
 import dev.xcolorful.customgun.client.api.minecraft.input.CustomInputKey;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.config.ZoomConfig;
+import dev.xcolorful.customgun.client.entity.shooter.LocalShooterZoom;
 import dev.xcolorful.customgun.client.init.registry.ClientInputCategory;
 import dev.xcolorful.customgun.client.input.InputKey;
 import dev.xcolorful.customgun.client.resource.assets.display.AttachmentDisplay;
@@ -126,6 +127,7 @@ public final class ZoomKey extends InputKey implements IEventHandler {
     private double stackedScroll = 0;
 
     /**
+     * 对齐 {@link LocalShooterZoom#_doZoom}
      * @return 是否处于可用鼠标滚轮缩放的状态
      */
     private boolean _canScrollingZoom(@NotNull LocalPlayer player) {

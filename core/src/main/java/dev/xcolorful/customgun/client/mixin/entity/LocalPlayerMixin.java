@@ -102,6 +102,10 @@ public class LocalPlayerMixin implements ILocalShooter {
     public void cgc$zoom(int offset, boolean cycle) {
         this.cgc$localZoom.zoom(offset, cycle);
     }
+    @Override
+    public void cgc$zeroing(int offset) {
+        this.cgc$localZoom.zeroing(offset);
+    }
 
     @Override
     public void cgc$melee() {

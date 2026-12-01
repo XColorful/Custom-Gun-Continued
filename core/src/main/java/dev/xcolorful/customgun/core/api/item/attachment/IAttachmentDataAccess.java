@@ -39,6 +39,12 @@ public interface IAttachmentDataAccess extends IAttachmentStateAccess,
     void setScopeViewIndex(ItemStack attachmentItem, int scopeViewIndex);
 
     /**
+     * TODO {@link dev.xcolorful.customgun.core.developer.PlannedRefactor#SCOPE_ZEROING_DATA}
+     */
+    int getScopeZeroingIndex(ItemStack attachmentItem);
+    void setScopeZeroingIndex(ItemStack attachmentItem, int scopeZeroingIndex);
+
+    /**
      * {@link AttachmentDisplay#getLaserDisplay()}
      */
     boolean hasLaserColor(ItemStack attachmentItem);

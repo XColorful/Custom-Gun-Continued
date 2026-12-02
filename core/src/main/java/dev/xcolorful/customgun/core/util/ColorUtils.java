@@ -90,9 +90,10 @@ public class ColorUtils {
         }
         /**
          * 对缺失 Alpha 通道补上最低透明度，防止被原版自动补 {@code 0xFF000000}
+         * <li>[1.20.1, 1.21.6) {@code Font#adjustColor} 会把 {@code alpha < 0x04} 的颜色补上 {@code 0xFF000000}，接近全透明时会闪成不透明</li>
          */
         public static int transparent(int argb32) {
-            return (argb32 & 0xFF000000) == 0 ? argb32 | 0x01000000 : argb32;
+            return (argb32 >>> 24) < 4 ? (argb32 & 0xFFFFFF) | 0x04000000 : argb32;
         }
 
         public static int of(float alpha, float red, float green, float blue) {

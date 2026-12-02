@@ -10,6 +10,7 @@ import dev.xcolorful.customgun.client.config.TrainerConfig;
 import dev.xcolorful.customgun.client.init.registry.ClientRenderRegistry;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon;
 import dev.xcolorful.customgun.client.util.ClientRenderUtils;
+import dev.xcolorful.customgun.core.api.entity.shooter.ILivingShooterGetter;
 import dev.xcolorful.customgun.core.api.event.EventType;
 import dev.xcolorful.customgun.core.api.event.IEvent;
 import dev.xcolorful.customgun.core.api.event.IEventHandler;
@@ -83,29 +84,33 @@ public class ZeroingTrainerRenderer implements IEventHandler {
         LocalPlayer localPlayer = mc.player;
         if (localPlayer == null) return;
 
-        int localZeroing = GunZeroingAddon.get().getZeroing();
-        if (localZeroing <= 0) return;
+        float smoothZeroing = GunZeroingAddon.get().getSmoothZeroing();
+        if (!(smoothZeroing > GunZeroingAddon.MIN_ZEROING_DISTANCE)) return;
 
+        float partialTick = event.getPartialTick();
         float alphaProgress; {
             // 渲染透明度取开镜进度
             ILocalShooter iLocalShooter = ILocalShooterGetter.fromLocalPlayer(localPlayer);
-            alphaProgress = iLocalShooter.cgc$getRenderAimingProgress(event.getPartialTick());
+            alphaProgress = iLocalShooter.cgc$getRenderAimingProgress(partialTick);
         }
         if (alphaProgress <= 0) return;
         float maxAlpha = (float) Mth.clamp(TrainerConfig.ZEROING_ZONE_TRANSPARENCY.get(), 0f, 1f);
 
         boolean isSphereZone = TrainerConfig.SPHERE_ZEROING_ZONE.get();
-        float partialTick = event.getPartialTick();
-        Vec3 centerPosition = localPlayer.getPosition(partialTick);
-        final double centerX = centerPosition.x();
-        final double centerY = isSphereZone ? centerPosition.y() : zeroingZoneBottom; // 对球渲染会引入眼睛到脚底的偏差
-        final double centerZ = centerPosition.z();
+        /*
+        解算以发射起点为基准，训练用归零圈用同一中心
+        服务端生成子弹时读的也是这个眼位
+         */
+        Vec3 eyePos = ILivingShooterGetter.cgc$fromLivingEntity(localPlayer).cgc$getShooterEyePos(localPlayer, true);
+        final double centerX = eyePos.x();
+        final double centerY = isSphereZone ? eyePos.y() : zeroingZoneBottom;
+        final double centerZ = eyePos.z();
         Color64 color = Color64._FF5500;
         float r = (float) color.r / 256;
         float g = (float) color.g / 256;
         float b = (float) color.b / 256;
         float a = alphaProgress * maxAlpha;
-        float dimX = localZeroing;
+        float dimX = smoothZeroing;
         float dimY = zeroingZoneHeight;
         Vec3 cameraPos = event.getCamera_getPosition();
 

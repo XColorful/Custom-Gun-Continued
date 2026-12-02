@@ -98,8 +98,7 @@ public class DefaultGunHud implements IOverlaySubManager, IEventHandler {
             if (localPlayer == null) return;
 
             ILocalShooter iLocalShooter = ILocalShooterGetter.fromLocalPlayer(localPlayer);
-            alphaProgress = true ? iLocalShooter.cgc$getAimingProgress()
-                    : iLocalShooter.cgc$getRenderAimingProgress(event.getPartialTick()); // 用这个会在起点闪烁，暂未排查
+            alphaProgress = iLocalShooter.cgc$getRenderAimingProgress(event.getPartialTick());
         }
         if (alphaProgress <= 0) return;
 

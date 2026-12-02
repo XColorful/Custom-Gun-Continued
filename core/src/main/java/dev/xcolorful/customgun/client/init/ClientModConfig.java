@@ -22,6 +22,7 @@ public class ClientModConfig {
             RenderConfig.init(builder);
             ResourceConfig.init(builder);
             SoundConfig.init(builder);
+            TrainerConfig.init(builder);
             ZoomConfig.init(builder);
             builder.buildAndRegister(ModConfigType.CLIENT);
         }

@@ -10,6 +10,7 @@ import dev.xcolorful.customgun.client.api.minecraft.texture.CustomTexture;
 import dev.xcolorful.customgun.client.compat.iris.IrisCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.CompiledShaderProgram;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderDefines;
@@ -259,6 +260,94 @@ public class ClientRenderRegistry {
     }
 
     /**
+     * {@code xiao.battleroyale.client.renderer.CustomRenderType} 同款纯色渲染类型
+     */
+    public static class CustomRenderType {
+
+        private static final ResourceLocation WHITE_TEXTURE = CustomTexture.WHITE_256x256.getLocation();
+        public static RenderType SolidTranslucentColor;
+        public static RenderType SolidOpaqueColor;
+
+        private static RenderType createSolidTranslucent() {
+            RenderStateShard.TransparencyStateShard translucent = new RenderStateShard.TransparencyStateShard(
+                    "cgc_solid_translucent",
+                    () -> {
+                        RenderSystem.enableBlend();
+                        GlStateManager._blendFuncSeparate(
+                                GlStateManager.SourceFactor.SRC_ALPHA.value,
+                                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA.value,
+                                GlStateManager.SourceFactor.ONE.value,
+                                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA.value
+                        );
+                    },
+                    () -> {
+                        RenderSystem.disableBlend();
+                        RenderSystem.defaultBlendFunc();
+                    }
+            );
+
+            // 深度测试：LEQUAL
+            RenderStateShard.DepthTestStateShard lequalDepth = new RenderStateShard.DepthTestStateShard("lequal", 515);
+            // 半透明：只写颜色，不写深度
+            RenderStateShard.WriteMaskStateShard colorWriteOnly = new RenderStateShard.WriteMaskStateShard(true, false);
+
+            RenderType.CompositeState state = RenderType.CompositeState.builder()
+                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionColorShader)) // 只用颜色（无normal/uv）
+                    .setTextureState(new RenderStateShard.TextureStateShard(WHITE_TEXTURE, false, false))
+                    .setTransparencyState(translucent)
+                    .setDepthTestState(lequalDepth)
+                    .setWriteMaskState(colorWriteOnly)
+                    .setCullState(new RenderStateShard.CullStateShard(false))
+                    .setLightmapState(new RenderStateShard.LightmapStateShard(false))
+                    .setOverlayState(new RenderStateShard.OverlayStateShard(false))
+                    .createCompositeState(true);
+
+            return RenderType.create(
+                    "cgc_solid_translucent",
+                    DefaultVertexFormat.POSITION_COLOR,
+                    VertexFormat.Mode.QUADS,
+                    256,
+                    true, // affectsCrumbling
+                    false, // sortOnUpload
+                    state
+            );
+        }
+
+        private static RenderType createSolidOpaque() {
+            RenderStateShard.TransparencyStateShard noBlend = new RenderStateShard.TransparencyStateShard(
+                    "cgc_solid_opaque",
+                    RenderSystem::disableBlend,
+                    () -> {}
+            );
+
+            RenderStateShard.DepthTestStateShard lequalDepth = new RenderStateShard.DepthTestStateShard("lequal", 515);
+            // 不透明：写颜色也写深度
+            RenderStateShard.WriteMaskStateShard colorAndDepthWrite = new RenderStateShard.WriteMaskStateShard(true, true);
+
+            RenderType.CompositeState state = RenderType.CompositeState.builder()
+                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionColorShader))
+                    .setTextureState(new RenderStateShard.TextureStateShard(WHITE_TEXTURE, false, false))
+                    .setTransparencyState(noBlend)
+                    .setDepthTestState(lequalDepth)
+                    .setWriteMaskState(colorAndDepthWrite)
+                    .setCullState(new RenderStateShard.CullStateShard(false))
+                    .setLightmapState(new RenderStateShard.LightmapStateShard(false))
+                    .setOverlayState(new RenderStateShard.OverlayStateShard(false))
+                    .createCompositeState(true);
+
+            return RenderType.create(
+                    "cgc_solid_opaque",
+                    DefaultVertexFormat.POSITION_COLOR,
+                    VertexFormat.Mode.QUADS,
+                    256,
+                    true,
+                    false,
+                    state
+            );
+        }
+    }
+
+    /**
      * 模型文字用的管线与 RenderType
      * <ul>
      *     <li>配方与 vanilla 的 {@code pipeline/text} 逐字相同，只换 location</li>
@@ -295,6 +384,22 @@ public class ClientRenderRegistry {
 
     /**
      * <ul>
+     *     <li>[1.20.1, 1.21.6) 手动调用注册，且需要避免 {@code RenderStateShard.<clinit>} 以防止模组加载时死锁</li>
+     *     <li>[1.21.6, ) 由 {@link #onRegisterRenderPipelines} 调用方控制注册时机</li>
+     * </ul>
+     */
+    @SuppressWarnings("DeprecatedIsStillUsed")
+    @Deprecated(since = "1.21.6")
+    @ApiStatus.Internal
+    public static void _registerRenderPipelines() {
+        // [1.20.1, 1.21.6)
+        onRegisterRenderPipelines(null);
+
+        // [1.21.6, )
+    }
+
+    /**
+     * <ul>
      *     需要进游戏实测的测试项：
      *     <li>1.21.6+：激光是否渲染</li>
      *     <li>1.21.10+：启动是否黑屏 (取消注册可以临时解决)</li>
@@ -302,10 +407,14 @@ public class ClientRenderRegistry {
      */
     @ApiStatus.AvailableSince("1.21.6")
     public static void onRegisterRenderPipelines(Consumer<Object> registrar) { // 1.21.4没有RenderPipeline
+        CustomRenderType.SolidTranslucentColor = CustomRenderType.createSolidTranslucent();
+        CustomRenderType.SolidOpaqueColor = CustomRenderType.createSolidOpaque();
 
 //        registrar.accept(BakedEntityRenderState.bakedEntityPipeline);
 //        registrar.accept(LaserBeamRenderState.LASER_BEAM_PIPELINE);
 //        registrar.accept(LaserBeamRenderState.LASER_BEAM_ENTITY_PIPELINE);
+//        registrar.accept(SOLID_OPAQUE_COLOR_PIPELINE);
+//        registrar.accept(SOLID_TRANSLUCENT_COLOR_PIPELINE);
 
         // [26.2)
 //        registrar.accept(ModelTextRenderState.MODEL_TEXT_PIPELINE);

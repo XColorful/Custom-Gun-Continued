@@ -55,10 +55,12 @@ graph TB
 
 ## 摄像机与 FOV 链路
 
-第一人称的摄像机与 FOV 调整与模型渲染并行，由平台层投递的摄像机事件驱动 `GunCameraHelper`：
+第一人称的摄像机与 FOV 调整与模型渲染并行，由平台层投递的摄像机事件驱动 `GunCameraHelper` 与 `GunZeroingAddon`：
 
-- `COMPUTE_CAMERA_ANGLES_EVENT`：应用摄像机动画（`applyLevelCameraAnimation`）与后坐力（`_applyCameraRecoil`）。
+- `COMPUTE_CAMERA_ANGLES_EVENT`：应用摄像机动画（`applyLevelCameraAnimation`）与后坐力（`_applyCameraRecoil`），最后由 `GunZeroingAddon` 叠加归零朝向修正（见 [第一人称归零](./gun-zeroing.md)）。
 - `COMPUTE_FOV_EVENT`：区分世界渲染与手部渲染两种 FOV，分别应用瞄具倍率（世界）与配件 / 机瞄 FOV（手部）。
+
+归零只改变屏幕朝向：它解算出「弹道在归零距离处所经过的点」对应的方向，按开镜进度叠加到摄像机角度上，玩家实际朝向（服务端发射方向）保持不变。这一步是每帧一次的解析计算，不进入模型渲染。
 
 这些逻辑与 [枪械附加变换模块](./gun-render-addons.md) 里的后坐力、瞄准紧密相关。
 

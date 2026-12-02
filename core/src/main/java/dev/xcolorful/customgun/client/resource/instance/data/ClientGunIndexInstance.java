@@ -6,10 +6,18 @@ import dev.xcolorful.customgun.core.api.resource.ResourceApi;
 import dev.xcolorful.customgun.core.resource.data.data.GunData;
 import dev.xcolorful.customgun.core.resource.data.index.GunIndex;
 import dev.xcolorful.customgun.core.resource.instance.PojoInstance;
-import dev.xcolorful.customgun.core.util.ComponentUtils;
+import dev.xcolorful.customgun.core.resource.instance.data.GunIndexInstance;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * 实际上没什么用
+ * <ul>
+ *     <li>仅客户端侧的只有 {@link GunDisplayInstance}，否则直接读 {@link GunIndexInstance} 就行</li>
+ *     <li>若未来服务端只发被合法的 {@link GunData}，那这个类就进一步没用了</li>
+ *     <li>留着不删是防止以为 {@link dev.xcolorful.customgun.client.resource.instance.data} 这个位置缺了东西，增加不必要的观测复杂度</li>
+ * </ul>
+ */
 public final class ClientGunIndexInstance extends PojoInstance<GunIndex> {
 
     private @Nullable GunData gunDataCache;

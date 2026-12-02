@@ -21,7 +21,6 @@ import dev.xcolorful.customgun.client.model.GunModelObject;
 import dev.xcolorful.customgun.client.model.bedrock.BedrockPart;
 import dev.xcolorful.customgun.client.renderer.item.GunItemRenderer;
 import dev.xcolorful.customgun.client.renderer.model.MuzzleFlashRender;
-import dev.xcolorful.customgun.client.resource.assets.display.AttachmentDisplay;
 import dev.xcolorful.customgun.client.resource.instance.data.ClientAttachmentIndexInstance;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
 import dev.xcolorful.customgun.core.api.event.CustomEventType;
@@ -37,6 +36,8 @@ import dev.xcolorful.customgun.core.api.resource.ResourceTag;
 import dev.xcolorful.customgun.core.developer.PlannedRefactor;
 import dev.xcolorful.customgun.core.entity.projectile.GunProjectile;
 import dev.xcolorful.customgun.core.entity.shooter.LivingShooterAim;
+import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import dev.xcolorful.customgun.core.resource.instance.data.GunIndexInstance;
 import dev.xcolorful.customgun.core.util.MathUtil;
 import net.minecraft.client.Minecraft;
@@ -301,8 +302,9 @@ public class GunRendererAddon implements ICustomEventHandler {
                      * scopeViewIndex会超过 pojo 列表长度的原因见{@link LivingShooterAim#_doZoom}
                      */
                     { // scopeViewIndex更正
-                        AttachmentDisplay attachmentDisplay = clientAttachmentIndexInstance.getAttachmentDisplay();
-                        int @Nullable [] scopeViewIndexList = attachmentDisplay.getScopeViewIndex();
+                        AttachmentData attachmentData = clientAttachmentIndexInstance.getAttachmentData();
+                        @Nullable _ScopeData scopeData = attachmentData.getScopeData();
+                        int @Nullable [] scopeViewIndexList = scopeData != null ? scopeData.getScopeViewIndex() : null;
                         if (scopeViewIndexList != null) {
                             /**
                              * {@link ClientAttachmentIndexInstance#checkScopeViewIndex}不保证列表长度不为0

@@ -7,6 +7,7 @@ import dev.xcolorful.customgun.client.entity.shooter.player._LocalMessageHandler
 import dev.xcolorful.customgun.client.entity.shooter.player._LocalPerspectiveHandler;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunCameraHelper;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunRendererAddon;
+import dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon;
 import dev.xcolorful.customgun.client.renderer.shooter.FirstPersonRender;
 import dev.xcolorful.customgun.client.renderer.victim.GunHurtBobTweak;
 import dev.xcolorful.customgun.client.resource._AllAssetsManager;
@@ -34,6 +35,8 @@ public class ClientEventHandlers {
         CoreEventHandlers.register(customEventRegister, ClientRenderProfiler.get(), EventType.RENDER_FRAME_EVENT, EventPriority.LOW, false);
         CoreEventHandlers.register(customEventRegister, FirstPersonRender.get(), EventType.RENDER_HAND_EVENT, EventPriority.NORMAL, false);
         CoreEventHandlers.register(customEventRegister, _LocalPerspectiveHandler.Helper.get(), EventType.PREPARE_CLIENT_TICK_EVENT, EventPriority.LOWEST, false);
+        CoreEventHandlers.register(customEventRegister, GunZeroingAddon.get(), EventType.CLIENT_TICK_EVENT, EventPriority.LOWEST, false);
+        CoreEventHandlers.register(customEventRegister, GunZeroingAddon.get(), EventType.COMPUTE_CAMERA_ANGLES_EVENT, EventPriority.LOWEST, false);
 
         // ----custom event type----
         CoreEventHandlers.register(customEventRegister, _LocalMessageHandler.get(), CustomEventType.SWAP_ITEM_WITH_OFFHAND_EVENT, EventPriority.NORMAL, false);
@@ -46,5 +49,7 @@ public class ClientEventHandlers {
         CoreEventHandlers.register(customEventRegister, _LocalHitHandler.get(), CustomEventType.PROJECTILE_HIT_ENTITY_FINISH_EVENT, EventPriority.NORMAL, false);
         CoreEventHandlers.register(customEventRegister, _LocalHitHandler.get(), CustomEventType.PROJECTILE_KILL_ENTITY_EVENT, EventPriority.NORMAL, false);
         CoreEventHandlers.register(customEventRegister, _LocalPerspectiveHandler.get(), CustomEventType.SHOOTER_SWITCH_AIM_EVENT, EventPriority.LOWEST, true);
+        CoreEventHandlers.register(customEventRegister, GunZeroingAddon.Notifier.get(), CustomEventType.SHOOTER_SWITCH_AIM_EVENT,  EventPriority.LOW, false);
+        CoreEventHandlers.register(customEventRegister, GunZeroingAddon.Debugger.get(), CustomEventType.PROJECTILE_HIT_BLOCK_EVENT, EventPriority.LOWEST, false);
     }
 }

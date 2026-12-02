@@ -3,7 +3,6 @@ package dev.xcolorful.customgun.client.init.registry;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.*;
 import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import dev.xcolorful.customgun.CustomGun;
@@ -297,23 +296,30 @@ public class ClientRenderRegistry {
         private static final Identifier WHITE_TEXTURE = CustomTexture.WHITE_256x256.getLocation();
 
         // 先加载
-        public static final RenderPipeline SOLID_OPAQUE_COLOR_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+        // 26.2: MATRICES_PROJECTION_SNIPPET 不再存在，手动构建: GLOBALS + MATRICES_PROJECTION + FOG
+        public static final RenderPipeline SOLID_OPAQUE_COLOR_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.FOG)
                 .withLocation(CustomGun.getMcRegistry().createResourceLocation(String.format("%s:solid_opaque", CustomGun.MOD_ID)))
                 .withVertexShader("core/position_color")
                 .withFragmentShader("core/position_color")
                 .withColorTargetState(ColorTargetState.DEFAULT)
                 .withDepthStencilState(DepthStencilState.DEFAULT)
                 .withCull(false)
-                .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+                .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .build();
-        public static final RenderPipeline SOLID_TRANSLUCENT_COLOR_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+        public static final RenderPipeline SOLID_TRANSLUCENT_COLOR_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.FOG)
                 .withLocation(CustomGun.getMcRegistry().createResourceLocation(String.format("%s:solid_translucent", CustomGun.MOD_ID)))
                 .withVertexShader("core/position_color")
                 .withFragmentShader("core/position_color")
                 .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-                .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withCull(false)
-                .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+                .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .build();
         // 后加载
         public static RenderType SolidTranslucentColor;
@@ -326,7 +332,6 @@ public class ClientRenderRegistry {
                     // .useOverlay() // 默认为false
                     .setOutputTarget(OutputTarget.MAIN_TARGET)
                     .setOutline(RenderSetup.OutlineProperty.NONE) // 默认值 (无描边)
-                    .bufferSize(RenderType.BIG_BUFFER_SIZE) // TRANSIENT_BUFFER_SIZE (1536) 随便来个椭球就爆了, SMALL_BUFFER_SIZE形状一多就会导致1帧内两次draw call
                     // .sortOnUpload() // 默认为false
                     .createRenderSetup();
 
@@ -336,13 +341,12 @@ public class ClientRenderRegistry {
             );
         }
 
-        private static RenderType createSolidOpaque() {// 创建 RenderSetup.builder()
+        private static RenderType createSolidOpaque() {
             RenderSetup builder = RenderSetup.builder(SOLID_OPAQUE_COLOR_PIPELINE)
                     // .useLightmap() // 默认为false
                     // .useOverlay() // 默认为false
                     .setOutputTarget(OutputTarget.MAIN_TARGET)
                     .setOutline(RenderSetup.OutlineProperty.NONE) // 默认值 (无描边)
-                    .bufferSize(RenderType.BIG_BUFFER_SIZE) // TRANSIENT_BUFFER_SIZE (1536) 随便来个椭球就爆了, SMALL_BUFFER_SIZE形状一多就会导致1帧内两次draw call
                     .sortOnUpload()
                     .createRenderSetup();
 

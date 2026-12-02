@@ -1,5 +1,6 @@
 package dev.xcolorful.customgun.client.renderer.level;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.xcolorful.customgun.client.api.entity.ILocalShooter;
 import dev.xcolorful.customgun.client.api.entity.shooter.ILocalShooterGetter;
@@ -15,7 +16,7 @@ import dev.xcolorful.customgun.core.api.event.IEventHandler;
 import dev.xcolorful.customgun.core.api.minecraft.Color64;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -61,15 +62,15 @@ public class ZeroingTrainerRenderer implements IEventHandler {
 
     private void onAfterTranslucent(IRenderLevelStageEvent event) {
         // [1.20.1, 26.2)
-        if (TrainerConfig.ENABLE_ZEROING_ZONE.get()) this.renderZeroingZone(event);
+//        if (TrainerConfig.ENABLE_ZEROING_ZONE.get()) this.renderZeroingZone(event);
         // [26.2, )
-//        onReceiveWrongEvent(event.getType());
+        onReceiveWrongEvent(event.getType());
     }
     private void onSubmitCustomGeometry(ISubmitCustomGeometryEvent event) {
         // [1.20.1, 26.2)
-        onReceiveWrongEvent(event.getType());
+//        onReceiveWrongEvent(event.getType());
         // [26.2, )
-//        if (TrainerConfig.ENABLE_ZEROING_ZONE.get()) this.renderZeroingZone(event);
+        if (TrainerConfig.ENABLE_ZEROING_ZONE.get()) this.renderZeroingZone(event);
     }
 
     public static int zeroingZoneHeight = 384; // [1.20.1, ) 主世界高度
@@ -77,7 +78,7 @@ public class ZeroingTrainerRenderer implements IEventHandler {
     /**
      * 渲染归零圈
      */
-    private void renderZeroingZone(IRenderLevelStageEvent event) { // [26.2, ) ISubmitCustomGeometryEvent event
+    private void renderZeroingZone(ISubmitCustomGeometryEvent event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer localPlayer = mc.player;
         if (localPlayer == null) return;
@@ -108,12 +109,13 @@ public class ZeroingTrainerRenderer implements IEventHandler {
         float dimY = zeroingZoneHeight;
         Vec3 cameraPos = event.getCamera_getPosition();
 
-        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
-        VertexConsumer currentConsumer = bufferSource.getBuffer(
+        SubmitNodeCollector collector = event.getSubmitNodeCollector();
+        PoseStack poseStack = event.getPoseStack();
+        collector.submitCustomGeometry(poseStack,
                 a < 0.999F
                         ? ClientRenderRegistry.CustomRenderType.SolidTranslucentColor
                         : ClientRenderRegistry.CustomRenderType.SolidOpaqueColor
-        ); {
+                , (pose, currentConsumer) -> {
 
             // 对光影没用，对原版云有用
             consumer = currentConsumer;
@@ -129,5 +131,6 @@ public class ZeroingTrainerRenderer implements IEventHandler {
                         (float) dimX, SPHERE_SEGMENTS);
             }
         }
+        );
     }
 }

@@ -38,7 +38,7 @@ public class ClientEventHandlers {
         CoreEventHandlers.register(customEventRegister, _LocalPerspectiveHandler.Helper.get(), EventType.PREPARE_CLIENT_TICK_EVENT, EventPriority.LOWEST, false);
         CoreEventHandlers.register(customEventRegister, GunZeroingAddon.get(), EventType.CLIENT_TICK_EVENT, EventPriority.LOWEST, false);
         CoreEventHandlers.register(customEventRegister, GunZeroingAddon.get(), EventType.COMPUTE_CAMERA_ANGLES_EVENT, EventPriority.LOWEST, false);
-        CoreEventHandlers.register(customEventRegister, ZeroingTrainerRenderer.get(), EventType.RENDER_TRANSLUCENT_EVENT, EventPriority.NORMAL, false);
+        CoreEventHandlers.register(customEventRegister, ZeroingTrainerRenderer.get(), EventType.SUBMIT_CUSTOM_GEOMETRY_EVENT, EventPriority.NORMAL, false);
 
         // ----custom event type----
         CoreEventHandlers.register(customEventRegister, _LocalMessageHandler.get(), CustomEventType.SWAP_ITEM_WITH_OFFHAND_EVENT, EventPriority.NORMAL, false);

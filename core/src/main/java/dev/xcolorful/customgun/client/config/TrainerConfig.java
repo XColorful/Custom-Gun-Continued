@@ -15,7 +15,7 @@ public class TrainerConfig {
         builder.addComment(ClientModConfigTag.enableZeroingZone_comment);
         ENABLE_ZEROING_ZONE = builder.addConfig(ClientModConfigTag.enableZeroingZone_path, true);
 
-        builder.addComment(ClientModConfigTag.sphereZeroingZone_comment);
+        builder.addComments(ClientModConfigTag.sphereZeroingZone_comment);
         SPHERE_ZEROING_ZONE = builder.addConfig(ClientModConfigTag.sphereZeroingZone_path, false);
 
         builder.addComment(ClientModConfigTag.zeroingZoneTransparency_comment);

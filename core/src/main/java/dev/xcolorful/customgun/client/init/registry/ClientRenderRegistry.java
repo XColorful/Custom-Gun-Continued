@@ -282,83 +282,63 @@ public class ClientRenderRegistry {
     public static class CustomRenderType {
 
         private static final ResourceLocation WHITE_TEXTURE = CustomTexture.WHITE_256x256.getLocation();
+
+        // 先加载
+        public static final RenderPipeline SOLID_OPAQUE_COLOR_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+                .withLocation(CustomGun.getMcRegistry().createResourceLocation(String.format("%s:solid_opaque", CustomGun.MOD_ID)))
+                .withVertexShader("core/position_color")
+                .withFragmentShader("core/position_color")
+                .withoutBlend()
+                .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+                .withDepthWrite(true)
+                .withCull(false)
+                .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+                .build();
+        public static final RenderPipeline SOLID_TRANSLUCENT_COLOR_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+                .withLocation(CustomGun.getMcRegistry().createResourceLocation(String.format("%s:solid_translucent", CustomGun.MOD_ID)))
+                .withVertexShader("core/position_color")
+                .withFragmentShader("core/position_color")
+                .withBlend(BlendFunction.TRANSLUCENT)
+                .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+                .withDepthWrite(false)
+                .withCull(false)
+                .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+                .build();
+        // 后加载
         public static RenderType SolidTranslucentColor;
         public static RenderType SolidOpaqueColor;
 
+
         private static RenderType createSolidTranslucent() {
-            RenderStateShard.TransparencyStateShard translucent = new RenderStateShard.TransparencyStateShard(
-                    "cgc_solid_translucent",
-                    () -> {
-                        RenderSystem.enableBlend();
-                        GlStateManager._blendFuncSeparate(
-                                GlStateManager.SourceFactor.SRC_ALPHA.value,
-                                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA.value,
-                                GlStateManager.SourceFactor.ONE.value,
-                                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA.value
-                        );
-                    },
-                    () -> {
-                        RenderSystem.disableBlend();
-                        RenderSystem.defaultBlendFunc();
-                    }
-            );
-
-            // 深度测试：LEQUAL
-            RenderStateShard.DepthTestStateShard lequalDepth = new RenderStateShard.DepthTestStateShard("lequal", 515);
-            // 半透明：只写颜色，不写深度
-            RenderStateShard.WriteMaskStateShard colorWriteOnly = new RenderStateShard.WriteMaskStateShard(true, false);
-
             RenderType.CompositeState state = RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(CoreShaders.POSITION_COLOR)) // 只用颜色（无normal/uv）
-                    .setTextureState(new RenderStateShard.TextureStateShard(WHITE_TEXTURE, TriState.FALSE, false))
-                    .setTransparencyState(translucent)
-                    .setDepthTestState(lequalDepth)
-                    .setWriteMaskState(colorWriteOnly)
-                    .setCullState(new RenderStateShard.CullStateShard(false))
-                    .setLightmapState(new RenderStateShard.LightmapStateShard(false))
-                    .setOverlayState(new RenderStateShard.OverlayStateShard(false))
-                    .createCompositeState(true);
+                    .setLightmapState(RenderStateShard.NO_LIGHTMAP)
+                    .setOverlayState(RenderStateShard.NO_OVERLAY)
+                    .setOutputState(RenderStateShard.MAIN_TARGET)
+                    .createCompositeState(false);
 
             return RenderType.create(
-                    "cgc_solid_translucent",
-                    DefaultVertexFormat.POSITION_COLOR,
-                    VertexFormat.Mode.QUADS,
+                    "cgc_solid_translucent_color",
                     256,
-                    true, // affectsCrumbling
-                    false, // sortOnUpload
+                    false,
+                    false,
+                    SOLID_TRANSLUCENT_COLOR_PIPELINE,
                     state
             );
         }
 
         private static RenderType createSolidOpaque() {
-            RenderStateShard.TransparencyStateShard noBlend = new RenderStateShard.TransparencyStateShard(
-                    "cgc_solid_opaque",
-                    RenderSystem::disableBlend,
-                    () -> {}
-            );
-
-            RenderStateShard.DepthTestStateShard lequalDepth = new RenderStateShard.DepthTestStateShard("lequal", 515);
-            // 不透明：写颜色也写深度
-            RenderStateShard.WriteMaskStateShard colorAndDepthWrite = new RenderStateShard.WriteMaskStateShard(true, true);
-
             RenderType.CompositeState state = RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(CoreShaders.POSITION_COLOR))
-                    .setTextureState(new RenderStateShard.TextureStateShard(WHITE_TEXTURE, TriState.FALSE, false))
-                    .setTransparencyState(noBlend)
-                    .setDepthTestState(lequalDepth)
-                    .setWriteMaskState(colorAndDepthWrite)
-                    .setCullState(new RenderStateShard.CullStateShard(false))
-                    .setLightmapState(new RenderStateShard.LightmapStateShard(false))
-                    .setOverlayState(new RenderStateShard.OverlayStateShard(false))
+                    .setLightmapState(RenderStateShard.NO_LIGHTMAP)
+                    .setOverlayState(RenderStateShard.NO_OVERLAY)
+                    .setOutputState(RenderStateShard.MAIN_TARGET)
                     .createCompositeState(true);
 
             return RenderType.create(
-                    "cgc_solid_opaque",
-                    DefaultVertexFormat.POSITION_COLOR,
-                    VertexFormat.Mode.QUADS,
+                    "cgc_solid_opaque_color",
                     256,
-                    true,
                     false,
+                    false,
+                    SOLID_OPAQUE_COLOR_PIPELINE,
                     state
             );
         }
@@ -411,7 +391,7 @@ public class ClientRenderRegistry {
     @ApiStatus.Internal
     public static void _registerRenderPipelines() {
         // [1.20.1, 1.21.6)
-        onRegisterRenderPipelines(null);
+//        onRegisterRenderPipelines(null);
 
         // [1.21.6, )
     }

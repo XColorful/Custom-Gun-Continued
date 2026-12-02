@@ -214,7 +214,7 @@ public class _DefaultGunFire {
 
         { // 3. 生成子弹
             // 获取射击方向（pitch 和 yaw）
-            float currentPitch = pitch != null ? pitch.get() : livingShooter.getXRot();
+            float currentPitch = pitch != null ? pitch.get() : livingShooter.getXRot(); // TODO 可能加 ILivingShooter 接口修改，以及检查客户端传入的角度
             float currentYaw = yaw != null ? yaw.get() : livingShooter.getYRot();
 
             Level level = livingShooter.level();

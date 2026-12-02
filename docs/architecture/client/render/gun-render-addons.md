@@ -6,7 +6,7 @@
 
 附加变换分两类，落在渲染链路的不同阶段：
 
-- 摄像机类（后坐力、摄像机动画、FOV）：由平台层的摄像机事件驱动 `GunCameraHelper`，发生在模型渲染之外，作用于玩家视角。
+- 摄像机类（后坐力、摄像机动画、FOV、归零）：由平台层的摄像机事件驱动 `GunCameraHelper` 与 `GunZeroingAddon`，发生在模型渲染之外，作用于玩家视角。
 - 模型姿态类（射击 / 跳跃晃动、瞄准 / 改装定位、动画约束）：由 `GunRendererAddon.applyFirstPersonGunTransform()` 在 `renderFirstPerson()` 内部依次执行，作用于 `PoseStack` 或模型 root 节点。
 
 ```mermaid
@@ -53,6 +53,12 @@ graph TB
 
 两者都用二阶动力学平滑过渡，避免 FOV 突变。它依赖 `IGun` 的瞄具信息、`ClientAttachmentIndexInstance` 的配件显示数据。
 
+## 归零朝向
+
+`GunZeroingAddon` 处理开镜归零：子弹实际沿玩家朝向发射，弹道会因重力与速度衰减偏离该方向，归零把「屏幕朝向」偏转到弹道在归零距离处经过的点上。它只修改 `COMPUTE_CAMERA_ANGLES_EVENT` 里的摄像机角度，不改玩家朝向，因此服务端发射方向不变；偏转量按开镜进度生效，第三人称不生效。
+
+每 client tick 从瞄具 NBT 读归零档位，渲染时对归零距离做二阶动力学平滑，再调用 `ProjectilePhysicsManager#zeroingCalculation` 用解析式求出屏幕朝向。计算方式与每帧开销见 [第一人称归零](./gun-zeroing.md)。
+
 ## 射击晃动与跳跃晃动
 
 `GunRendererAddon` 里的程序化晃动，直接写模型 root 节点的 offset 与附加四元数：
@@ -88,6 +94,6 @@ graph TB
 
 这些模块共享同一批状态来源，互相之间通过进度量协调：
 
-- 瞄准进度 `getRenderAimingProgress`：同时作用于摄像机动画缩放、FOV、射击晃动衰减、动画约束权重。
+- 瞄准进度 `getRenderAimingProgress`：同时作用于摄像机动画缩放、FOV、射击晃动衰减、动画约束权重、归零偏转比例。
 - 改装界面进度：由 `RefitScreenTransformState` 维护，作用于第一人称定位变换。
 - 开火时间戳：由 `GUN_FIRE_EVENT` 写入，同时驱动后坐力（摄像机）和枪口火焰（功能性渲染器，见 [功能性渲染器](./functional-renderers.md)）。

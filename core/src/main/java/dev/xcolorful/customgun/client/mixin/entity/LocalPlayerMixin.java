@@ -27,6 +27,7 @@ public class LocalPlayerMixin implements ILocalShooter {
     private final LocalShooterDraw cgc$localDraw = new LocalShooterDraw(cgc$localShooter, cgc$localShooterProperty);
     private final LocalShooterSwitchFireMode cgc$localSwitchFireMode = new LocalShooterSwitchFireMode(cgc$localShooter, cgc$localShooterProperty);
     private final LocalShooterAim cgc$localAim = new LocalShooterAim(cgc$localShooter, cgc$localShooterProperty);
+    private final LocalShooterZoom cgc$localZoom = new LocalShooterZoom(cgc$localShooter, cgc$localShooterProperty);
     private final LocalShooterMelee cgc$localMelee = new LocalShooterMelee(cgc$localShooter, cgc$localShooterProperty);
     private final LocalShooterShoot cgc$localShoot = new LocalShooterShoot(cgc$localShooter, cgc$localShooterProperty);
     private final LocalShooterBolt cgc$localBolt = new LocalShooterBolt(cgc$localShooter, cgc$localShooterProperty);
@@ -95,6 +96,15 @@ public class LocalPlayerMixin implements ILocalShooter {
     @Override
     public void cgc$aim(boolean isAiming) {
         this.cgc$localAim.aim(isAiming);
+    }
+
+    @Override
+    public void cgc$zoom(int offset, boolean cycle) {
+        this.cgc$localZoom.zoom(offset, cycle);
+    }
+    @Override
+    public void cgc$zeroing(int offset) {
+        this.cgc$localZoom.zeroing(offset);
     }
 
     @Override

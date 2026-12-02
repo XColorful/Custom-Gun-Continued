@@ -10,6 +10,8 @@
 	"key.customgun.debug": "[CGC] 调试",
 	"key.category.customgun.shooter": "自定义枪械永续: 射手",
 	"key.customgun.aim": "瞄准",
+	"key.customgun.decrease_zeroing": "减少归零距离",
+	"key.customgun.increase_zeroing": "增加归零距离",
 	"key.customgun.inspect": "检视",
 	"key.customgun.melee": "近战",
 	"key.customgun.prone": "趴",
@@ -43,5 +45,7 @@
 	"customgun.ammocategory.ammo": "子弹",
 	"customgun.ammocategory.explosive": "爆弹",
 
-	"customgun.command.reload_all_pack": "已重载全部枪包 (%s 秒)"
+	"customgun.command.reload_all_pack": "已重载全部枪包 (%s 秒)",
+
+	"customgun.text.zeroing": "归零距离"
 }

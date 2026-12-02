@@ -13,6 +13,8 @@ public class CustomInputKeyTag {
     public static final String REFIT = "refit";
     // shooter
     public static final String AIM = "aim";
+    public static final String DECREASE_ZEROING = "decrease_zeroing";
+    public static final String INCREASE_ZEROING = "increase_zeroing";
     public static final String INSPECT = "inspect";
     public static final String MELEE = "melee";
     public static final String PRONE = "prone";

@@ -1,7 +1,7 @@
 [English](#English)
 
 # 配件显示
-> wiki 版本：`0.0.7`.1
+> wiki 版本：`26.11.39`.3
 
 - `model_location`/`model`（ResourceLocation）：
 - `texture_location`/`texture`（ResourceLocation）：
@@ -12,11 +12,11 @@
 	- `texture_location`/`texture`（ResourceLocation）：
 - `adapter_node_name`/`adapter`（String）：
 ---
-- `enable_sight`/`sight`（boolean）：
-- `enable_scope`/`scope`（boolean）：
-- `scope_zoom_scale`/`zoom`（float[]）：
-- `scope_view_index`/`views`（int[]）：
-- `scope_view_fov`/`views_fov`/`fov`（float[]）：
+- ~~`enable_sight`/`sight`~~
+- ~~`enable_scope`/`scope`~~
+- ~~`scope_zoom_scale`/`zoom`~~
+- ~~`scope_view_index`/`views`~~
+- ~~`scope_view_fov`/`views_fov`/`fov`~~
 - `show_muzzle`（boolean）：
 - `show_mount`（boolean）：
 - `model_node_text_display`/`text_show`（Map\<String, \_ModelNodeTextDisplay>）：
@@ -47,17 +47,6 @@
 	},
 	"adapter_node_name": "",
 	
-	"enable_sight": false,
-	"enable_scope": false,
-	"scope_zoom_scale": [
-		0.0
-	],
-	"scope_view_index": [
-		0
-	],
-	"scope_view_fov": [
-		0.0
-	],
 	"show_muzzle": false,
 	"show_mount": false,
 	"model_node_text_display": {
@@ -85,7 +74,7 @@
 ```
 
 # English
-> wiki version: `0.0.8`.2
+> wiki version: `26.11.39`.3
 
 - `model_location`/`model`(ResourceLocation):
 - `texture_location`/`texture`(ResourceLocation):
@@ -96,11 +85,11 @@
 	- `texture_location`/`texture`(ResourceLocation):
 - `adapter_node_name`/`adapter`(String):
 ---
-- `enable_sight`/`sight`(boolean):
-- `enable_scope`/`scope`(boolean):
-- `scope_zoom_scale`/`zoom`(float[]):
-- `scope_view_index`/`views`(int[]):
-- `scope_view_fov`/`views_fov`/`fov`(float[]):
+- ~~`enable_sight`/`sight`~~
+- ~~`enable_scope`/`scope`~~
+- ~~`scope_zoom_scale`/`zoom`~~
+- ~~`scope_view_index`/`views`~~
+- ~~`scope_view_fov`/`views_fov`/`fov`~~
 - `show_muzzle`(boolean):
 - `show_mount`(boolean):
 - `model_node_text_display`/`text_show`(Map\<String, \_ModelNodeTextDisplay>):
@@ -131,17 +120,6 @@
 	},
 	"adapter_node_name": "",
 	
-	"enable_sight": false,
-	"enable_scope": false,
-	"scope_zoom_scale": [
-		0.0
-	],
-	"scope_view_index": [
-		0
-	],
-	"scope_view_fov": [
-		0.0
-	],
 	"show_muzzle": false,
 	"show_mount": false,
 	"model_node_text_display": {

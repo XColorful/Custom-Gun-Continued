@@ -10,7 +10,6 @@ package dev.xcolorful.customgun.client.model;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.compat.ar.GunModelAR;
 import dev.xcolorful.customgun.client.model.bedrock.BedrockPart;
@@ -30,7 +29,7 @@ import dev.xcolorful.customgun.core.api.item.attachment.MagazineCategory;
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
 import dev.xcolorful.customgun.core.developer.PlannedRefactor;
 import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
-import net.minecraft.client.Minecraft;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -97,9 +96,8 @@ public class _GunModelRender {
             switch (category) {
                 case MAGAZINE -> {
                     // 读取弹匣类别，为弹匣渲染做准备
-                    @Nullable AttachmentData attachmentData = clientAttachmentIndexInstance.getAttachmentData();
-                    if (attachmentData != null) _this.currentMagazineCategory = attachmentData.getMagazineCategory();
-                    if (_this.currentMagazineCategory == null) _this.currentMagazineCategory = MagazineCategory.NONE;
+                    AttachmentData attachmentData = clientAttachmentIndexInstance.getAttachmentData();
+                    _this.currentMagazineCategory = attachmentData.getMagazineCategory();
                 }
                 case SCOPE -> {
                     // 读取瞄具 Mount 的渲染需求
@@ -186,8 +184,10 @@ public class _GunModelRender {
         @Nullable ClientAttachmentIndexInstance clientAttachmentIndexInstance = ClientResourceApi.getClientAttachmentIndexInstance(attachmentLocation);
         if (clientAttachmentIndexInstance == null) return;
 
-        AttachmentDisplay attachmentDisplay = clientAttachmentIndexInstance.getAttachmentDisplay();
-        boolean enableScope = attachmentDisplay.getEnableScope();
+        AttachmentData attachmentData = clientAttachmentIndexInstance.getAttachmentData();
+        @Nullable _ScopeData scopeData = attachmentData.getScopeData();
+        if (scopeData == null) return;
+        boolean enableScope = scopeData.getEnableScope();
         if (!enableScope) return;
         /*
         模板窗口只在第一人称有意义：静态展示（展示框 / 掉落物 / 第三人称）不写模板值，
@@ -197,7 +197,7 @@ public class _GunModelRender {
         ClientRenderProfiler.countStencilWindow();
 
         // 开启模板测试，因为镜内不渲染枪体
-        if (enableScope & attachmentDisplay.getEnableSight()) {
+        if (enableScope & scopeData.getEnableSight()) {
             // 组合镜
             ClientRenderHelper.enableItemEntityStencilTest();
             ClientRenderHelper.GL._stencilFunc(GL11.GL_GREATER, 127, 0xFF);

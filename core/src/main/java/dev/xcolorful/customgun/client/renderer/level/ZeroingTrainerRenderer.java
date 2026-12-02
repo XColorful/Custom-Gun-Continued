@@ -63,7 +63,7 @@ public class ZeroingTrainerRenderer implements IEventHandler {
         // [1.20.1, 26.2)
         if (TrainerConfig.ENABLE_ZEROING_ZONE.get()) this.renderZeroingZone(event);
         // [26.2, )
-        onReceiveWrongEvent(event.getType());
+//        onReceiveWrongEvent(event.getType());
     }
     private void onSubmitCustomGeometry(ISubmitCustomGeometryEvent event) {
         // [1.20.1, 26.2)

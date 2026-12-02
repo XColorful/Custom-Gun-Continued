@@ -13,7 +13,7 @@ import dev.xcolorful.customgun.core.resource.data.data.BlockData;
 import dev.xcolorful.customgun.core.resource.data.data.GunData;
 import dev.xcolorful.customgun.core.resource.network.SyncDataType;
 import dev.xcolorful.customgun.core.util.JsonUtils;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -49,7 +49,7 @@ public abstract class DataManager<T extends ResourcePojo<T>> extends ResourcePoj
                     FileExtensionType.JSON.getExtensionNameWithDot(),
                     AttachmentData::fromJson);
         }
-        @Override protected void onApplyPojoMap(Map<ResourceLocation, AttachmentData> newPojoMap) {
+        @Override protected void onApplyPojoMap(Map<Identifier, AttachmentData> newPojoMap) {
             super.onApplyPojoMap(newPojoMap);
             /**
              * 旧格式内嵌数据需在写网络缓存前完成兼容，否则 data 缓存里的仍是 back-compat 前的数据

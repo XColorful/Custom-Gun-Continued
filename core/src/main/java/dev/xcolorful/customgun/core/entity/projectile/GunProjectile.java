@@ -1,6 +1,7 @@
 package dev.xcolorful.customgun.core.entity.projectile;
 
 import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon;
 import dev.xcolorful.customgun.core.api.common.McLogicalSide;
 import dev.xcolorful.customgun.core.api.entity.IGunProjectile;
 import dev.xcolorful.customgun.core.api.entity.projectile.GunProjectileDataAccessor;
@@ -73,6 +74,7 @@ public class GunProjectile extends Projectile implements IGunProjectile, GunProj
         super(entityType, level);
         if (spawnPos == null) spawnPos = this.getProjectileSpawnPos(livingShooter);
         this.setPos(spawnPos); // Entity 本身的位置设置
+        dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon.Debugger.onGunFire(level, spawnPos);
         this.setOwner(livingShooter);
 
         this.setGunLocation(this, gunLocation);

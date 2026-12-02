@@ -284,9 +284,10 @@ public class ClientRenderRegistry {
         private static final Identifier WHITE_TEXTURE = CustomTexture.WHITE_256x256.getLocation();
 
         // 先加载
-        // 26.2: MATRICES_PROJECTION_SNIPPET 不再存在，手动构建: GLOBALS + MATRICES_PROJECTION + FOG
+        // 26.3: MATRICES_PROJECTION_SNIPPET 不再存在，手动构建: GLOBALS + PROJECTION + DYNAMIC_TRANSFORMS + FOG
         public static final RenderPipeline SOLID_OPAQUE_COLOR_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                 .withBindGroupLayout(BindGroupLayouts.FOG)
                 .withLocation(CustomGun.getMcRegistry().createResourceLocation(String.format("%s:solid_opaque", CustomGun.MOD_ID)))
                 .withVertexShader("core/position_color")
@@ -298,7 +299,8 @@ public class ClientRenderRegistry {
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .build();
         public static final RenderPipeline SOLID_TRANSLUCENT_COLOR_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                 .withBindGroupLayout(BindGroupLayouts.FOG)
                 .withLocation(CustomGun.getMcRegistry().createResourceLocation(String.format("%s:solid_translucent", CustomGun.MOD_ID)))
                 .withVertexShader("core/position_color")
@@ -318,7 +320,6 @@ public class ClientRenderRegistry {
             RenderSetup builder = RenderSetup.builder(SOLID_TRANSLUCENT_COLOR_PIPELINE)
                     // .useLightmap() // 默认为false
                     // .useOverlay() // 默认为false
-                    .setOutputTarget(OutputTarget.MAIN_TARGET)
                     .setOutline(RenderSetup.OutlineProperty.NONE) // 默认值 (无描边)
                     // .sortOnUpload() // 默认为false
                     .createRenderSetup();
@@ -333,7 +334,6 @@ public class ClientRenderRegistry {
             RenderSetup builder = RenderSetup.builder(SOLID_OPAQUE_COLOR_PIPELINE)
                     // .useLightmap() // 默认为false
                     // .useOverlay() // 默认为false
-                    .setOutputTarget(OutputTarget.MAIN_TARGET)
                     .setOutline(RenderSetup.OutlineProperty.NONE) // 默认值 (无描边)
                     .sortOnUpload()
                     .createRenderSetup();

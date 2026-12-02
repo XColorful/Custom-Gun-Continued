@@ -31,12 +31,6 @@ public class ModConfigTag {
     public static final String destroyGlass_path = "DestroyGlass";
     public static final String destroyGlass_comment = "Whether a ammo can break the glass";
 
-    public static final String globalBulletSpeedModifier_path = "GlobalBulletSpeedModifier";
-    public static final String[] globalBulletSpeedModifier_comment = new String[]{
-            "Global bullet speed modifier, the init speed of the bullet will be multiplied by this value.",
-            "This is to compensate the side effects introduced while fixing the shooter variable input issue"
-    };
-
     public static final String igniteBlock_path = "IgniteBlock";
     public static final String igniteBlock_comment = "Whether a ammo can ignite the block";
 
@@ -104,6 +98,9 @@ public class ModConfigTag {
 
     // base_multiplier
     public static final String baseMultiplier_path = "base_multiplier";
+
+    public static final String projectileSpeedMultiplier_path = "ProjectileSpeedMultiplier";
+    public static final String projectileSpeedMultiplier_comment = "All gun projectile speed are multiplied by this factor";
 
     public static final String damageBaseMultiplier_path = "DamageBaseMultiplier";
     public static final String damageBaseMultiplier_comment = "All base damage number is multiplied by this factor";

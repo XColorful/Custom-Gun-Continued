@@ -1,7 +1,7 @@
 [English](#English)
 
 # 同步配置
-> wiki 版本：`26.11.36.1`.12
+> wiki 版本：`26.11.39`.13
 
 ## 交互键
 
@@ -21,12 +21,14 @@
 ## 基础系数
 
 路径：`base_multiplier`
+- `ProjectileSpeedMultiplier`（浮点，0.01~20.0）：所有枪射物速度数值乘以该系数
 - `DamageBaseMultiplier`（浮点，≥0.0）：所有基础伤害数值乘以该系数
 - `ArmorIgnoreBaseMultiplier`（浮点，≥0.0）：所有穿甲伤害数值乘以该系数
 - `HeadShotBaseMultiplier`（浮点，≥0.0）：所有爆头伤害数值乘以该系数
 - `WeightSpeedMultiplier`（浮点，≥0.0）：每公斤重量减少的速度百分比
 ```toml
 [base_multiplier]
+	ProjectileSpeedMultiplier = 1.0
 	DamageBaseMultiplier = 1.0
 	ArmorIgnoreBaseMultiplier = 1.0
 	HeadShotBaseMultiplier = 1.0
@@ -65,7 +67,7 @@
 ```
 
 # English
-> wiki version: `26.11.36.1`.12
+> wiki version: `26.11.39`.13
 
 ## Interact Key
 
@@ -85,12 +87,14 @@ Path: `interact_key`
 ## Base Multiplier
 
 Path: `base_multiplier`
+- `ProjectileSpeedMultiplier` (float, 0.01~20.0): All gun projectile speed are multiplied by this factor
 - `DamageBaseMultiplier` (float, ≥0.0): All base damage numbers are multiplied by this factor
 - `ArmorIgnoreBaseMultiplier` (float, ≥0.0): All armor ignore damage numbers are multiplied by this factor
 - `HeadShotBaseMultiplier` (float, ≥0.0): All head shot damage numbers are multiplied by this factor
 - `WeightSpeedMultiplier` (float, ≥0.0): The movement speed will decrease per kg of weight
 ```toml
 [base_multiplier]
+	ProjectileSpeedMultiplier = 1.0
 	DamageBaseMultiplier = 1.0
 	ArmorIgnoreBaseMultiplier = 1.0
 	HeadShotBaseMultiplier = 1.0

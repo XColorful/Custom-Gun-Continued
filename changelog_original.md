@@ -1,3 +1,45 @@
+### 26.12
+
+#### 26.12.40
+- 手持枪械时使用原版弩手臂姿势
+- 添加调试指令禁用枪械物品姿势修正
+- 添加渲染配置`HideSurroundingGun`
+- 默认隐藏副手及快捷栏枪械
+- 子弹配置`GlobalBulletSpeedModifier`移至同步配置`ProjectileSpeedMultiplier`
+
+添加瞄具归零：
+- 添加客户端按键绑定`增加归零距离`/`减少归零距离`
+- 内置枪械HUD添加归零距离
+- 添加杂项配置`TryLegacyPackTransformation`、`EnableScopeZeroingInference`
+- 默认自动推断配件数据的瞄具归零
+- 添加[训练配置](https://github.com/XColorful/Custom-Gun-Continued/wiki/Trainer-config)`EnableZeroingZone`、`SphereZeroingZone`、`ZeroingZoneTransparency`
+- 默认启用归零圈渲染
+
+添加内置[Entity Model Features](https://github.com/Traben-0/Entity_Model_Features)兼容：
+- 在第一人称取消 Entity Model Features 手臂动画
+- 副手枪械判定为未手持物品
+- 26.2+ 额外渲染一次不可见手臂
+
+美术：
+- 添加占位符`%local_zeroing%`、`%zeroing%`
+- 瞄具数据已从[配件显示](https://github.com/XColorful/Custom-Gun-Continued/wiki/Attachment-display)移至[配件数据](https://github.com/XColorful/Custom-Gun-Continued/wiki/Attachment-data)，客户端优先使用[配件显示](https://github.com/XColorful/Custom-Gun-Continued/wiki/Attachment-display)
+- [配件数据](https://github.com/XColorful/Custom-Gun-Continued/wiki/Attachment-data)添加`scope_zeroing`
+- wiki 添加[瞄具取景说明](https://github.com/XColorful/Custom-Gun-Continued/wiki/Scope-framing-introduction)
+
+1.20.4neoforge：
+- 修复装弹时与服务器断开连接
+
+26.2+：
+- 修复枪口火焰、抛壳渲染不可见
+
+网络：
+- 更新网络协议版本至`40`，与旧版本无法进行网络连接
+
+开发者：
+- 已弃用内置射手动画器`DefaultShooterAnimator`
+- 使用`AttachmentData#getScopeData()`代替`AttachmentDisplay#`
+- 添加`AttachmentProperty#SCOPE_ZEROING_INDEX`，使用`AttachmentProperty`的代码可能需要重新编译
+
 ### 26.11
 
 #### 26.11.39

@@ -130,6 +130,7 @@ graph TB
 |[动画状态机与轨道](./animation-state-machine.md)|状态机、状态上下文、轨道、控制器、动画实例与 trigger 信号|
 |[动画状态机脚本 API](./animation-script-api.md)|状态机脚本通过哪些能力影响动画与渲染|
 |[枪械附加变换模块](./gun-render-addons.md)|后坐力、摄像机动画、FOV、跳跃晃动、改装界面、约束等变换|
+|[第一人称归零](./gun-zeroing.md)|实际发射方向与屏幕朝向的区别、弹道精确解算方式与每帧开销|
 |[功能性渲染器](./functional-renderers.md)|枪口火焰、抛壳、激光、配件、手臂、文字、瞄具模板、LOD 等|
 |[GUI 装配界面与提示框](./gui-and-tooltip.md)|枪械改装界面、tooltip 的渲染与变换|
 |[资源读取](./resource-reading.md)|从 ClientResourceApi 获取的 POJO / Instance 与美术资源的对应关系|

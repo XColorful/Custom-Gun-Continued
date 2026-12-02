@@ -3,6 +3,7 @@ package dev.xcolorful.customgun.core.init;
 import dev.xcolorful.customgun.core.compat.playerrevive.PlayerReviveCompat;
 import dev.xcolorful.customgun.core.entity.LivingShooterSyncKey;
 import dev.xcolorful.customgun.core.network.NetworkHandler;
+import dev.xcolorful.customgun.core.text.placeholder.attachment.ZeroingParser;
 import dev.xcolorful.customgun.core.text.placeholder.gun.GunAmmoParser;
 
 public class CommonSetup {
@@ -23,6 +24,7 @@ public class CommonSetup {
      * 模组内置的扩展模块，相当于可拆卸的独立扩展模组
      */
     private void _onBuiltinAddonClientSetup() {
+        ZeroingParser.init();
         GunAmmoParser.init();
         PlayerReviveCompat.init();
     }

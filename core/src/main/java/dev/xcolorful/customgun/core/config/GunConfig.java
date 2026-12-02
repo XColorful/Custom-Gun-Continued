@@ -33,5 +33,7 @@ public class GunConfig {
         builder.finishBuild();
     }
 
+    // --------Deprecated--------
+
     @Deprecated(forRemoval = true) public static IModConfigSpec<Boolean> CREATIVE_PLAYER_CONSUME_AMMO;
 }

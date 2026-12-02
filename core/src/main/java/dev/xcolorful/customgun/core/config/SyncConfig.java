@@ -39,7 +39,8 @@ public class SyncConfig {
         builder.finishBuild();
     }
 
-    // 三个全局系数，用于客户端枪械文本提示，需要同步
+    // 全局系数
+    public static IModConfigSpec<Double> PROJECTILE_SPEED_MULTIPLIER;
     public static IModConfigSpec<Double> DAMAGE_BASE_MULTIPLIER;
     public static IModConfigSpec<Double> ARMOR_IGNORE_BASE_MULTIPLIER;
     public static IModConfigSpec<Double> HEAD_SHOT_BASE_MULTIPLIER;
@@ -47,6 +48,9 @@ public class SyncConfig {
 
     private static void base_multiplier(IModConfigSpecBuilder builder) {
         builder.startBuild(ModConfigTag.baseMultiplier_path);
+
+        builder.addComment(ModConfigTag.projectileSpeedMultiplier_comment);
+        PROJECTILE_SPEED_MULTIPLIER = builder.addConfig(ModConfigTag.baseMultiplier_path, 1.0, 0.01, 20.0);
 
         builder.addComment(ModConfigTag.damageBaseMultiplier_comment);
         DAMAGE_BASE_MULTIPLIER = builder.addConfig(ModConfigTag.damageBaseMultiplier_path, 1.0, 0.0, Double.MAX_VALUE);
@@ -126,18 +130,23 @@ public class SyncConfig {
 
     // --------Cache--------
 
+    private static double projectileSpeedMultiplier;
     private static boolean hideEntityHitbox = false;
     private static double maxPronePitch = 25.0f;
     private static double minPronePitch = -20.0f;
     private static boolean enableSprintWhileReloading = false;
 
     public static void reloadClientConfigCache() {
+        projectileSpeedMultiplier = PROJECTILE_SPEED_MULTIPLIER.get();
         hideEntityHitbox = HIDE_ENTITY_HITBOX.get();
         maxPronePitch = MAX_PRONE_PITCH.get();
         minPronePitch = MIN_PRONE_PITCH.get();
         enableSprintWhileReloading = ENABLE_SPRINT_WHILE_RELOADING.get();
     }
 
+    public static double getProjectileSpeedMultiplier() {
+        return projectileSpeedMultiplier;
+    }
     public static boolean getHideEntityHitbox() {
         return hideEntityHitbox;
     }

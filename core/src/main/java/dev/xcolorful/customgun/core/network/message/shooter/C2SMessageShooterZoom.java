@@ -31,13 +31,14 @@ public record C2SMessageShooterZoom(int fromScopeViewIndex, int toScopeViewIndex
 
     @Override
     public void handle(Consumer<Runnable> handler, NetworkContext context) {
+        var message = this;
         if (context.direction() == MessageDirection.CLIENT_TO_SERVER) {
             handler.accept(() -> {
                 if (!(context.sender() instanceof ServerPlayer player)) {
                     return;
                 }
 
-                ILivingShooterGetter.cgc$fromLivingEntity(player).cgc$zoom(fromScopeViewIndex, toScopeViewIndex);
+                ILivingShooterGetter.cgc$fromLivingEntity(player).cgc$zoom(message.fromScopeViewIndex, message.toScopeViewIndex);
             });
         }
     }

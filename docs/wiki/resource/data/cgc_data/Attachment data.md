@@ -1,8 +1,15 @@
 [English](#English)
 
 # 配件数据
-> wiki 版本：`26.11.38`.10
+> wiki 版本：`26.11.39`.11
 
+- `scope_data`（\_ScopeData）：
+	- `enable_sight`（boolean）：
+	- `enable_scope`（boolean）：
+	- `scope_zoom_scale`（float[]）：
+	- `scope_view_index`（int[]）：
+	- `scope_view_fov`（float[]）：
+	- `scope_zeroing`（int[]）：
 - `ads`/`ads_addend`（\_SimpleModifierData）：
 	- `shared_base_add`/`addend`（float）：
 	- `shared_percent_add`/`percent`（float）：
@@ -127,6 +134,22 @@
 
 ```json
 {
+	"scope_data": {
+		"enable_sight": false,
+		"enable_scope": false,
+		"scope_zoom_scale": [
+			0.0
+		],
+		"scope_view_index": [
+			0
+		],
+		"scope_view_fov": [
+			0.0
+		],
+		"scope_zeroing": [
+			0
+		]
+	},
 	"ads": {
 		"shared_base_add": 0.0,
 		"shared_percent_add": 0.0,
@@ -280,8 +303,15 @@
 ```
 
 # English
-> wiki version: `26.11.38`.10
+> wiki version: `26.11.39`.11
 
+- `scope_data`(\_ScopeData):
+	- `enable_sight`(boolean):
+	- `enable_scope`(boolean):
+	- `scope_zoom_scale`(float[]):
+	- `scope_view_index`(int[]):
+	- `scope_view_fov`(float[]):
+	- `scope_zeroing`(int[]):
 - `ads`/`ads_addend`(\_SimpleModifierData):
 	- `shared_base_add`/`addend`(float):
 	- `shared_percent_add`/`percent`(float):
@@ -406,6 +436,22 @@
 
 ```json
 {
+	"scope_data": {
+		"enable_sight": false,
+		"enable_scope": false,
+		"scope_zoom_scale": [
+			0.0
+		],
+		"scope_view_index": [
+			0
+		],
+		"scope_view_fov": [
+			0.0
+		],
+		"scope_zeroing": [
+			0
+		]
+	},
 	"ads": {
 		"shared_base_add": 0.0,
 		"shared_percent_add": 0.0,

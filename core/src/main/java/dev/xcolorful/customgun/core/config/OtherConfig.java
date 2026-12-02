@@ -8,6 +8,8 @@ public class OtherConfig {
     public static IModConfigSpec<Double> SERVER_HITBOX_OFFSET;
     public static IModConfigSpec<Boolean> SERVER_HITBOX_LATENCY_FIX;
     public static IModConfigSpec<Double> SERVER_HITBOX_LATENCY_MAX_SAVE_MS;
+    public static IModConfigSpec<Boolean> TRY_LEGACY_PACK_TRANSFORMATION;
+    public static IModConfigSpec<Boolean> ENABLE_SCOPE_ZEROING_INFERENCE;
 
     public static void init(IModConfigSpecBuilder builder) {
         builder.startBuild(ModConfigTag.other_path);
@@ -23,6 +25,12 @@ public class OtherConfig {
 
         builder.addComment(ModConfigTag.serverHitboxLatencyMaxSaveMs_comment);
         SERVER_HITBOX_LATENCY_MAX_SAVE_MS = builder.addConfig(ModConfigTag.serverHitboxLatencyMaxSaveMs_path, 1000.0, 250.0, Double.MAX_VALUE);
+
+        builder.addComment(ModConfigTag.tryLegacyPackTransformation_comment);
+        TRY_LEGACY_PACK_TRANSFORMATION = builder.addConfig(ModConfigTag.tryLegacyPackTransformation_path, true);
+
+        builder.addComment(ModConfigTag.enableScopeZeroingInference_comment);
+        ENABLE_SCOPE_ZEROING_INFERENCE = builder.addConfig(ModConfigTag.enableScopeZeroingInference_path, true);
 
         builder.finishBuild();
     }

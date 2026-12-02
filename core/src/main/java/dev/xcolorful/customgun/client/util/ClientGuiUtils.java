@@ -1,6 +1,7 @@
 package dev.xcolorful.customgun.client.util;
 
 import dev.xcolorful.customgun.client.CustomGunClient;
+import dev.xcolorful.customgun.client.api.gui.GuiSize;
 import dev.xcolorful.customgun.client.api.minecraft.texture.CustomTexture;
 import dev.xcolorful.customgun.core.util.ColorUtils;
 import net.minecraft.client.Minecraft;
@@ -17,6 +18,21 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 public class ClientGuiUtils {
+
+    /**
+     * {@code 返回值 / 2} 即屏幕中心的 {@code xOffset}
+     * @return 渲染用的尺寸，缩放同 {@link GuiSize#_sizeToPixelRatio}
+     */
+    public static int getGuiScreenWidth(Minecraft minecraft) {
+        return minecraft.getWindow().getGuiScaledWidth();
+    }
+    /**
+     * {@code 返回值 / 2} 即屏幕中心的 {@code yOffset}
+     * @return 渲染用的尺寸，缩放同 {@link GuiSize#_sizeToPixelRatio}
+     */
+    public static int getGuiScreenHeight(Minecraft minecraft) {
+        return minecraft.getWindow().getGuiScaledHeight();
+    }
 
     public static @Nullable Screen getCurrentScreen(Minecraft minecraft) {
         return minecraft.gui.screen();
@@ -114,7 +130,7 @@ public class ClientGuiUtils {
             guiGraphics.text(font,
                     component,
                     startX, startY,
-                    ColorUtils.ARGB32.opaque(rgb));
+                    ColorUtils.ARGB32.transparentable(rgb));
         }
         public static void drawText(GuiGraphicsExtractor guiGraphics,
                                     Font font,
@@ -124,7 +140,7 @@ public class ClientGuiUtils {
             guiGraphics.text(font,
                     sequence,
                     startX, startY,
-                    ColorUtils.ARGB32.opaque(rgb));
+                    ColorUtils.ARGB32.transparentable(rgb));
         }
 
         public static void drawCenteredText(GuiGraphicsExtractor guiGraphics,
@@ -136,7 +152,7 @@ public class ClientGuiUtils {
                     font,
                     component,
                     startX, startY,
-                    ColorUtils.ARGB32.opaque(rgb));
+                    ColorUtils.ARGB32.transparentable(rgb));
         }
         public static void drawCenteredText(GuiGraphicsExtractor guiGraphics,
                                             Font font,
@@ -147,7 +163,7 @@ public class ClientGuiUtils {
                     font,
                     sequence,
                     startX, startY,
-                    ColorUtils.ARGB32.opaque(rgb));
+                    ColorUtils.ARGB32.transparentable(rgb));
         }
 
         public static void drawTooltip(GuiGraphicsExtractor guiGraphics,

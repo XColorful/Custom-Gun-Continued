@@ -58,6 +58,11 @@ public class GunZeroingAddon implements IEventHandler {
     protected GunZeroingAddon() {}
 
     /**
+     * 归零距离低于该值时视为不生效（修正量可忽略）
+     */
+    public static final float MIN_ZEROING_DISTANCE = 0.5F;
+
+    /**
      * 换挡时归零距离的平滑过渡
      */
     private static final MathUtil.SecondOrderDynamics SMOOTH_ZEROING = new MathUtil.SecondOrderDynamics(1.2f, 1.2f, 0.5f, 0);
@@ -145,7 +150,7 @@ public class GunZeroingAddon implements IEventHandler {
 
         // 归零距离的换挡平滑与开镜进度、视角无关，先推进以保持独立
         float zeroingDistance = SMOOTH_ZEROING.update_tick_get(this.zeroing);
-        if (!(zeroingDistance > 0.5F)) return;
+        if (!(zeroingDistance > MIN_ZEROING_DISTANCE)) return;
 
         if (!mc.options.getCameraType().isFirstPerson()) return;
 

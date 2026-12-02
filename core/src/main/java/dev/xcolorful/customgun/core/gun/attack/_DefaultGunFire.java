@@ -25,8 +25,8 @@ import dev.xcolorful.customgun.core.api.item.gun.FireSoundType;
 import dev.xcolorful.customgun.core.api.item.gun.modifier.*;
 import dev.xcolorful.customgun.core.api.resource.ResourceApi;
 import dev.xcolorful.customgun.core.api.sound.gun.GunSoundTypeTag;
-import dev.xcolorful.customgun.core.config.AmmoConfig;
 import dev.xcolorful.customgun.core.config.GunConfig;
+import dev.xcolorful.customgun.core.config.SyncConfig;
 import dev.xcolorful.customgun.core.entity.projectile.GunProjectile;
 import dev.xcolorful.customgun.core.init.registry.ModEntities;
 import dev.xcolorful.customgun.core.network.message.gun.S2CMessageGunFire;
@@ -124,7 +124,7 @@ public class _DefaultGunFire {
             if (shooterGunModifierCache != null) {
                 @Nullable Float _speed = IBulletSpeedModifier.getValue(shooterGunModifierCache, AttachmentModifierType.BULLET_SPEED);
                 float speed = _speed != null ? _speed : 1;
-                speed *= AmmoConfig.GLOBAL_BULLET_SPEED_MODIFIER.get();
+                speed *= SyncConfig.PROJECTILE_SPEED_MULTIPLIER.get();
                 context.bulletSpeed = Mth.clamp((speed / 20f), 0f, Float.MAX_VALUE);
             }
         }

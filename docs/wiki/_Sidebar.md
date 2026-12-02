@@ -14,6 +14,7 @@
 			- [渲染配置](https://github.com/XColorful/Custom-Gun-Continued/wiki/Render-config)
 			- [资源配置](https://github.com/XColorful/Custom-Gun-Continued/wiki/Resource-config)
 			- [声音配置](https://github.com/XColorful/Custom-Gun-Continued/wiki/Sound-config)
+			- [训练配置](https://github.com/XColorful/Custom-Gun-Continued/wiki/Trainer-config)
 			- [开镜配置](https://github.com/XColorful/Custom-Gun-Continued/wiki/Zoom-config)
 		- ⚙️服务端配置
 			- [同步配置](https://github.com/XColorful/Custom-Gun-Continued/wiki/Sync-config)
@@ -127,6 +128,7 @@
 			- [Render config](https://github.com/XColorful/Custom-Gun-Continued/wiki/Render-config#English)
 			- [Resource config](https://github.com/XColorful/Custom-Gun-Continued/wiki/Resource-config#English)
 			- [Sound config](https://github.com/XColorful/Custom-Gun-Continued/wiki/Sound-config#English)
+			- [Trainer config](https://github.com/XColorful/Custom-Gun-Continued/wiki/Trainer-config#English)
 			- [Zoom config](https://github.com/XColorful/Custom-Gun-Continued/wiki/Zoom-config#English)
 		- ⚙️Server configuration
 			- [Sync config](https://github.com/XColorful/Custom-Gun-Continued/wiki/Sync-config#English)

@@ -134,6 +134,18 @@ public class ClientModConfigTag {
     public static final String firstPersonAnimationSoundTracking_path = "FirstPersonAnimationSoundTracking";
     public static final String firstPersonAnimationSoundTracking_comment = "Use a non-relative entity-tracking world sound source for first-person animation keyframe sounds. This can improve compatibility with physical sound mods, but may introduce slight stereo drift while moving";
 
+    // TrainerConfig
+    public static final String trainer_path = "trainer";
+
+    public static final String enableZeroingZone_path = "EnableZeroingZone";
+    public static final String enableZeroingZone_comment = "Whether to enable zeroing zone rendering";
+
+    public static final String sphereZeroingZone_path = "SphereZeroingZone";
+    public static final String sphereZeroingZone_comment = "Render the zeroing zone as a sphere instead of a cylinder";
+
+    public static final String zeroingZoneTransparency_path = "ZeroingZoneTransparency";
+    public static final String zeroingZoneTransparency_comment = "Maximum opacity of the zeroing zone";
+
     // ZoomConfig
     public static final String zoom_path = "zoom";
 

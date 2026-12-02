@@ -11,24 +11,17 @@ import dev.xcolorful.customgun.client.api.input.*;
 import dev.xcolorful.customgun.client.api.minecraft.input.CustomInputKey;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.config.ZoomConfig;
+import dev.xcolorful.customgun.client.entity.shooter.LocalShooterZoom;
 import dev.xcolorful.customgun.client.init.registry.ClientInputCategory;
 import dev.xcolorful.customgun.client.input.InputKey;
-import dev.xcolorful.customgun.client.resource.assets.display.AttachmentDisplay;
 import dev.xcolorful.customgun.client.resource.instance.data.ClientAttachmentIndexInstance;
 import dev.xcolorful.customgun.client.util.ClientInputUtils;
-import dev.xcolorful.customgun.core.api.event.EventPriority;
-import dev.xcolorful.customgun.core.api.event.EventType;
-import dev.xcolorful.customgun.core.api.event.ICustomEventRegister;
-import dev.xcolorful.customgun.core.api.event.IEvent;
-import dev.xcolorful.customgun.core.api.event.IEventHandler;
+import dev.xcolorful.customgun.core.api.event.*;
 import dev.xcolorful.customgun.core.api.item.IGun;
 import dev.xcolorful.customgun.core.api.item.attachment.AttachmentCategory;
-import dev.xcolorful.customgun.core.api.item.attachment.AttachmentNBTAccessor;
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
-import dev.xcolorful.customgun.core.developer.PlannedRefactor;
-import dev.xcolorful.customgun.core.entity.shooter.LivingShooterAim;
-import dev.xcolorful.customgun.core.network.message.shooter.C2SMessageShooterZoom;
-import dev.xcolorful.customgun.core.util.SendUtils;
+import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
@@ -121,20 +114,21 @@ public final class ZoomKey extends InputKey implements IEventHandler {
                 || player.isSpectator() // 旁观模式
         ) return;
 
-        ILocalShooter localShooter = ILocalShooterGetter.fromLocalPlayer(player);
-        if (!localShooter.cgc$isAim()) return; // 不在瞄准
+        ILocalShooter iLocalShooter = ILocalShooterGetter.fromLocalPlayer(player);
+        if (!iLocalShooter.cgc$isAim()) return; // 不在瞄准
 
         ItemStack gunItem = player.getMainHandItem();
         @Nullable IGun iGun = IGunGetter.fromItemStack(gunItem);
         if (iGun == null) return; // 主手没枪
 
-        _doZoom(iGun, gunItem, +1, true);
+        iLocalShooter.cgc$zoom(+1, true);
     }
 
     private final Queue<Double> mouseScrollingQueue = new ConcurrentLinkedQueue<>();
     private double stackedScroll = 0;
 
     /**
+     * 对齐 {@link LocalShooterZoom#_doZoom}
      * @return 是否处于可用鼠标滚轮缩放的状态
      */
     private boolean _canScrollingZoom(@NotNull LocalPlayer player) {
@@ -159,10 +153,11 @@ public final class ZoomKey extends InputKey implements IEventHandler {
             var scopeLocation = iGun.getAttachmentLocation(gunItem, SCOPE);
             @Nullable ClientAttachmentIndexInstance clientAttachmentIndexInstance = ClientResourceApi.getClientAttachmentIndexInstance(scopeLocation);
             if (clientAttachmentIndexInstance == null) return false;
+            AttachmentData attachmentData = clientAttachmentIndexInstance.getAttachmentData();
+            @Nullable _ScopeData scopeData = attachmentData.getScopeData();
+            if (scopeData == null) return false;
 
-            AttachmentDisplay attachmentDisplay = clientAttachmentIndexInstance.getAttachmentDisplay();
-
-            int @Nullable [] scopeViewIndexList = attachmentDisplay.getScopeViewIndex();
+            int @Nullable [] scopeViewIndexList = scopeData.getScopeViewIndex();
             if (scopeViewIndexList == null) return false;
 
             /**
@@ -213,53 +208,10 @@ public final class ZoomKey extends InputKey implements IEventHandler {
         int offset = (int) (this.stackedScroll / threshold);
         this.stackedScroll -= offset * threshold;
         if (ZoomConfig.INVERT_SCROLLING_ZOOM.get()) offset = -offset;
-        _doZoom(iGun, gunItem, offset, ZoomConfig.SCROLLING_ZOOM_CYCLE.get());
+        ILocalShooter localShooter = ILocalShooterGetter.fromLocalPlayer(player);
+        localShooter.cgc$zoom(offset, ZoomConfig.SCROLLING_ZOOM_CYCLE.get());
     }
     private static double threshold = 1; // 临时用
-
-    /**
-     * 对应 {@link LivingShooterAim#zoom}
-     * @param offset scopeViewIndex偏移量，{@code +1}则切换到下一个
-     * @param cycle 是否循环切换
-     */
-    private void _doZoom(IGun iGun, ItemStack gunItem, int offset, boolean cycle) {
-        final var SCOPE = AttachmentCategory.SCOPE;
-        @Nullable CompoundTag scopeCustomDataTag = iGun.getAttachmentCustomDataTag(gunItem, SCOPE);
-        if (scopeCustomDataTag == null) return;
-
-        var scopeLocation = iGun.getAttachmentLocation(gunItem, SCOPE);
-        @Nullable ClientAttachmentIndexInstance clientAttachmentIndexInstance = ClientResourceApi.getClientAttachmentIndexInstance(scopeLocation);
-        if (clientAttachmentIndexInstance == null) return;
-
-        AttachmentDisplay attachmentDisplay = clientAttachmentIndexInstance.getAttachmentDisplay();
-
-        final int fromScopeViewIndex = AttachmentNBTAccessor.INSTANCE.getScopeViewIndex(scopeCustomDataTag);
-        int scopeViewIndex = fromScopeViewIndex;
-        if (scopeViewIndex < 0) {
-            scopeViewIndex = 0;
-        }
-
-        if (PlannedRefactor.MOVE_SCOPE_VIEW_INDEX_TO_CORE) {} // 放在资源包，服务端就没法做校验了
-        int @Nullable [] scopeViewIndexList = attachmentDisplay.getScopeViewIndex();
-        if (scopeViewIndexList == null) return;
-
-        /**
-         * {@link ClientAttachmentIndexInstance#checkScopeViewIndex}不保证列表长度不为0
-         */
-        if (scopeViewIndexList.length == 0) return;
-
-        int toScopeViewIndex; {
-            toScopeViewIndex = scopeViewIndex + offset;
-            if (cycle) { // 循环
-                toScopeViewIndex = (toScopeViewIndex % scopeViewIndexList.length + scopeViewIndexList.length) % scopeViewIndexList.length;
-            } else { // 不循环，限制到列表上下界
-                toScopeViewIndex = Math.max(0, Math.min(toScopeViewIndex, scopeViewIndexList.length - 1));
-            }
-        }
-        if (fromScopeViewIndex == toScopeViewIndex) return;
-
-        SendUtils.sendMessageToServer(new C2SMessageShooterZoom(fromScopeViewIndex, toScopeViewIndex));
-    }
 
     // --------Deprecated--------
 

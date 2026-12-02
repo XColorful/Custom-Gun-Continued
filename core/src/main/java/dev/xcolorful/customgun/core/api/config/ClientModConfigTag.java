@@ -141,7 +141,10 @@ public class ClientModConfigTag {
     public static final String enableZeroingZone_comment = "Whether to enable zeroing zone rendering";
 
     public static final String sphereZeroingZone_path = "SphereZeroingZone";
-    public static final String sphereZeroingZone_comment = "Render the zeroing zone as a sphere instead of a cylinder";
+    public static final String[] sphereZeroingZone_comment = new String[] {
+            "Render the zeroing zone as a sphere instead of a cylinder.",
+            "The sphere's boundary is the exact zeroing distance, while the cylinder is a fixed horizontal distance."
+    };
 
     public static final String zeroingZoneTransparency_path = "ZeroingZoneTransparency";
     public static final String zeroingZoneTransparency_comment = "Maximum opacity of the zeroing zone";

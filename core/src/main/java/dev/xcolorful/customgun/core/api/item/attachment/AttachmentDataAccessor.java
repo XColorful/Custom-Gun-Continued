@@ -72,6 +72,21 @@ public interface AttachmentDataAccessor extends AttachmentNBTAccessor, IAttachme
     }
 
     @Override
+    default int getScopeZeroingIndex(ItemStack attachmentItem) {
+        @Nullable var customData = NBTUtils.getCustomData(attachmentItem);
+        if (customData == null) return 0;
+        @NotNull CompoundTag customDataTag = NBTUtils.getCustomDataTag(customData);
+        return this.getScopeZeroingIndex(customDataTag);
+    }
+    @Override
+    default void setScopeZeroingIndex(ItemStack attachmentItem, int ScopeZeroingIndex) {
+        var customData = NBTUtils.getOrCreateCustomData(attachmentItem);
+        @NotNull CompoundTag customDataTag = NBTUtils.getCustomDataTag(customData);
+        this.setScopeZeroingIndex(customDataTag, ScopeZeroingIndex);
+        NBTUtils.setCustomDataTag(attachmentItem, customDataTag);
+    }
+
+    @Override
     default boolean hasLaserColor(ItemStack attachmentItem) {
         @Nullable var customData = NBTUtils.getCustomData(attachmentItem);
         if (customData == null) return false;

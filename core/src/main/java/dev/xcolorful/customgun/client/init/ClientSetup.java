@@ -1,12 +1,12 @@
 package dev.xcolorful.customgun.client.init;
 
-import dev.xcolorful.customgun.client.animation.shooter.animator.DefaultShooterAnimator;
 import dev.xcolorful.customgun.client.compat.emf.EntityModelFeaturesCompat;
 import dev.xcolorful.customgun.client.compat.playerrevive.PlayerReviveClientCompat;
 import dev.xcolorful.customgun.client.compat.shouldersurfing.ShoulderSurfingCompat;
 import dev.xcolorful.customgun.client.gui.overlay.crosshair.DefaultCrosshair;
 import dev.xcolorful.customgun.client.gui.overlay.gunhud.DefaultGunHud;
 import dev.xcolorful.customgun.client.gui.overlay.shooteroperation.DefaultShooterOperation;
+import dev.xcolorful.customgun.client.text.placeholder.attachment.LocalZeroingParser;
 import dev.xcolorful.customgun.client.text.placeholder.shooter.LocalShooterNameParser;
 
 public class ClientSetup {
@@ -30,6 +30,7 @@ public class ClientSetup {
         DefaultShooterOperation.init();
 //        DefaultShooterAnimator.init(); // 已改用别的方案
         ShoulderSurfingCompat.init();
+        LocalZeroingParser.init();
         LocalShooterNameParser.init();
         PlayerReviveClientCompat.init();
         EntityModelFeaturesCompat.init();

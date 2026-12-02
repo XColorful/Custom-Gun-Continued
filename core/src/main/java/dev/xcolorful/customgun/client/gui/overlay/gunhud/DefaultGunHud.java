@@ -2,25 +2,41 @@ package dev.xcolorful.customgun.client.gui.overlay.gunhud;
 
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.CustomGunClient;
+import dev.xcolorful.customgun.client.api.entity.ILocalShooter;
+import dev.xcolorful.customgun.client.api.entity.shooter.ILocalShooterGetter;
 import dev.xcolorful.customgun.client.api.event.IClientTickEvent;
 import dev.xcolorful.customgun.client.api.event.IPrepareRenderGuiEvent;
+import dev.xcolorful.customgun.client.api.event.IRenderGuiEvent;
+import dev.xcolorful.customgun.client.api.gui.GuiSize;
 import dev.xcolorful.customgun.client.api.gui.overlay.BuiltinOverlayType;
 import dev.xcolorful.customgun.client.api.gui.overlay.IOverlaySubManager;
 import dev.xcolorful.customgun.client.config.RenderConfig;
+import dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon;
 import dev.xcolorful.customgun.client.util.ClientGuiUtils;
 import dev.xcolorful.customgun.core.api.event.*;
 import dev.xcolorful.customgun.core.api.item.IGun;
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
+import dev.xcolorful.customgun.core.api.minecraft.Color64;
 import dev.xcolorful.customgun.core.entity.shooter.LivingShooterAspect;
+import dev.xcolorful.customgun.core.util.ColorUtils;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 用action bar来显示 {当前子弹} {备弹(如有)}
+ * 用原版 action bar 来显示枪械 HUD
+ * <ul>
+ *     显示内容
+ *     <li>{当前子弹} {备弹(如有)}</li>
+ *     <li>归零距离</li>
+ *     <li>{归零距离}</li>
+ * </ul>
+ * 生效/刷新说明
  * <ul>
  *     <li>每次设置{@link ClientGuiUtils#setActionBarMessage}固定60ticks，40tick开始淡出，持续保活则至少要每39ticks刷新一次</li>
  *     <li>备选刷新: 周期显示, 转视角, 移动</li>
@@ -47,6 +63,9 @@ public class DefaultGunHud implements IOverlaySubManager, IEventHandler {
             case PREPARE_RENDER_GUI_EVENT -> {
                 onPrepareRenderGui((IPrepareRenderGuiEvent) event);
             }
+            case RENDER_GUI_EVENT -> {
+                onRenderGui((IRenderGuiEvent) event);
+            }
             default -> {
                 onReceiveWrongEvent(eventType);
             }
@@ -62,6 +81,57 @@ public class DefaultGunHud implements IOverlaySubManager, IEventHandler {
         if (this.state.isMessageConsumed()) return;
 
         this._setActionBarMessage(Minecraft.getInstance().gui, this.state.getPendingMessage());
+    }
+
+    private void onRenderGui(IRenderGuiEvent event) {
+        if (this.state.getZeroingDisplayTick() > 0) renderZeroing(event);
+    }
+    @ApiStatus.Internal
+    private static final int vanillaOverlayMessageTick = 60;
+    private void renderZeroing(IRenderGuiEvent event) {
+        int localZeroing = GunZeroingAddon.get().getZeroing();
+        if (localZeroing <= 0) return;
+
+        float alphaProgress; {
+            // 渲染透明度取开镜进度
+            LocalPlayer localPlayer = Minecraft.getInstance().player;
+            if (localPlayer == null) return;
+
+            ILocalShooter iLocalShooter = ILocalShooterGetter.fromLocalPlayer(localPlayer);
+            alphaProgress = true ? iLocalShooter.cgc$getAimingProgress()
+                    : iLocalShooter.cgc$getRenderAimingProgress(event.getPartialTick()); // 用这个会在起点闪烁，暂未排查
+        }
+        if (alphaProgress <= 0) return;
+
+        var guiGraphics = event.getGuiGraphics();
+        {
+            Minecraft mc = Minecraft.getInstance();
+            Font font = mc.font;
+            final int screenWidth = ClientGuiUtils.getGuiScreenWidth(mc);
+            final int screenHeight = ClientGuiUtils.getGuiScreenHeight(mc);
+            final int lineHeight = GuiSize.Text.TEXT_LINE_HEIGHT;
+
+            int xOffset = screenWidth / 2;
+            int yOffset = screenHeight / 2 + GuiSize.Vanilla.OVERLAY_HEIGHT_OFFSET + lineHeight;
+            int a = (int) (alphaProgress * 0xFF) << 24;
+            int argb = Color64._FFFFFF.getRGB() | a;
+
+            ClientGuiUtils.Graphics.drawCenteredText( // "归零距离"
+                    guiGraphics,
+                    font,
+                    Component.translatable("customgun.text.zeroing"),
+                    xOffset, yOffset,
+                    ColorUtils.ARGB32.transparent(argb)
+            );
+            yOffset += lineHeight;
+            ClientGuiUtils.Graphics.drawCenteredText( // "{归零距离}"
+                    guiGraphics,
+                    font,
+                    Component.literal(String.valueOf(localZeroing)),
+                    xOffset, yOffset,
+                    ColorUtils.ARGB32.transparent(argb)
+            );
+        }
     }
 
     private boolean shouldKeepDisplay() {
@@ -106,12 +176,15 @@ public class DefaultGunHud implements IOverlaySubManager, IEventHandler {
             return;
         }
 
+        this.state.tickZeroingDisplay();
+
         if ( // 刷新
                 // 强制刷新
                 this.forceRefresh > 0
                 // 配置持续显示
                 || this.shouldKeepDisplay()) {
             this.state.setPendingMessage(_GunHudBuilder.getMessage(localPlayer, iGun, gunItem));
+            this.state.setZeroingDisplayTick(vanillaOverlayMessageTick);
         }
     }
 
@@ -144,6 +217,7 @@ public class DefaultGunHud implements IOverlaySubManager, IEventHandler {
         ICustomEventRegister eventRegister = CustomGun.getEventRegister();
         eventRegister.register(INSTANCE, EventType.CLIENT_TICK_EVENT, EventPriority.LOWEST, true);
         eventRegister.register(INSTANCE, EventType.PREPARE_RENDER_GUI_EVENT);
+        eventRegister.register(INSTANCE, EventType.RENDER_GUI_EVENT);
         this.trigger.register(eventRegister);
         return true;
     }
@@ -151,6 +225,7 @@ public class DefaultGunHud implements IOverlaySubManager, IEventHandler {
         ICustomEventRegister eventRegister = CustomGun.getEventRegister();
         eventRegister.unregister(INSTANCE, EventType.CLIENT_TICK_EVENT, EventPriority.LOWEST, true);
         eventRegister.unregister(INSTANCE, EventType.PREPARE_RENDER_GUI_EVENT);
+        eventRegister.unregister(INSTANCE, EventType.RENDER_GUI_EVENT);
         this.trigger.unregister(eventRegister);
         return true;
     }

@@ -185,3 +185,72 @@ tag 2 -> zoom 6.0, fov 70, view 1
 - **若把红点/全息（`sight: true`，倍率 1.35~2.5）也算作瞄具**：共 32 个 `type: "scope"` 配件，其中单一倍率 26 个（7 个倍镜 + 19 个红点/全息），降序 4、升序 1、低高低 1。
 
 补充：多倍率倍镜中只有 `mk5hd` 不是单调排序；其余非单倍率的 5 个里 4 个降序、1 个升序。
+
+# 
+---
+
+```
+目前ZoomKey快速滚轮的时候可能阻塞被卡一下，看下如果发包前立即本地写NBT是否能改善？
+服务端是否会自动检测物品变化然后发包同步到本地？
+```
+
+# 
+
+I'll investigate the zoom key scroll wheel handling and the NBT sync path before answering.
+
+我把整条链路读完了（客户端滚轮 → 发包 → 服务端写 NBT → 回到客户端渲染），结论如下。
+
+## 1. 服务端会不会自动检测物品变化并同步？
+
+会，而且是原版机制，zoom 这里不需要手写同步包：
+
+- `ServerPlayer.tick()` 末尾会调用 `containerMenu.broadcastChanges()`（1.20.1 源码 449/457 行）。
+- `broadcastChanges()` 用 `ItemStack.matches(lastSlots[i], itemstack)` 逐槽比较，**NBT 变化也算变化**，然后对主人发 `ClientboundContainerSetSlotPacket`。
+
+时序上有一点要注意：`MinecraftServer.tickChildren()` 里是先让各 `ServerLevel` tick（玩家 tick 和 broadcastChanges 在这里），**之后**才 `getConnection().tick()` 处理收到的包（MinecraftServer.java:936 / 950）。也就是说 [C2SMessageShooterZoom.java:40](core/src/main/java/dev/xcolorful/customgun/core/network/message/shooter/C2SMessageShooterZoom.java:40) 在包处理阶段写入的 NBT，**要等到下一个服务端 tick 才会被自动广播**，白吃 0–50ms。项目里装配相关的包都手写了 `player.inventoryMenu.broadcastChanges()`（如 [C2SMessageShooterRefit_install.java:113](core/src/main/java/dev/xcolorful/customgun/core/network/message/shooter/C2SMessageShooterRefit_install.java:113)）就是为了省这一 tick，zoom 这里漏了。
+
+所以单程延迟 = 客户端→服务端网络 + 0~50ms + 服务端→客户端网络，一来一回就是现在卡顿的底层来源。
+
+## 2. 为什么会"卡一下"
+
+[ZoomKey.java:236](core/src/main/java/dev/xcolorful/customgun/client/input/shooter/ZoomKey.java:236) 的 `fromScopeViewIndex` 读的是**本地 NBT**，而本地 NBT 只有服务端回包才会变。RTT 窗口内连续滚轮时：
+
+- 每个 tick 都从同一个旧 `from` 算，发送的目标索引完全相同（服务端重复写同一个值，等于没动）；
+- 滚上再滚下时还会因为 `from == to` 在 [ZoomKey.java:259](core/src/main/java/dev/xcolorful/customgun/client/input/shooter/ZoomKey.java:259) 被直接吞掉；
+- 服务端那边 [LivingShooterAim.java:153](core/src/main/java/dev/xcolorful/customgun/core/entity/shooter/LivingShooterAim.java:153) 的"客户端还没收到更新"检查目前是空实现，既不放行也不纠正。
+
+结果就是**每 RTT 只能推进一档**，其余滚轮量被丢弃 —— 这正是你感觉到的阻塞。
+
+## 3. 发包前本地写 NBT 能不能改善
+
+能改善，但**单独做会引入新的抖动，必须配回写纠正**。
+
+- 收益：`from` 立刻变成新值，下一次滚轮从预测值继续算，多个包按 TCP 顺序到服务端，最终索引正确，输入不再被 RTT 节流。
+- 代价：服务端回包**一定会覆盖**本地值（它是按服务端自己的 `lastSlots` 比较后发的，不管客户端改没改）。当本地已经预测到 3、回包依次带回 1 → 2 → 3 时，渲染会被拉回去再弹回来。而 FOV 是直接按索引取的，没有平滑（[GunCameraHelper.java:226](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/gun/GunCameraHelper.java:226) 之后立刻 `scopeViewFov[scopeViewIndex % len]`），模型那边才有二阶平滑（[GunRendererAddon.java:338](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/gun/GunRendererAddon.java:338)）。低延迟时滚轮慢看不出问题，高延迟/快速滚轮就会看到 FOV 来回跳。
+- 所以要么"预测 + 纠正"（本地保留 pending 目标索引，收到旧回包后重新写回预测值，直到服务端追平），要么只做视觉平滑而不改权威数据 —— 后者改动更小但效果有限。
+
+另外几个实现层面的坑：
+
+1. 客户端写入要照服务端 [LivingShooterAim.java:168](core/src/main/java/dev/xcolorful/customgun/core/entity/shooter/LivingShooterAim.java:168) 那样先 `setScopeViewIndex(tag)` 再 `setAttachmentCustomDataTag(...)`。1.20.1 上 `NBTUtils.getCustomDataTag` 返回的是活引用（[NBTUtils.java:58](core/src/main/java/dev/xcolorful/customgun/core/util/NBTUtils.java:58)），但 1.21.1+ 是拷贝，不显式 set 会静默失效。
+2. 这和项目现有约定有冲突：[LocalShooterShoot.java:281](core/src/main/java/dev/xcolorful/customgun/client/entity/shooter/LocalShooterShoot.java:281) 明确写着"客户端仅提前计算，不写入本地枪械数据"。枪械 NBT 目前是服务端权威。做预测等于开一个例外，建议只对 scope view index 开，并在注释里写清原因。
+3. 本地预测后发给服务端的 `fromScopeViewIndex` 语义会变成"客户端预测的前值"。如果以后真的实现 `MOVE_SCOPE_VIEW_INDEX_TO_CORE` 的校验，这个字段的检查方式要重新设计，否则会拒绝合法输入。
+
+## 建议的最小落地顺序
+
+1. **低风险先做**：在 `C2SMessageShooterZoom.handle` 里 `cgc$zoom` 之后补 `player.inventoryMenu.broadcastChanges()`，按项目现有模式省掉一个服务端 tick。
+2. **再做预测**：`ZoomKey._doZoom` 在发包前本地写 NBT，并加一个 pending 目标索引，在 `CLIENT_TICK_EVENT` 里把回包覆盖掉的预测值补回去，直到本地 NBT 与服务端追平。
+3. 视需要再加相机 FOV 的平滑，避免极端延迟下仍然看到跳变。
+
+要我按这个顺序动手吗？
+
+结论整理如下。
+
+**服务端会自动同步**：`ServerPlayer.tick()` 会调用 `containerMenu.broadcastChanges()`，它用 `ItemStack.matches` 逐槽比较，NBT 变化也算变化，然后给物品主人发 `ClientboundContainerSetSlotPacket`。所以服务端写入的 scope view index 不需要额外发包就能回到客户端。但 `MinecraftServer.tickChildren()` 是先 tick 玩家、后 `connection.tick()` 处理入站包，因此包处理阶段写入的 NBT 要等下一个服务端 tick 才广播，白吃 0–50ms。项目里装配相关包都手写了 `player.inventoryMenu.broadcastChanges()` 来省这一 tick，zoom 这里没有。
+
+**卡顿根因**：[ZoomKey.java:236](core/src/main/java/dev/xcolorful/customgun/client/input/shooter/ZoomKey.java:236) 的 `fromScopeViewIndex` 读的是本地 NBT，只有服务端回包才更新。在一个 RTT 内连续滚轮，每个 tick 都从同一个旧值算出同一个目标，服务端重复写同值；滚上再滚下还会在 [ZoomKey.java:259](core/src/main/java/dev/xcolorful/customgun/client/input/shooter/ZoomKey.java:259) 因 `from == to` 被吞掉。净效果是每一整个 RTT 才推进一档，其余滚动量丢失。[LivingShooterAim.java:153](core/src/main/java/dev/xcolorful/customgun/core/entity/shooter/LivingShooterAim.java:153) 那个"客户端还没收到更新"的检查目前是空实现，既不纠正也不拒绝。
+
+**本地预写 NBT**：能解除节流，因为 `from` 立刻前进、后续包按 TCP 顺序累积到正确目标。但服务端回包一定会覆盖本地值（它按自己的 `lastSlots` 比较后发送），当本地预测到 3 而回包依次带回 1、2、3 时，FOV 会先被拉回再弹前——相机 FOV 是直接按索引取的，没有平滑（[GunCameraHelper.java:226](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/gun/GunCameraHelper.java:226)），模型侧才有二阶平滑（[GunRendererAddon.java:338](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/gun/GunRendererAddon.java:338)）。所以单独做预写会把"卡一下"换成"抖一下"，必须配上 pending 目标索引在客户端 tick 里回写纠正。
+
+三个实现约束：写入要照服务端那样 `setScopeViewIndex` 后再 `setAttachmentCustomDataTag`（1.21.1+ 的 tag 是拷贝，不显式 set 会静默失效）；这与 [LocalShooterShoot.java:281](core/src/main/java/dev/xcolorful/customgun/client/entity/shooter/LocalShooterShoot.java:281) 记录的"枪械 NBT 服务端权威"约定冲突，属于开例外，注释里要写清楚；预测后 `fromScopeViewIndex` 语义变为"客户端预测的前值"，将来若实现服务端校验需要重新设计该字段。
+
+最小落地顺序：先在 `C2SMessageShooterZoom.handle` 里补 `broadcastChanges()`（零风险、沿用现有模式），再加本地预写与回写纠正，必要时最后给相机 FOV 加平滑。

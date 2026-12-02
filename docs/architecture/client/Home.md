@@ -55,12 +55,13 @@
 	- LocalShooterProne：趴下
 	- LocalShooterRefit：装配检查
 	- LocalShooterDraw：拔枪
-	- LocalShooterSwitchFireMode：切换开火模式
 	- LocalShooterInspect：检视
 	- LocalShooterMelee：近战
 	- LocalShooterReload：换弹
 	- LocalShooterShoot：射击
 	- LocalShooterSprint：冲刺
+	- LocalShooterSwitchFireMode：切换开火模式
+	- LocalShooterZoom：缩放
 
 ### 事件
 > _./client/event_
@@ -250,12 +251,13 @@ Module division based on the `dev.xcolorful.customgun.client` top-level package
 	- LocalShooterProne: Prone
 	- LocalShooterRefit: Refit check
 	- LocalShooterDraw: Draw
-	- LocalShooterSwitchFireMode: Switch fire mode
 	- LocalShooterInspect: Inspect
 	- LocalShooterMelee: Melee
 	- LocalShooterReload: Reload
 	- LocalShooterShoot: Shoot
 	- LocalShooterSprint: Sprint
+	- LocalShooterSwitchFireMode: Switch fire mode
+	- LocalShooterZoom: Zoom
 
 ### Event
 > _./client/event_

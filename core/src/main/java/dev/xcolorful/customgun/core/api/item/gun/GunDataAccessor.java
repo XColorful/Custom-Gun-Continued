@@ -3,7 +3,6 @@ package dev.xcolorful.customgun.core.api.item.gun;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.resource.instance.assets.GunDisplayInstance;
-import dev.xcolorful.customgun.client.resource.instance.data.ClientAttachmentIndexInstance;
 import dev.xcolorful.customgun.core.api.item.*;
 import dev.xcolorful.customgun.core.api.item.ammo.IAmmoGetter;
 import dev.xcolorful.customgun.core.api.item.attachment.AttachmentCategory;
@@ -14,11 +13,11 @@ import dev.xcolorful.customgun.core.api.item.builder.AttachmentBuilder;
 import dev.xcolorful.customgun.core.api.minecraft.capability.IInventoryCapability;
 import dev.xcolorful.customgun.core.api.resource.ResourceApi;
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
-import dev.xcolorful.customgun.core.developer.PlannedRefactor;
 import dev.xcolorful.customgun.core.init.registry.ModItems;
 import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
 import dev.xcolorful.customgun.core.resource.data.data.GunData;
 import dev.xcolorful.customgun.core.resource.data.data.attachment._MeleeModifierData;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import dev.xcolorful.customgun.core.resource.data.data.gun._ChargingData;
 import dev.xcolorful.customgun.core.resource.data.data.gun._MeleeData;
 import dev.xcolorful.customgun.core.resource.data.data.gun._ReloadData;
@@ -111,12 +110,6 @@ public interface GunDataAccessor extends IGunDataAccess {
 
     @Override
     default float getScopeZoomScale(ItemStack gunItem) {
-        if (!CustomGun.getMcSide().isClientSide()) {
-            if (PlannedRefactor.MOVE_ASSETS_TO_DATA) {
-                throw new IllegalStateException("GunDataAccessor#getScopeZoomScale is client-side interface (currently)");
-            }
-        }
-
         @NotNull var scopeLocation = this.getAttachmentLocation(gunItem, AttachmentCategory.SCOPE);
         boolean builtIn = false;
         if (scopeLocation.equals(ResourceTag.NULL_LOCATION)) {
@@ -128,12 +121,10 @@ public interface GunDataAccessor extends IGunDataAccess {
         if (!scopeLocation.equals(ResourceTag.NULL_LOCATION)) {
             @Nullable CompoundTag attachmentCustomDataTag = this.getAttachmentCustomDataTag(gunItem, AttachmentCategory.SCOPE);
             int scopeViewIndex = builtIn ? 0 : AttachmentNBTAccessor.INSTANCE.getScopeViewIndex(attachmentCustomDataTag);
-            if (PlannedRefactor.MOVE_SCOPE_VIEW_INDEX_TO_CORE) {
-                return 0;
-            }
-            @Nullable ClientAttachmentIndexInstance attachmentIndexInstance = ClientResourceApi.getClientAttachmentIndexInstance(scopeLocation);
+            @Nullable AttachmentIndexInstance attachmentIndexInstance = ResourceApi.getAttachmentIndexInstance(scopeLocation);
             if (attachmentIndexInstance != null) {
-                float[] scopeZoomScale = attachmentIndexInstance.getAttachmentDisplay().getScopeZoomScale();
+                @Nullable _ScopeData scopeData = attachmentIndexInstance.getAttachmentData().getScopeData();
+                float @Nullable [] scopeZoomScale = scopeData != null ? scopeData.getScopeZoomScale() : null;
                 if (scopeZoomScale != null) {
                     zoomScale = scopeZoomScale[scopeViewIndex % scopeZoomScale.length];
                 }

@@ -82,6 +82,18 @@ public class ColorUtils {
         public static int opaque(int argb32) {
             return argb32 | 0xFF000000;
         }
+        /**
+         * 对缺失 Alpha 通道改为不透明，否则原样返回
+         */
+        public static int transparentable(int argb32) {
+            return (argb32 & 0xFF000000) == 0 ? argb32 | 0xFF000000 : argb32;
+        }
+        /**
+         * 对缺失 Alpha 通道补上最低透明度，防止被原版自动补 {@code 0xFF000000}
+         */
+        public static int transparent(int argb32) {
+            return (argb32 & 0xFF000000) == 0 ? argb32 | 0x01000000 : argb32;
+        }
 
         public static int of(float alpha, float red, float green, float blue) {
             return of(as8BitChannel(alpha), as8BitChannel(red), as8BitChannel(green), as8BitChannel(blue));

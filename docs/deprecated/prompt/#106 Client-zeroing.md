@@ -140,3 +140,57 @@ pitch / yaw 两个差角都乘这个进度（[GunZeroingAddon.java:180](core/src
 - 本次另外只改了注释与文档（[gun-zeroing.md](docs/architecture/client/render/gun-zeroing.md) 补充了朝向来源与后坐力顺序）；`:core:compileJava`、`:forge-compat:compileJava` 均通过。
 
 一个可选的设计点：目前偏转量是相对「玩家朝向字段」计算，摄像机动画与后坐力的一帧插值会以原有方式叠在画面上；若改成相对事件角度，准心会严格等于解算方向，但开镜时的摄像机动画会被抵消。我倾向保持现状，你决定是否需要切换。
+
+# 
+---
+
+```
+1.20.1里DefaultGunHud里用cgc$getRenderAimingProgress会在快完全透明的时候闪成不透明的，cgc$getAimingProgress是好的
+当前代码状态下用cgc$getAimingProgress在1.21.1测试也有闪的问题
+需要检查原版对于ARGB缺少alpha的自动补全的限制，ColorUtils.ARGB32.transparent是否能防住，以及是否cgc$getRenderAimingProgress的原因
+如果各版本修复相同则写在core1.20.1
+```
+
+# 
+
+I'll start by reading the related memory and locating the code in question.
+
+Now let me read the relevant source files.
+
+The alpha path is becoming clear. Let me verify the vanilla threshold per version and read the helper fully.
+
+Confirmed the root cause. Vanilla `Font#adjustColor` bumps **α<4** to opaque (`0xFC000000` mask), and `transparent()` only fixes α==0 → α=1, which is still inside that band. Let me apply the fix.
+
+Now let me compile the changed files through the IDE.
+
+Build passed with only pre-existing warnings. Let me check whether the docs describe this helper, and update the related memory.
+
+The prompt archive confirms the task. Let me review the final diff and update the related memory.
+
+## 结论：不是 `cgc$getRenderAimingProgress` 的锅，是原版的 alpha 补全区间
+
+1.20.1 和 1.21.1 的 `Font` 里是同一个方法：
+
+```java
+private static int adjustColor(int color) {
+    return (color & 0xFC000000) == 0 ? color | 0xFF000000 : color;
+}
+```
+
+掩码 `0xFC000000` 是 alpha 的高 6 位，所以原版判定「缺失 alpha」的是 **α ∈ [0, 3] 整个区间**，不是只有 0。这四种值都会被强制补成 α=255（不透明）。
+
+DefaultGunHud 里 `a = (int)(p * 0xFF) << 24`，开镜进度降到约 1.6% 以下时 α 正好落在 0..3 → 整行文字闪一帧不透明：
+
+- `cgc$getRenderAimingProgress` 是逐帧连续插值，必然扫过这一段；
+- `cgc$getAimingProgress` 是 tick 量化，也可能某一 tick 恰好停在 0..3 —— 这一 tick 里每一帧都闪，所以 1.21.1 上更明显。
+
+而 [ColorUtils.java:94](core/src/main/java/dev/xcolorful/customgun/core/util/ColorUtils.java:94) 原来的 `transparent()` 只处理 α==0 → 补成 α=1，**1 仍在补全带内**，等于没防住；再经过 [ClientGuiUtils.java:154](core/src/main/java/dev/xcolorful/customgun/client/util/ClientGuiUtils.java:154) 的 `transparentable`（只改 α==0）原样进 `Font`，照样被补成不透明。
+
+## 改动（只动 core1.20.1）
+
+1. [ColorUtils.java:97](core/src/main/java/dev/xcolorful/customgun/core/util/ColorUtils.java:97)：`transparent()` 改为 **α < 4 → 4**，即 `(argb >>> 24) < 4 ? (argb & 0xFFFFFF) | 0x04000000 : argb`。全项目只有 DefaultGunHud 调用它，语义无冲突。
+2. [DefaultGunHud.java:101](core/src/main/java/dev/xcolorful/customgun/client/gui/overlay/gunhud/DefaultGunHud.java:101)：恢复使用 `cgc$getRenderAimingProgress(event.getPartialTick())`，去掉 `true ?` 临时开关和「暂未排查」注释——闪的诱因已消除，平滑渐隐才是本来的行为。
+
+`1.21.6` 起 `adjustColor` 已删除，没有补全问题，这条改动在那边也无害（α=4 已几乎完全看不见），所以其它分支同步同一份 `ColorUtils.java` 即可。
+
+验证情况：`:core` 经 IDEA 编译通过（只有仓库原有的 deprecation 警告），**没有启动游戏实测**，需要你进游戏看一下归零提示的淡入淡出。相关记忆已更新。

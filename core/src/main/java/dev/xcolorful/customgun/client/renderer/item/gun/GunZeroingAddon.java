@@ -16,7 +16,7 @@ import dev.xcolorful.customgun.core.api.item.attachment.modifier.AttachmentModif
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
 import dev.xcolorful.customgun.core.api.item.gun.modifier.IBulletSpeedModifier;
 import dev.xcolorful.customgun.core.api.resource.ResourceApi;
-import dev.xcolorful.customgun.core.config.AmmoConfig;
+import dev.xcolorful.customgun.core.config.SyncConfig;
 import dev.xcolorful.customgun.core.projectile.physics.ProjectilePhysicsManager;
 import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
 import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
@@ -199,7 +199,7 @@ public class GunZeroingAddon implements IEventHandler {
                 ? IBulletSpeedModifier.getValue(shooterGunModifierCache, AttachmentModifierType.BULLET_SPEED)
                 : null;
         float speed = modifiedSpeed != null ? modifiedSpeed : bulletData.getBulletSpeed();
-        speed *= AmmoConfig.GLOBAL_BULLET_SPEED_MODIFIER.get(); // TODO 需要改用SyncConfig同步
+        speed = (float) (speed * SyncConfig.getProjectileSpeedMultiplier());
         return Mth.clamp(speed / 20.0F, 0.0F, Float.MAX_VALUE);
     }
 

@@ -8,12 +8,14 @@ public class _GunHudState {
 
     private volatile boolean messageConsumed = true;
     private volatile @Nullable Component pendingMessage;
+    private int zeroingDisplayTick = 0;
 
     protected  _GunHudState() {}
 
     public void reset() {
         this.messageConsumed = true;
         this.pendingMessage = null;
+        this.zeroingDisplayTick = 0;
     }
 
     public static final String SPECIAL_PREFIX = "  ";
@@ -41,6 +43,9 @@ public class _GunHudState {
     public @Nullable Component getPendingMessage() {
         return this.pendingMessage;
     }
+    public int getZeroingDisplayTick() {
+        return this.zeroingDisplayTick;
+    }
 
     public void setConsumed() {
         this.messageConsumed = true;
@@ -55,5 +60,11 @@ public class _GunHudState {
                 .append(message)
                 .append(Component.literal(SPECIAL_SUFFIX));
         this.messageConsumed = false;
+    }
+    public void setZeroingDisplayTick(int displayTick) {
+        this.zeroingDisplayTick = Math.max(0, displayTick);
+    }
+    public void tickZeroingDisplay() {
+        if (this.zeroingDisplayTick > 0) this.zeroingDisplayTick--;
     }
 }

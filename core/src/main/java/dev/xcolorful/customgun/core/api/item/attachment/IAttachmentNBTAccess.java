@@ -2,6 +2,7 @@ package dev.xcolorful.customgun.core.api.item.attachment;
 
 import dev.xcolorful.customgun.client.resource.assets.display.AttachmentDisplay;
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
@@ -24,10 +25,16 @@ public interface IAttachmentNBTAccess {
     void setAttachmentCategory(CompoundTag attachmentCustomDataTag, AttachmentCategory attachmentCategory);
 
     /**
-     * {@link AttachmentDisplay#getScopeViewIndex()}
+     * {@link _ScopeData#getScopeViewIndex()}
      */
     int getScopeViewIndex(CompoundTag attachmentCustomDataTag);
     void setScopeViewIndex(CompoundTag attachmentCustomDataTag, int scopeViewIndex);
+
+    /**
+     * {@link _ScopeData#getScopeZeroing()}
+     */
+    int getScopeZeroingIndex(CompoundTag attachmentCustomDataTag);
+    void setScopeZeroingIndex(CompoundTag attachmentCustomDataTag, int scopeZeroingIndex);
 
     /**
      * {@link AttachmentDisplay#getLaserDisplay()}

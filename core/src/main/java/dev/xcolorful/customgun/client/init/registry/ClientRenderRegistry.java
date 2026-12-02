@@ -413,8 +413,8 @@ public class ClientRenderRegistry {
 //        registrar.accept(BakedEntityRenderState.bakedEntityPipeline);
 //        registrar.accept(LaserBeamRenderState.LASER_BEAM_PIPELINE);
 //        registrar.accept(LaserBeamRenderState.LASER_BEAM_ENTITY_PIPELINE);
-//        registrar.accept(SOLID_OPAQUE_COLOR_PIPELINE);
-//        registrar.accept(SOLID_TRANSLUCENT_COLOR_PIPELINE);
+//        registrar.accept(CustomRenderType.SOLID_OPAQUE_COLOR_PIPELINE);
+//        registrar.accept(CustomRenderType.SOLID_TRANSLUCENT_COLOR_PIPELINE);
 
         // [26.2)
 //        registrar.accept(ModelTextRenderState.MODEL_TEXT_PIPELINE);

@@ -1,7 +1,7 @@
 [English](#English)
 
 # 自定义枪械永续wiki
-> wiki 版本：`26.11.39`.15
+> wiki 版本：`26.11.39`.16
 
 > 推荐安装[Stylus](https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne)插件并使用配置[Stylus-Obsidian-Topaz-Nord.json](https://github.com/XColorful/XColorful.github.io/blob/main/stylus/Stylus-Obsidian-Topaz-Nord.json)
 
@@ -20,6 +20,7 @@
 - [渲染配置](https://github.com/XColorful/Custom-Gun-Continued/wiki/Render-config)
 - [资源配置](https://github.com/XColorful/Custom-Gun-Continued/wiki/Resource-config)
 - [声音配置](https://github.com/XColorful/Custom-Gun-Continued/wiki/Sound-config)
+- [训练配置](https://github.com/XColorful/Custom-Gun-Continued/wiki/Trainer-config)
 - [开镜配置](https://github.com/XColorful/Custom-Gun-Continued/wiki/Zoom-config)
 
 ### ⚙️服务端配置
@@ -71,7 +72,7 @@
 除非另有明确说明，代码、图片及其他材料也不属于本许可证的适用范围
 
 # English
-> wiki version: `26.11.39`.15
+> wiki version: `26.11.39`.16
 
 > Recommend installing the [Stylus](https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne) extension and using the configuration [Stylus-Obsidian-Topaz-Nord.json](https://github.com/XColorful/XColorful.github.io/blob/main/stylus/Stylus-Obsidian-Topaz-Nord.json)
 
@@ -90,6 +91,7 @@
 - [Render config](https://github.com/XColorful/Custom-Gun-Continued/wiki/Render-config#English)
 - [Resource config](https://github.com/XColorful/Custom-Gun-Continued/wiki/Resource-config#English)
 - [Sound config](https://github.com/XColorful/Custom-Gun-Continued/wiki/Sound-config#English)
+- [Trainer config](https://github.com/XColorful/Custom-Gun-Continued/wiki/Trainer-config#English)
 - [Zoom config](https://github.com/XColorful/Custom-Gun-Continued/wiki/Zoom-config#English)
 
 ### ⚙️Server configuration

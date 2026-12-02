@@ -2,10 +2,14 @@ package dev.xcolorful.customgun.client.resource.assets.display;
 
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
+import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.api.sound.attachment.AttachmentSoundType;
 import dev.xcolorful.customgun.client.resource.instance.data.ClientAttachmentIndexInstance;
+import dev.xcolorful.customgun.core.api.item.IAttachment;
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
 import dev.xcolorful.customgun.core.api.resource.assets.display.AttachmentDisplayTag;
+import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import dev.xcolorful.customgun.core.util.JsonUtils;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -21,11 +25,6 @@ public final class AttachmentDisplay extends _AssetsDisplay<AttachmentDisplay> {
     private @Nullable String adapterNodeName;
 
     // 显示
-    private boolean enableSight = false;
-    private boolean enableScope = false;
-    private float @Nullable [] scopeZoomScale;
-    private int @Nullable [] scopeViewIndex;
-    private float @Nullable [] scopeViewFov;
     private boolean showMuzzle = false;
     private boolean showMount = true;
     private Map<String, _ModelNodeTextDisplay> modelNodeTextDisplay;
@@ -182,26 +181,11 @@ public final class AttachmentDisplay extends _AssetsDisplay<AttachmentDisplay> {
 
     // --------Getter & Setter--------
 
-    public boolean getEnableSight() {
-        return enableSight;
-    }
-    public boolean getEnableScope() {
-        return enableScope;
-    }
     public @Nullable _LodDisplay getLodDisplay() {
         return lodDisplay;
     }
     public @Nullable String getAdapterNodeName() {
         return adapterNodeName;
-    }
-    public float @Nullable [] getScopeZoomScale() {
-        return scopeZoomScale;
-    }
-    public int @Nullable [] getScopeViewIndex() {
-        return scopeViewIndex;
-    }
-    public float @Nullable [] getScopeViewFov() {
-        return scopeViewFov;
     }
     public boolean getShowMuzzle() {
         return showMuzzle;
@@ -219,26 +203,11 @@ public final class AttachmentDisplay extends _AssetsDisplay<AttachmentDisplay> {
         return attachmentSounds;
     }
 
-    public void setEnableSight(boolean enableSight) {
-        this.enableSight = enableSight;
-    }
-    public void setEnableScope(boolean enableScope) {
-        this.enableScope = enableScope;
-    }
     public void setLodDisplay(_LodDisplay lodDisplay) {
         this.lodDisplay = lodDisplay;
     }
     public void setAdapterNodeName(String adapterNodeName) {
         this.adapterNodeName = adapterNodeName;
-    }
-    public void setScopeZoomScale(float[] scopeZoomScale) {
-        this.scopeZoomScale = scopeZoomScale;
-    }
-    public void setScopeViewIndex(int[] scopeViewIndex) {
-        this.scopeViewIndex = scopeViewIndex;
-    }
-    public void setScopeViewFov(float[] scopeViewFov) {
-        this.scopeViewFov = scopeViewFov;
     }
     public void setShowMuzzle(boolean showMuzzle) {
         this.showMuzzle = showMuzzle;
@@ -274,7 +243,59 @@ public final class AttachmentDisplay extends _AssetsDisplay<AttachmentDisplay> {
         this.applyScopeBackCompatibility();
         return this;
     }
+
+    // --------Deprecated--------
+
+    @Deprecated private boolean enableSight = false;
+    @Deprecated private boolean enableScope = false;
+    @Deprecated private float @Nullable [] scopeZoomScale;
+    @Deprecated private int @Nullable [] scopeViewIndex;
+    @Deprecated private float @Nullable [] scopeViewFov;
+
     /**
+     * scope相关字段已移至 {@link _ScopeData}，读取方式：
+     * <ul>
+     *     <li>{@code var attachmentLocation =} {@link IAttachment#getAttachmentLocation}</li>
+     *     <li>{@code @Nullable ClientAttachmentIndexInstance clientAttachmentIndexInstance =} {@link ClientResourceApi#getClientAttachmentIndexInstance}{@code (attachmentLocation)}</li>
+     *     <li>{@code if (clientAttachmentIndexInstance == null) return}</li>
+     *     <li>{@code AttachmentData attachmentData =} {@link ClientAttachmentIndexInstance#getAttachmentData()}</li>
+     *     <li>{@code _ScopeData scopeData =} {@link AttachmentData#getScopeData()}</li>
+     * </ul>
+     */
+    @Deprecated(forRemoval = true) public boolean getEnableSight() {
+        return enableSight;
+    }
+    @Deprecated(forRemoval = true) public boolean getEnableScope() {
+        return enableScope;
+    }
+    @Deprecated(forRemoval = true) public float @Nullable [] getScopeZoomScale() {
+        return scopeZoomScale;
+    }
+    @Deprecated(forRemoval = true) public int @Nullable [] getScopeViewIndex() {
+        return scopeViewIndex;
+    }
+    @Deprecated(forRemoval = true) public float @Nullable [] getScopeViewFov() {
+        return scopeViewFov;
+    }
+
+    @Deprecated(forRemoval = true) public void setEnableSight(boolean enableSight) {
+        this.enableSight = enableSight;
+    }
+    @Deprecated(forRemoval = true) public void setEnableScope(boolean enableScope) {
+        this.enableScope = enableScope;
+    }
+    @Deprecated(forRemoval = true) public void setScopeZoomScale(float[] scopeZoomScale) {
+        this.scopeZoomScale = scopeZoomScale;
+    }
+    @Deprecated(forRemoval = true) public void setScopeViewIndex(int[] scopeViewIndex) {
+        this.scopeViewIndex = scopeViewIndex;
+    }
+    @Deprecated(forRemoval = true) public void setScopeViewFov(float[] scopeViewFov) {
+        this.scopeViewFov = scopeViewFov;
+    }
+
+    /**
+     * 对齐 {@link _ScopeData#applyScopeBackCompatibility()}
      * {@link ClientAttachmentIndexInstance#checkScopeLengthMatch}
      */
     public void applyScopeBackCompatibility() {

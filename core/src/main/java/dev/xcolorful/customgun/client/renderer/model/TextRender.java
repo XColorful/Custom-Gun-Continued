@@ -65,7 +65,7 @@ public class TextRender implements IModelComponentRenderer {
         this.modelObject.delegateRender((_poseStack, _vertexBuffer, _transformType, _light, _overlay) -> {
             Font font = Minecraft.getInstance().font;
             boolean shadow = this.modelNodeTextDisplay.getEnableTextShadow();
-            int color = ColorUtils.ARGB32.opaque(this.modelNodeTextDisplay.getTextColor());
+            int color = ColorUtils.ARGB32.transparentable(this.modelNodeTextDisplay.getTextColor());
             float scale = this.modelNodeTextDisplay.getTextScale();
             int packLight = ClientRenderUtils.LightTexture_.pack(this.modelNodeTextDisplay.getTextLight(), this.modelNodeTextDisplay.getTextLight());
             int width = font.width(parsed);

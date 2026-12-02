@@ -288,9 +288,8 @@ public class ClientRenderRegistry {
                 .withLocation(CustomGun.getMcRegistry().createResourceLocation(String.format("%s:solid_opaque", CustomGun.MOD_ID)))
                 .withVertexShader("core/position_color")
                 .withFragmentShader("core/position_color")
-                .withoutBlend()
-                .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-                .withDepthWrite(true)
+                .withColorTargetState(ColorTargetState.DEFAULT)
+                .withDepthStencilState(DepthStencilState.DEFAULT)
                 .withCull(false)
                 .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
                 .build();
@@ -298,9 +297,8 @@ public class ClientRenderRegistry {
                 .withLocation(CustomGun.getMcRegistry().createResourceLocation(String.format("%s:solid_translucent", CustomGun.MOD_ID)))
                 .withVertexShader("core/position_color")
                 .withFragmentShader("core/position_color")
-                .withBlend(BlendFunction.TRANSLUCENT)
-                .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-                .withDepthWrite(false)
+                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
                 .withCull(false)
                 .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
                 .build();

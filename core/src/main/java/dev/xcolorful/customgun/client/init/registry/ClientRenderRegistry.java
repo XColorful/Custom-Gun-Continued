@@ -11,8 +11,7 @@ import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.CustomGunClient;
 import dev.xcolorful.customgun.client.api.minecraft.texture.CustomTexture;
 import dev.xcolorful.customgun.client.compat.iris.IrisCompat;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.OutputTarget;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -294,8 +293,8 @@ public class ClientRenderRegistry {
             RenderStateShard.WriteMaskStateShard colorWriteOnly = new RenderStateShard.WriteMaskStateShard(true, false);
 
             RenderType.CompositeState state = RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionColorShader)) // 只用颜色（无normal/uv）
-                    .setTextureState(new RenderStateShard.TextureStateShard(WHITE_TEXTURE, false, false))
+                    .setShaderState(new RenderStateShard.ShaderStateShard(CoreShaders.POSITION_COLOR)) // 只用颜色（无normal/uv）
+                    .setTextureState(new RenderStateShard.TextureStateShard(WHITE_TEXTURE, TriState.FALSE, false))
                     .setTransparencyState(translucent)
                     .setDepthTestState(lequalDepth)
                     .setWriteMaskState(colorWriteOnly)
@@ -327,8 +326,8 @@ public class ClientRenderRegistry {
             RenderStateShard.WriteMaskStateShard colorAndDepthWrite = new RenderStateShard.WriteMaskStateShard(true, true);
 
             RenderType.CompositeState state = RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionColorShader))
-                    .setTextureState(new RenderStateShard.TextureStateShard(WHITE_TEXTURE, false, false))
+                    .setShaderState(new RenderStateShard.ShaderStateShard(CoreShaders.POSITION_COLOR))
+                    .setTextureState(new RenderStateShard.TextureStateShard(WHITE_TEXTURE, TriState.FALSE, false))
                     .setTransparencyState(noBlend)
                     .setDepthTestState(lequalDepth)
                     .setWriteMaskState(colorAndDepthWrite)

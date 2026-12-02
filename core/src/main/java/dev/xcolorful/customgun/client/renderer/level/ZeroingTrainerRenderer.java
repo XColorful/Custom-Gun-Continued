@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.xcolorful.customgun.client.api.entity.ILocalShooter;
 import dev.xcolorful.customgun.client.api.entity.shooter.ILocalShooterGetter;
 import dev.xcolorful.customgun.client.api.event.IRenderLevelStageEvent;
+import dev.xcolorful.customgun.client.config.TrainerConfig;
 import dev.xcolorful.customgun.client.init.registry.ClientRenderRegistry;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon;
 import dev.xcolorful.customgun.client.util.ClientRenderUtils;
@@ -14,6 +15,7 @@ import dev.xcolorful.customgun.core.api.minecraft.Color64;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -51,7 +53,7 @@ public class ZeroingTrainerRenderer implements IEventHandler {
     }
 
     private void onAfterTranslucent(IRenderLevelStageEvent event) {
-        this.renderZeroingZone(event);
+        if (TrainerConfig.ENABLE_ZEROING_ZONE.get()) this.renderZeroingZone(event);
     }
 
     public static int zeroingZoneHeight = 384; // [1.20.1, ) 主世界高度
@@ -73,32 +75,41 @@ public class ZeroingTrainerRenderer implements IEventHandler {
             alphaProgress = iLocalShooter.cgc$getRenderAimingProgress(event.getPartialTick());
         }
         if (alphaProgress <= 0) return;
+        float maxAlpha = (float) Mth.clamp(TrainerConfig.ZEROING_ZONE_TRANSPARENCY.get(), 0f, 1f);
 
         float partialTick = event.getPartialTick();
         Vec3 centerPosition = localPlayer.getPosition(partialTick);
-        Color64 color = Color64._55FFFF; // aqua
+        double centerX = centerPosition.x();
+        double centerY = centerPosition.y(); // 对球渲染会引入眼睛到脚底的偏差
+        double centerZ = centerPosition.z();
+        Color64 color = Color64._FF5500;
         float r = (float) color.r / 256;
         float g = (float) color.g / 256;
         float b = (float) color.b / 256;
-        float a = alphaProgress / 2; // 半透明
+        float a = alphaProgress * maxAlpha;
         float dimX = localZeroing;
         float dimY = zeroingZoneHeight;
         Vec3 cameraPos = event.getCamera_getPosition();
 
         MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
         // 对光影没用，对原版云有用
-        consumer = bufferSource.getBuffer(alphaProgress < 0.999F ? ClientRenderRegistry.CustomRenderType.SolidTranslucentColor : ClientRenderRegistry.CustomRenderType.SolidOpaqueColor);
+        consumer = bufferSource.getBuffer(
+                a < 0.999F
+                        ? ClientRenderRegistry.CustomRenderType.SolidTranslucentColor
+                        : ClientRenderRegistry.CustomRenderType.SolidOpaqueColor); {
 
-        if (true) {
-            // 圆柱
-            currentZoneMatrix = ClientRenderUtils.createCenterOffsetMatrix(event, centerPosition.x(), zeroingZoneBottom, centerPosition.z(), cameraPos);
-            Shape2D.drawFilledPolygonCylinder(currentZoneMatrix, consumer, r, g, b, a,
-                    (float) dimX, (float) dimY, CIRCLE_SEGMENTS, 0);
-        } else {
-            // 球
-            currentZoneMatrix = ClientRenderUtils.createCenterOffsetMatrix(event, centerPosition.x(), centerPosition.y(), centerPosition.z(), cameraPos);
-            Shape3D.drawFilledSphere(currentZoneMatrix, consumer, r, g, b, a,
-                    (float) dimX, SPHERE_SEGMENTS);
+            if (!TrainerConfig.SPHERE_ZEROING_ZONE.get()) {
+                // 圆柱
+                centerY = zeroingZoneBottom;
+                currentZoneMatrix = ClientRenderUtils.createCenterOffsetMatrix(event, centerX, centerY, centerZ, cameraPos);
+                Shape2D.drawFilledPolygonCylinder(currentZoneMatrix, consumer, r, g, b, a,
+                        (float) dimX, (float) dimY, CIRCLE_SEGMENTS, 0);
+            } else {
+                // 球
+                currentZoneMatrix = ClientRenderUtils.createCenterOffsetMatrix(event, centerX, centerY, centerZ, cameraPos);
+                Shape3D.drawFilledSphere(currentZoneMatrix, consumer, r, g, b, a,
+                        (float) dimX, SPHERE_SEGMENTS);
+            }
         }
     }
 }

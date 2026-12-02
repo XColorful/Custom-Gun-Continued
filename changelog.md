@@ -1,3 +1,45 @@
+### 26.12
+
+#### 26.12.40
+- Use vanilla crossbow arm pose when holding a gun
+- Add debug command to disable gun item pose correction
+- Add render config `HideSurroundingGun`
+- Hide offhand and hotbar guns by default
+- Move ammo config `GlobalBulletSpeedModifier` to sync config `ProjectileSpeedMultiplier`
+
+Add scope zeroing:
+- Add client keybinds `Increase zeroing`/`Decrease zeroing`
+- Add zeroing to built-in gun HUD
+- Add other config `TryLegacyPackTransformation`, `EnableScopeZeroingInference`
+- Automatically infer Attachment data scope zeroing by default
+- Add trainer config `EnableZeroingZone`, `SphereZeroingZone`, `ZeroingZoneTransparency`
+- Enable zeroing zone rendering by default
+
+Add built-in Entity Model Features compatibility:
+- Cancel Entity Model Features arm animations in first-person
+- Treat offhand guns as holding no item
+- Render invisible arms an extra time on 26.2+
+
+For Artist:
+- Add placeholders `%local_zeroing%`, `%zeroing%`
+- Scope data has been moved from Attachment display to Attachment data, client uses Attachment display first
+- Add `scope_zeroing` to Attachment data
+- Add wiki Scope framing introduction
+
+1.20.4neoforge:
+- Fixed disconnection from the server when reloading gun
+
+26.2+:
+- Fixed muzzle flash and shell ejection rendering being invisible
+
+Network:
+- Update network protocol version to `40`, which prevents connections between new and older versions
+
+For Developer:
+- Deprecated built-in shooter animator `DefaultShooterAnimator`
+- Use `AttachmentData#getScopeData()` instead of `AttachmentDisplay#`
+- Add `AttachmentProperty#SCOPE_ZEROING_INDEX`, code using `AttachmentProperty` may need to be recompiled
+
 ### 26.11
 
 #### 26.11.39

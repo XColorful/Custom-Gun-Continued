@@ -28,28 +28,32 @@ public class Shape2D {
 
         // 渲染侧面
         // 前面 (负Z轴方向)
-        consumer.vertex(matrix, x1, 0, z1).color(r, g, b, a).normal(0, 0, -1).endVertex();
-        consumer.vertex(matrix, x2, 0, z1).color(r, g, b, a).normal(0, 0, -1).endVertex();
-        consumer.vertex(matrix, x2, height, z1).color(r, g, b, a).normal(0, 0, -1).endVertex();
-        consumer.vertex(matrix, x1, height, z1).color(r, g, b, a).normal(0, 0, -1).endVertex();
+        // consumer.setNormal(0, 0, -1);
+        consumer.addVertex(matrix, x1, 0, z1).setColor(r, g, b, a);
+        consumer.addVertex(matrix, x2, 0, z1).setColor(r, g, b, a);
+        consumer.addVertex(matrix, x2, height, z1).setColor(r, g, b, a);
+        consumer.addVertex(matrix, x1, height, z1).setColor(r, g, b, a);
 
         // 后面 (正Z轴方向)
-        consumer.vertex(matrix, x1, 0, z2).color(r, g, b, a).normal(0, 0, 1).endVertex();
-        consumer.vertex(matrix, x1, height, z2).color(r, g, b, a).normal(0, 0, 1).endVertex();
-        consumer.vertex(matrix, x2, height, z2).color(r, g, b, a).normal(0, 0, 1).endVertex();
-        consumer.vertex(matrix, x2, 0, z2).color(r, g, b, a).normal(0, 0, 1).endVertex();
+        // consumer.setNormal(0, 0, 1);
+        consumer.addVertex(matrix, x1, 0, z2).setColor(r, g, b, a);
+        consumer.addVertex(matrix, x1, height, z2).setColor(r, g, b, a);
+        consumer.addVertex(matrix, x2, height, z2).setColor(r, g, b, a);
+        consumer.addVertex(matrix, x2, 0, z2).setColor(r, g, b, a);
 
         // 左侧 (负X轴方向)
-        consumer.vertex(matrix, x1, 0, z1).color(r, g, b, a).normal(-1, 0, 0).endVertex();
-        consumer.vertex(matrix, x1, height, z1).color(r, g, b, a).normal(-1, 0, 0).endVertex();
-        consumer.vertex(matrix, x1, height, z2).color(r, g, b, a).normal(-1, 0, 0).endVertex();
-        consumer.vertex(matrix, x1, 0, z2).color(r, g, b, a).normal(-1, 0, 0).endVertex();
+        // consumer.setNormal(-1, 0, 0);
+        consumer.addVertex(matrix, x1, 0, z1).setColor(r, g, b, a);
+        consumer.addVertex(matrix, x1, height, z1).setColor(r, g, b, a);
+        consumer.addVertex(matrix, x1, height, z2).setColor(r, g, b, a);
+        consumer.addVertex(matrix, x1, 0, z2).setColor(r, g, b, a);
 
         // 右侧 (正X轴方向)
-        consumer.vertex(matrix, x2, 0, z1).color(r, g, b, a).normal(1, 0, 0).endVertex();
-        consumer.vertex(matrix, x2, 0, z2).color(r, g, b, a).normal(1, 0, 0).endVertex();
-        consumer.vertex(matrix, x2, height, z2).color(r, g, b, a).normal(1, 0, 0).endVertex();
-        consumer.vertex(matrix, x2, height, z1).color(r, g, b, a).normal(1, 0, 0).endVertex();
+        // consumer.setNormal(1, 0, 0);
+        consumer.addVertex(matrix, x2, 0, z1).setColor(r, g, b, a);
+        consumer.addVertex(matrix, x2, 0, z2).setColor(r, g, b, a);
+        consumer.addVertex(matrix, x2, height, z2).setColor(r, g, b, a);
+        consumer.addVertex(matrix, x2, height, z1).setColor(r, g, b, a);
     }
 
     /**
@@ -86,10 +90,11 @@ public class Shape2D {
             float normalX = Mth.cos(midAngle);
             float normalZ = Mth.sin(midAngle);
 
-            consumer.vertex(matrix, x1, 0, z1).color(r, g, b, a).normal(normalX, 0, normalZ).endVertex();
-            consumer.vertex(matrix, x1, height, z1).color(r, g, b, a).normal(normalX, 0, normalZ).endVertex();
-            consumer.vertex(matrix, x2, height, z2).color(r, g, b, a).normal(normalX, 0, normalZ).endVertex();
-            consumer.vertex(matrix, x2, 0, z2).color(r, g, b, a).normal(normalX, 0, normalZ).endVertex();
+            consumer.setNormal(normalX, 0, normalZ);
+            consumer.addVertex(matrix, x1, 0, z1).setColor(r, g, b, a);
+            consumer.addVertex(matrix, x1, height, z1).setColor(r, g, b, a);
+            consumer.addVertex(matrix, x2, height, z2).setColor(r, g, b, a);
+            consumer.addVertex(matrix, x2, 0, z2).setColor(r, g, b, a);
         }
     }
 
@@ -104,6 +109,7 @@ public class Shape2D {
     public static void drawFilledEllipseCylinder(Matrix4f matrix, VertexConsumer consumer,
                                                  float r, float g, float b, float a,
                                                  float halfA, float halfB, float height, int segments) {
+        // 缓存矩阵
         final float TWO_PI_DIV_SEGMENTS = (float) (2 * Math.PI / segments);
 
         for (int i = 0; i < segments; i++) {
@@ -134,10 +140,11 @@ public class Shape2D {
                 normalZ = 0.0F;
             }
 
-            consumer.vertex(matrix, x1, 0, z1).color(r, g, b, a).normal(normalX, 0, normalZ).endVertex();
-            consumer.vertex(matrix, x1, height, z1).color(r, g, b, a).normal(normalX, 0, normalZ).endVertex();
-            consumer.vertex(matrix, x2, height, z2).color(r, g, b, a).normal(normalX, 0, normalZ).endVertex();
-            consumer.vertex(matrix, x2, 0, z2).color(r, g, b, a).normal(normalX, 0, normalZ).endVertex();
+            consumer.setNormal(normalX, 0, normalZ);
+            consumer.addVertex(matrix, x1, 0, z1).setColor(r, g, b, a);
+            consumer.addVertex(matrix, x1, height, z1).setColor(r, g, b, a);
+            consumer.addVertex(matrix, x2, height, z2).setColor(r, g, b, a);
+            consumer.addVertex(matrix, x2, 0, z2).setColor(r, g, b, a);
         }
     }
 
@@ -171,10 +178,11 @@ public class Shape2D {
             float normalX1 = Mth.cos(midAngleOuterInner1);
             float normalZ1 = Mth.sin(midAngleOuterInner1);
 
-            consumer.vertex(matrix, outerX1, 0, outerZ1).color(r, g, b, a).normal(normalX1, 0, normalZ1).endVertex();
-            consumer.vertex(matrix, outerX1, height, outerZ1).color(r, g, b, a).normal(normalX1, 0, normalZ1).endVertex();
-            consumer.vertex(matrix, innerX1, height, innerZ1).color(r, g, b, a).normal(normalX1, 0, normalZ1).endVertex();
-            consumer.vertex(matrix, innerX1, 0, innerZ1).color(r, g, b, a).normal(normalX1, 0, normalZ1).endVertex();
+            consumer.setNormal(normalX1, 0, normalZ1);
+            consumer.addVertex(matrix, outerX1, 0, outerZ1).setColor(r, g, b, a);
+            consumer.addVertex(matrix, outerX1, height, outerZ1).setColor(r, g, b, a);
+            consumer.addVertex(matrix, innerX1, height, innerZ1).setColor(r, g, b, a);
+            consumer.addVertex(matrix, innerX1, 0, innerZ1).setColor(r, g, b, a);
 
             // 内瓣边
             float innerAngle2 = initialAngle + (i * TWO_PI_DIV_SEGMENTS) + (float) (Math.PI / segments);
@@ -190,10 +198,11 @@ public class Shape2D {
             float normalX2 = -Mth.cos(midAngleInnerOuter2);
             float normalZ2 = -Mth.sin(midAngleInnerOuter2);
 
-            consumer.vertex(matrix, innerX2, 0, innerZ2).color(r, g, b, a).normal(normalX2, 0, normalZ2).endVertex();
-            consumer.vertex(matrix, innerX2, height, innerZ2).color(r, g, b, a).normal(normalX2, 0, normalZ2).endVertex();
-            consumer.vertex(matrix, outerX2, height, outerZ2).color(r, g, b, a).normal(normalX2, 0, normalZ2).endVertex();
-            consumer.vertex(matrix, outerX2, 0, outerZ2).color(r, g, b, a).normal(normalX2, 0, normalZ2).endVertex();
+            consumer.setNormal(normalX2, 0, normalZ2);
+            consumer.addVertex(matrix, innerX2, 0, innerZ2).setColor(r, g, b, a);
+            consumer.addVertex(matrix, innerX2, height, innerZ2).setColor(r, g, b, a);
+            consumer.addVertex(matrix, outerX2, height, outerZ2).setColor(r, g, b, a);
+            consumer.addVertex(matrix, outerX2, 0, outerZ2).setColor(r, g, b, a);
         }
     }
 
@@ -230,10 +239,11 @@ public class Shape2D {
 
         for (int i = 0; i < 12; i++) {
             int next = (i + 1) % 12;
-            consumer.vertex(matrix, x[i], 0, z[i]).color(r, g, b, a).normal(nx[i], 0, nz[i]).endVertex();
-            consumer.vertex(matrix, x[i], height, z[i]).color(r, g, b, a).normal(nx[i], 0, nz[i]).endVertex();
-            consumer.vertex(matrix, x[next], height, z[next]).color(r, g, b, a).normal(nx[i], 0, nz[i]).endVertex();
-            consumer.vertex(matrix, x[next], 0, z[next]).color(r, g, b, a).normal(nx[i], 0, nz[i]).endVertex();
+            consumer.setNormal(nx[i], 0, nz[i]);
+            consumer.addVertex(matrix, x[i], 0, z[i]).setColor(r, g, b, a);
+            consumer.addVertex(matrix, x[i], height, z[i]).setColor(r, g, b, a);
+            consumer.addVertex(matrix, x[next], height, z[next]).setColor(r, g, b, a);
+            consumer.addVertex(matrix, x[next], 0, z[next]).setColor(r, g, b, a);
         }
     }
 
@@ -269,10 +279,11 @@ public class Shape2D {
             float normalZ = -Mth.sin(midAngle);
 
             // 为了保证背面剔除(Backface Culling)正确，内壁的顶点顺序应与外壁相反
-            consumer.vertex(matrix, x1, 0, z1).color(r, g, b, a).normal(normalX, 0, normalZ).endVertex();
-            consumer.vertex(matrix, x2, 0, z2).color(r, g, b, a).normal(normalX, 0, normalZ).endVertex();
-            consumer.vertex(matrix, x2, height, z2).color(r, g, b, a).normal(normalX, 0, normalZ).endVertex();
-            consumer.vertex(matrix, x1, height, z1).color(r, g, b, a).normal(normalX, 0, normalZ).endVertex();
+            consumer.setNormal(normalX, 0, normalZ);
+            consumer.addVertex(matrix, x1, 0, z1).setColor(r, g, b, a);
+            consumer.addVertex(matrix, x2, 0, z2).setColor(r, g, b, a);
+            consumer.addVertex(matrix, x2, height, z2).setColor(r, g, b, a);
+            consumer.addVertex(matrix, x1, height, z1).setColor(r, g, b, a);
         }
     }
 }

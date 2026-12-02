@@ -2,6 +2,7 @@ package dev.xcolorful.customgun.core.api.item.attachment;
 
 import dev.xcolorful.customgun.client.resource.assets.display.AttachmentDisplay;
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
+import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import dev.xcolorful.customgun.core.resource.data.index.AttachmentIndex;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -33,10 +34,16 @@ public interface IAttachmentDataAccess extends IAttachmentStateAccess,
     @NotNull AttachmentCategory getBuiltinAttachmentCategory(ItemStack attachmentItem);
 
     /**
-     * {@link AttachmentDisplay#getScopeViewIndex()}
+     * {@link _ScopeData#getScopeViewIndex()}
      */
     int getScopeViewIndex(ItemStack attachmentItem);
     void setScopeViewIndex(ItemStack attachmentItem, int scopeViewIndex);
+
+    /**
+     * {@link _ScopeData#getScopeZeroing()}
+     */
+    int getScopeZeroingIndex(ItemStack attachmentItem);
+    void setScopeZeroingIndex(ItemStack attachmentItem, int scopeZeroingIndex);
 
     /**
      * {@link AttachmentDisplay#getLaserDisplay()}

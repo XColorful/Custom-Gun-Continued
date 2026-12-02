@@ -70,6 +70,12 @@ public class ModConfigTag {
     public static final String serverHitboxLatencyMaxSaveMs_path = "ServerHitboxLatencyMaxSaveMs";
     public static final String serverHitboxLatencyMaxSaveMs_comment = "The maximum latency (in milliseconds) for the server hitbox latency fix saved";
 
+    public static final String tryLegacyPackTransformation_path = "TryLegacyPackTransformation";
+    public static final String tryLegacyPackTransformation_comment = "Whether to try automatically transforming legacy gun packs";
+
+    public static final String enableScopeZeroingInference_path = "EnableScopeZeroingInference";
+    public static final String enableScopeZeroingInference_comment = "Whether to automatically infer Attachment data scope zeroing";
+
     // ShooterConfig
     public static final String shooter_path = "shooter";
 

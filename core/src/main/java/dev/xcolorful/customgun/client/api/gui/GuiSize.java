@@ -7,6 +7,7 @@ import org.jetbrains.annotations.ApiStatus;
  * <ul>
  *     <li>该类以1920x1080下的像素为计算标准</li>
  * </ul>
+ * TODO 可能要随{@code Minecraft#getInstance().getWindow().getGuiScale()}实时算（改成函数接口）来适配不同配置
  */
 public class GuiSize {
 
@@ -87,6 +88,16 @@ public class GuiSize {
          */
         public static final int CROSSHAIR_HEIGHT = _crosshairHeightPixel / _sizeToPixelRatio;
         public static final int CROSSHAIR_WIDTH = _crosshairWidthPixel / _sizeToPixelRatio;
+
+        /**
+         * 原版action bar位置距离中心往下偏252像素
+         */
+        @ApiStatus.Internal public static final int _overlayHeightOffsetPixel = 252;
+
+        /**
+         * 如需在action bar下渲染还需要偏移一行间距（{@link GuiSize.Text#TEXT_LINE_HEIGHT}）
+         */
+        public static final int OVERLAY_HEIGHT_OFFSET = _overlayHeightOffsetPixel / _sizeToPixelRatio;
     }
 
     private GuiSize() {}

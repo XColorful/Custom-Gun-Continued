@@ -190,6 +190,150 @@ public class ProjectilePhysicsManager implements IProjectilePhysicsManager {
         tickContext.group.projectileEffectManager().moveEffect(tickContext, iGunProjectile, gunProjectile);
     }
 
+    // --------归零计算--------
+    // 目前放在ProjectilePhysicsManager，作为CGC默认指定实现
+
+    /**
+     * 归零解算
+     * <ul>
+     *     <li>在保持实际发射方向（{@code xRot}/{@code yRot}，即服务端读取到的射手朝向）不变的前提下，求出准心应当指向的方向</li>
+     *     <li>子弹沿实际方向发射后，轨迹上距发射点恰好为 {@code zeroingDistance} 的点，应当落在准心射线上</li>
+     * </ul>
+     * 弹道与 {@link #physicMove} 一致：
+     * <ul>
+     *     <li>每 tick 先按当前速度位移</li>
+     *     <li>再按 {@code v = v * (1 - friction) + (0, -gravity, 0)} 更新速度</li>
+     *     <li>因此第 n tick 结束时相对发射点的位移有解析式：</li>
+     *     <pre>
+     *         p(n) = v0 * A(n) + (0, -gravity * B(n), 0)
+     *         A(n) = Σ(k=0..n-1) a^k,  B(n) = Σ(k=0..n-1) A(k),  a = 1 - friction
+     *     </pre>
+     *     <li>先用 {@code A(n)} 估算跨越归零距离的 tick 数</li>
+     *     <li>再用解析式修正到「上一 tick 未超过、该 tick 超过」的区间</li>
+     *     <li>最后对该 tick 的直线轨迹解一元二次方程，得到准确落点，不取 tick 头 / 尾近似</li>
+     *     <li>不包含散布、世界碰撞</li>
+     * </ul>
+     * @param xRot 实际发射俯仰角（度，正为向下）
+     * @param yRot 实际发射偏航角（度）
+     * @param pow 子弹初速度（每 tick 位移，即 bulletSpeed / 20）
+     * @param shooterVelocity 射手速度（射击时叠加到子弹上的惯性）
+     * @param shooterOnGround 射手是否在地面（在地面时只继承水平速度）
+     * @param gravity 每 tick 重力加速度
+     * @param friction 每 tick 速度衰减比例
+     * @param zeroingDistance 归零距离（距发射点的直线距离）
+     * @param maxTicks 最大推进 tick 数，一般取子弹生命周期
+     * @return 准心方向单位向量，以发射点为原点；参数非法或子弹在 {@code maxTicks} 内到不了该距离时返回 {@code null}
+     */
+    @ApiStatus.Internal
+    public static @Nullable Vec3 zeroingCalculation(float xRot, float yRot,
+                                                    float pow,
+                                                    Vec3 shooterVelocity, boolean shooterOnGround,
+                                                    float gravity, float friction,
+                                                    double zeroingDistance, int maxTicks) {
+        if (!(zeroingDistance > 0.0D) || !(pow > 0.0F)) return null;
+        if (maxTicks <= 0) return null;
+        if (!(friction >= 0.0F) || !(friction < 1.0F)) return null;
+        if (!Float.isFinite(gravity)) return null;
+
+        // 与 shootFromRotation 相同的初速度构造（散布取 0）
+        Vec3 initialVelocity = new Vec3(0.0D, 0.0D, SPREAD_FORWARD_DISTANCE)
+                .xRot(-(xRot * Mth.DEG_TO_RAD))
+                .yRot(-(yRot * Mth.DEG_TO_RAD))
+                .normalize()
+                .scale(pow)
+                .add(shooterVelocity.x, shooterOnGround ? 0.0D : shooterVelocity.y, shooterVelocity.z);
+
+        double initialSpeed = initialVelocity.length();
+        if (!(initialSpeed > 1.0E-6D)) return null;
+
+        // 与 physicMove 的 (1.0F - friction) 保持一致
+        final double decay = (double) (1.0F - friction);
+
+        int crossingTick;
+        {
+            // 忽略下坠估算会超过归零距离的 tick 数
+            int estimate;
+            double reach = zeroingDistance * friction;
+            if (friction <= 1.0E-9F) {
+                estimate = (int) Math.ceil(zeroingDistance / initialSpeed);
+            } else if (reach < initialSpeed) {
+                estimate = (int) Math.ceil(Math.log(1.0D - reach / initialSpeed) / Math.log(decay));
+            } else {
+                // 速度衰减后的位移上限小于归零距离，只能靠下坠达到，交给回退扫描
+                estimate = maxTicks;
+            }
+            estimate = Mth.clamp(estimate, 1, maxTicks);
+
+            crossingTick = estimate;
+            if (trajectoryDistance(initialVelocity, gravity, friction, crossingTick) >= zeroingDistance) {
+                // 估算偏大（下坠会增大距离），向前找到第一个超过归零距离的 tick
+                while (crossingTick > 1
+                        && trajectoryDistance(initialVelocity, gravity, friction, crossingTick - 1) >= zeroingDistance) {
+                    crossingTick--;
+                }
+            } else {
+                // 估算偏小（向上射击时下坠会减小距离），向后推进
+                while (crossingTick < maxTicks
+                        && trajectoryDistance(initialVelocity, gravity, friction, crossingTick) < zeroingDistance) {
+                    crossingTick++;
+                }
+                if (trajectoryDistance(initialVelocity, gravity, friction, crossingTick) < zeroingDistance) {
+                    return null; // 子弹在生命周期内到不了归零距离
+                }
+            }
+        }
+
+        // 跨越 tick 的起点与该 tick 使用的速度
+        int previousTick = crossingTick - 1;
+        double decayPow = Math.pow(decay, previousTick);
+        double distanceSum = friction <= 1.0E-9F
+                ? previousTick
+                : (1.0D - decayPow) / friction; // A(previousTick)
+        double weightedSum = friction <= 1.0E-9F
+                ? (double) previousTick * (previousTick - 1) / 2.0D
+                : (previousTick - distanceSum) / friction; // B(previousTick)
+        Vec3 segmentStart = new Vec3(
+                initialVelocity.x * distanceSum,
+                initialVelocity.y * distanceSum - gravity * weightedSum,
+                initialVelocity.z * distanceSum);
+        Vec3 segmentVelocity = new Vec3(
+                initialVelocity.x * decayPow,
+                initialVelocity.y * decayPow - gravity * distanceSum,
+                initialVelocity.z * decayPow);
+
+        // 在 segmentStart + s * segmentVelocity（s ∈ [0, 1]）上解 |位移| = zeroingDistance
+        double segmentLengthSqr = segmentVelocity.lengthSqr();
+        if (!(segmentLengthSqr > 1.0E-12D)) return null;
+        double startDotVelocity = segmentStart.dot(segmentVelocity);
+        double discriminant = startDotVelocity * startDotVelocity
+                - segmentLengthSqr * (segmentStart.lengthSqr() - zeroingDistance * zeroingDistance);
+        double progress = (-startDotVelocity + Math.sqrt(Math.max(discriminant, 0.0D))) / segmentLengthSqr;
+        progress = Mth.clamp(progress, 0.0D, 1.0D);
+
+        Vec3 aimVector = segmentStart.add(segmentVelocity.scale(progress));
+        if (!(aimVector.lengthSqr() > 1.0E-12D)) return null;
+        return aimVector.normalize();
+    }
+    /**
+     * 第 {@code ticks} tick 结束时子弹相对发射点的距离，与 {@link #zeroingCalculation} 使用同一解析式
+     */
+    @ApiStatus.Internal
+    public static double trajectoryDistance(Vec3 initialVelocity, double gravity, double friction, int ticks) {
+        if (ticks <= 0) return 0.0D;
+        double decay = (double) (1.0F - friction);
+        double decayPow = Math.pow(decay, ticks);
+        double distanceSum = friction <= 1.0E-9F
+                ? ticks
+                : (1.0D - decayPow) / friction; // A(ticks)
+        double weightedSum = friction <= 1.0E-9F
+                ? (double) ticks * (ticks - 1) / 2.0D
+                : (ticks - distanceSum) / friction; // B(ticks)
+        double x = initialVelocity.x * distanceSum;
+        double y = initialVelocity.y * distanceSum - gravity * weightedSum;
+        double z = initialVelocity.z * distanceSum;
+        return Math.sqrt(x * x + y * y + z * z);
+    }
+
     // --------IProjectilePhysicsExtension--------
 
     @Override

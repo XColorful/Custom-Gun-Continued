@@ -5,7 +5,8 @@ import dev.xcolorful.customgun.core.resource.data.data.gun._InaccuracyData;
 
 public class AttachmentDataTag {
 
-    // 瞄准速度
+    // 瞄具
+    public static final String SCOPE_DATA = "scope_data";
     public static final String ADS = GunModifierTypeTag.ADS; public static final String ADS_OLD1 = "ads_addend";
 
     // 子弹属性

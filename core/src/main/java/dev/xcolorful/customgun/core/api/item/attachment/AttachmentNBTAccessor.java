@@ -58,6 +58,15 @@ public interface AttachmentNBTAccessor extends IAttachmentNBTAccess {
     }
 
     @Override
+    default int getScopeZeroingIndex(CompoundTag attachmentCustomDataTag) {
+        return NBTUtils.getInt(attachmentCustomDataTag, AttachmentProperty.SCOPE_ZEROING_INDEX.getTagName());
+    }
+    @Override
+    default void setScopeZeroingIndex(CompoundTag attachmentCustomDataTag, int ScopeZeroingIndex) {
+        NBTUtils.setInt(attachmentCustomDataTag, AttachmentProperty.SCOPE_ZEROING_INDEX.getTagName(), ScopeZeroingIndex);
+    }
+
+    @Override
     default boolean hasLaserColor(CompoundTag attachmentCustomDataTag) {
         return NBTUtils.hasKey(attachmentCustomDataTag, AttachmentProperty.LASER_COLOR.getTagName());
     }

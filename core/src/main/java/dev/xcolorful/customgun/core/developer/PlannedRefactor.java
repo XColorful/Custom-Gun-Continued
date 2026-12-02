@@ -21,7 +21,7 @@ public class PlannedRefactor {
     // Screen解耦 (Manager管理/post事件)
     public static final boolean ON_CREATE_SCREEN = false;
     // 将Assets pojo的data移到Data
-    public static final boolean MOVE_ASSETS_TO_DATA = true;
+    @Deprecated(forRemoval = true) public static final boolean MOVE_ASSETS_TO_DATA = true;
     // 粒子大小
     public static final float PARTICLE_SIZE = 0.05f;
     // 生成粒子(事件钩子)
@@ -61,4 +61,8 @@ public class PlannedRefactor {
     1.21.1 及更早是旧的 BakedModel 体系，没有这个槽位，不需要处理。
      */
     public static final boolean ITEM_PARTICLE_WARN = false;
+    // 等异步射击的设计确定且实装后再考虑这个问题
+    public static final boolean SMOOTH_ZOOM_SCROLLING = false;
+    // 数据包瞄具归零
+    @Deprecated(forRemoval = true) public static final boolean SCOPE_ZEROING_DATA = true;
 }

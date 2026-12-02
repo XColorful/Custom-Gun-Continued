@@ -11,7 +11,6 @@ import java.util.List;
 public class AmmoConfig {
     public static IModConfigSpec<List<String>> PASS_THROUGH_BLOCKS;
     public static IModConfigSpec<Boolean> DESTROY_GLASS;
-    public static IModConfigSpec<Double> GLOBAL_BULLET_SPEED_MODIFIER;
     public static IModConfigSpec<Boolean> IGNITE_BLOCK;
     public static IModConfigSpec<Boolean> IGNITE_ENTITY;
     public static IModConfigSpec<Boolean> EXPLOSIVE_AMMO_DESTROYS_BLOCK;
@@ -28,8 +27,8 @@ public class AmmoConfig {
         builder.addComment(ModConfigTag.destroyGlass_comment);
         DESTROY_GLASS = builder.addConfig(ModConfigTag.destroyGlass_path, true);
 
-        builder.addComments(ModConfigTag.globalBulletSpeedModifier_comment);
-        GLOBAL_BULLET_SPEED_MODIFIER = builder.addConfig(ModConfigTag.globalBulletSpeedModifier_path, 1.0, 0.01, 20.0);
+        builder.addComment(ModConfigTag.projectileSpeedMultiplier_comment);
+        GLOBAL_BULLET_SPEED_MODIFIER = builder.addConfig(ModConfigTag.projectileSpeedMultiplier_path, 1.0, 0.01, 20.0);
 
         builder.addComment(ModConfigTag.igniteBlock_comment);
         IGNITE_BLOCK = builder.addConfig(ModConfigTag.igniteBlock_path, true);
@@ -62,4 +61,8 @@ public class AmmoConfig {
         }
         passThroughBlocksCache = rebuilt;
     }
+
+    // --------Deprecated--------
+
+    @Deprecated(forRemoval = true) public static IModConfigSpec<Double> GLOBAL_BULLET_SPEED_MODIFIER;
 }

@@ -1,0 +1,115 @@
+package dev.xcolorful.customgun.client.renderer.level;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.xcolorful.customgun.client.api.entity.ILocalShooter;
+import dev.xcolorful.customgun.client.api.entity.shooter.ILocalShooterGetter;
+import dev.xcolorful.customgun.client.api.event.IRenderLevelStageEvent;
+import dev.xcolorful.customgun.client.config.TrainerConfig;
+import dev.xcolorful.customgun.client.init.registry.ClientRenderRegistry;
+import dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon;
+import dev.xcolorful.customgun.client.util.ClientRenderUtils;
+import dev.xcolorful.customgun.core.api.event.EventType;
+import dev.xcolorful.customgun.core.api.event.IEvent;
+import dev.xcolorful.customgun.core.api.event.IEventHandler;
+import dev.xcolorful.customgun.core.api.minecraft.Color64;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+
+/**
+ * 归零训练渲染器
+ * <ul>
+ *     <li>归零圈渲染</li>
+ * </ul>
+ */
+public class ZeroingTrainerRenderer implements IEventHandler {
+    private static class ZeroingTrainerRendererHolder {
+        private static final ZeroingTrainerRenderer INSTANCE = new ZeroingTrainerRenderer();
+    }
+    public static ZeroingTrainerRenderer get() {
+        return ZeroingTrainerRendererHolder.INSTANCE;
+    }
+    protected ZeroingTrainerRenderer() {}
+
+    private int CIRCLE_SEGMENTS = 64;
+    private int SPHERE_SEGMENTS = 64;
+    private @Nullable Matrix4f currentZoneMatrix;
+    private @Nullable VertexConsumer consumer;
+
+    @Override public String getEventHandlerName() {
+        return this.getClass().getName();
+    }
+    @Override
+    public void handleEvent(EventType eventType, IEvent event) {
+        if (eventType == EventType.RENDER_TRANSLUCENT_EVENT) {
+            onAfterTranslucent((IRenderLevelStageEvent) event);
+        } else {
+            onReceiveWrongEvent(eventType);
+        }
+    }
+
+    private void onAfterTranslucent(IRenderLevelStageEvent event) {
+        if (TrainerConfig.ENABLE_ZEROING_ZONE.get()) this.renderZeroingZone(event);
+    }
+
+    public static int zeroingZoneHeight = 384; // [1.20.1, ) 主世界高度
+    public static int zeroingZoneBottom = -64; // [1.20.1, ) 主世界最低点
+    /**
+     * 渲染归零圈
+     */
+    private void renderZeroingZone(IRenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer localPlayer = mc.player;
+        if (localPlayer == null) return;
+
+        int localZeroing = GunZeroingAddon.get().getZeroing();
+        if (localZeroing <= 0) return;
+
+        float alphaProgress; {
+            // 渲染透明度取开镜进度
+            ILocalShooter iLocalShooter = ILocalShooterGetter.fromLocalPlayer(localPlayer);
+            alphaProgress = iLocalShooter.cgc$getRenderAimingProgress(event.getPartialTick());
+        }
+        if (alphaProgress <= 0) return;
+        float maxAlpha = (float) Mth.clamp(TrainerConfig.ZEROING_ZONE_TRANSPARENCY.get(), 0f, 1f);
+
+        float partialTick = event.getPartialTick();
+        Vec3 centerPosition = localPlayer.getPosition(partialTick);
+        double centerX = centerPosition.x();
+        double centerY = centerPosition.y(); // 对球渲染会引入眼睛到脚底的偏差
+        double centerZ = centerPosition.z();
+        Color64 color = Color64._FF5500;
+        float r = (float) color.r / 256;
+        float g = (float) color.g / 256;
+        float b = (float) color.b / 256;
+        float a = alphaProgress * maxAlpha;
+        float dimX = localZeroing;
+        float dimY = zeroingZoneHeight;
+        Vec3 cameraPos = event.getCamera_getPosition();
+
+        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
+        // 对光影没用，对原版云有用
+        consumer = bufferSource.getBuffer(
+                a < 0.999F
+                        ? ClientRenderRegistry.CustomRenderType.SolidTranslucentColor
+                        : ClientRenderRegistry.CustomRenderType.SolidOpaqueColor); {
+
+            if (!TrainerConfig.SPHERE_ZEROING_ZONE.get()) {
+                // 圆柱
+                centerY = zeroingZoneBottom;
+                currentZoneMatrix = ClientRenderUtils.createCenterOffsetMatrix(event, centerX, centerY, centerZ, cameraPos);
+                Shape2D.drawFilledPolygonCylinder(currentZoneMatrix, consumer, r, g, b, a,
+                        (float) dimX, (float) dimY, CIRCLE_SEGMENTS, 0);
+            } else {
+                // 球
+                currentZoneMatrix = ClientRenderUtils.createCenterOffsetMatrix(event, centerX, centerY, centerZ, cameraPos);
+                Shape3D.drawFilledSphere(currentZoneMatrix, consumer, r, g, b, a,
+                        (float) dimX, SPHERE_SEGMENTS);
+            }
+        }
+    }
+}

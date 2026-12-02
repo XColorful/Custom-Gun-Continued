@@ -137,6 +137,7 @@ graph TB
 |[1.21.11 → 26.1.x 渲染系统差异](./26.1-rendering-differences.md)|26.1.x 的 builder / 顶点格式 / 消息 API 变更对照、去哪找源码|
 |[26.1.x → 26.2 渲染系统差异](./26.2-rendering-differences.md)|26.2 渲染 API 变更对照（即时模式 → 延迟提交）、去哪找源码、迁移坑|
 |[26.2 → 26.3 渲染系统差异](./26.3-rendering-differences.md)|blaze3d → renderpearl 换包、模板寄生于 `DepthStencilState`、custom geometry 阶段分派、管线预编译校验|
+|[26.3 光影与改进透明（OIT）](./26.3-iris-improved-transparency.md)|开光影时 Iris 强制关闭改进透明；改进透明下自定义几何的 OIT 路径，以及为什么不需要给 OIT 管线派 program|
 |[26.2 MultiBufferSource 移除移植报告](./26.2-multibuffersource-migration-report.md)|MultiBufferSource 移除的迁移记录与运行时风险|
 |[渲染链路分析](./chain/Home.md)|技术链路与性能成本视角：一帧被调用几次、每次花在哪一层（重构依据）|
 |[渲染重构方案](./refactor/Home.md)|目标与成功判据、多方案对比、推荐路线与测量验收|

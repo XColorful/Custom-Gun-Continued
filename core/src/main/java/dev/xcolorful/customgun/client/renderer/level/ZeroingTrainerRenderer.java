@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.xcolorful.customgun.client.api.entity.ILocalShooter;
 import dev.xcolorful.customgun.client.api.entity.shooter.ILocalShooterGetter;
 import dev.xcolorful.customgun.client.api.event.IRenderLevelStageEvent;
+import dev.xcolorful.customgun.client.api.event.ISubmitCustomGeometryEvent;
 import dev.xcolorful.customgun.client.config.TrainerConfig;
 import dev.xcolorful.customgun.client.init.registry.ClientRenderRegistry;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon;
@@ -45,15 +46,30 @@ public class ZeroingTrainerRenderer implements IEventHandler {
     }
     @Override
     public void handleEvent(EventType eventType, IEvent event) {
-        if (eventType == EventType.RENDER_TRANSLUCENT_EVENT) {
-            onAfterTranslucent((IRenderLevelStageEvent) event);
-        } else {
-            onReceiveWrongEvent(eventType);
+        switch (eventType) {
+            case RENDER_TRANSLUCENT_EVENT -> {
+                onAfterTranslucent((IRenderLevelStageEvent) event);
+            }
+            case SUBMIT_CUSTOM_GEOMETRY_EVENT -> {
+                onSubmitCustomGeometry((ISubmitCustomGeometryEvent) event);
+            }
+            default -> {
+                onReceiveWrongEvent(eventType);
+            }
         }
     }
 
     private void onAfterTranslucent(IRenderLevelStageEvent event) {
+        // [1.20.1, 26.2)
         if (TrainerConfig.ENABLE_ZEROING_ZONE.get()) this.renderZeroingZone(event);
+        // [26.2, )
+        onReceiveWrongEvent(event.getType());
+    }
+    private void onSubmitCustomGeometry(ISubmitCustomGeometryEvent event) {
+        // [1.20.1, 26.2)
+        onReceiveWrongEvent(event.getType());
+        // [26.2, )
+//        if (TrainerConfig.ENABLE_ZEROING_ZONE.get()) this.renderZeroingZone(event);
     }
 
     public static int zeroingZoneHeight = 384; // [1.20.1, ) 主世界高度
@@ -61,7 +77,7 @@ public class ZeroingTrainerRenderer implements IEventHandler {
     /**
      * 渲染归零圈
      */
-    private void renderZeroingZone(IRenderLevelStageEvent event) {
+    private void renderZeroingZone(IRenderLevelStageEvent event) { // [26.2, ) ISubmitCustomGeometryEvent event
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer localPlayer = mc.player;
         if (localPlayer == null) return;
@@ -77,11 +93,12 @@ public class ZeroingTrainerRenderer implements IEventHandler {
         if (alphaProgress <= 0) return;
         float maxAlpha = (float) Mth.clamp(TrainerConfig.ZEROING_ZONE_TRANSPARENCY.get(), 0f, 1f);
 
+        boolean isSphereZone = TrainerConfig.SPHERE_ZEROING_ZONE.get();
         float partialTick = event.getPartialTick();
         Vec3 centerPosition = localPlayer.getPosition(partialTick);
-        double centerX = centerPosition.x();
-        double centerY = centerPosition.y(); // 对球渲染会引入眼睛到脚底的偏差
-        double centerZ = centerPosition.z();
+        final double centerX = centerPosition.x();
+        final double centerY = isSphereZone ? centerPosition.y() : zeroingZoneBottom; // 对球渲染会引入眼睛到脚底的偏差
+        final double centerZ = centerPosition.z();
         Color64 color = Color64._FF5500;
         float r = (float) color.r / 256;
         float g = (float) color.g / 256;
@@ -92,15 +109,16 @@ public class ZeroingTrainerRenderer implements IEventHandler {
         Vec3 cameraPos = event.getCamera_getPosition();
 
         MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
-        // 对光影没用，对原版云有用
-        consumer = bufferSource.getBuffer(
+        VertexConsumer currentConsumer = bufferSource.getBuffer(
                 a < 0.999F
                         ? ClientRenderRegistry.CustomRenderType.SolidTranslucentColor
-                        : ClientRenderRegistry.CustomRenderType.SolidOpaqueColor); {
+                        : ClientRenderRegistry.CustomRenderType.SolidOpaqueColor
+        ); {
 
-            if (!TrainerConfig.SPHERE_ZEROING_ZONE.get()) {
+            // 对光影没用，对原版云有用
+            consumer = currentConsumer;
+            if (!isSphereZone) {
                 // 圆柱
-                centerY = zeroingZoneBottom;
                 currentZoneMatrix = ClientRenderUtils.createCenterOffsetMatrix(event, centerX, centerY, centerZ, cameraPos);
                 Shape2D.drawFilledPolygonCylinder(currentZoneMatrix, consumer, r, g, b, a,
                         (float) dimX, (float) dimY, CIRCLE_SEGMENTS, 0);

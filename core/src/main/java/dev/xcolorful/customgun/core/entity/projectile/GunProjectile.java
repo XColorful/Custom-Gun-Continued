@@ -74,7 +74,6 @@ public class GunProjectile extends Projectile implements IGunProjectile, GunProj
         super(entityType, level);
         if (spawnPos == null) spawnPos = this.getProjectileSpawnPos(livingShooter);
         this.setPos(spawnPos); // Entity 本身的位置设置
-        dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon.Debugger.onGunFire(level, spawnPos);
         this.setOwner(livingShooter);
 
         this.setGunLocation(this, gunLocation);

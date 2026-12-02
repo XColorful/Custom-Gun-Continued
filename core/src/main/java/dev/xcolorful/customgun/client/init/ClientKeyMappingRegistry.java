@@ -25,6 +25,8 @@ public class ClientKeyMappingRegistry {
         if (DebugKey.enableDebugKey) register.accept(DebugKey.get().getKeyMapping().get());
         // shooter
         register.accept(AimKey.get().getKeyMapping().get());
+        register.accept(DecreaseZeroingKey.get().getKeyMapping().get());
+        register.accept(IncreaseZeroingKey.get().getKeyMapping().get());
         register.accept(InspectKey.get().getKeyMapping().get());
         register.accept(MeleeKey.get().getKeyMapping().get());
         register.accept(ProneKey.get().getKeyMapping().get());

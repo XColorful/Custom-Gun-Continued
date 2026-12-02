@@ -51,7 +51,7 @@ public class _LocalPerspectiveHandler implements ICustomEventHandler {
 
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer localPlayer = mc.player;
-        if (localPlayer == null) return;
+        if (localPlayer == null || !localPlayer.equals(event.getLivingShooter())) return;
 
         if (event.getIsAiming()) {
             // 切换到瞄准状态

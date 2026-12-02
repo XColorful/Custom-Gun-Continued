@@ -17,7 +17,6 @@ import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
 import dev.xcolorful.customgun.core.api.item.gun.modifier.IBulletSpeedModifier;
 import dev.xcolorful.customgun.core.api.resource.ResourceApi;
 import dev.xcolorful.customgun.core.config.AmmoConfig;
-import dev.xcolorful.customgun.core.entity.shooter.LivingShooterZoom;
 import dev.xcolorful.customgun.core.projectile.physics.ProjectilePhysicsManager;
 import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
 import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;

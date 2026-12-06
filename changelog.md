@@ -1,5 +1,9 @@
 ### 26.12
 
+#### 26.12.41
+26.2neoforge+:
+- Add mod icon (Potato Gun Evergreen) to mod list sidebar
+
 #### 26.12.40
 - Use vanilla crossbow arm pose when holding a gun
 - Add debug command to disable gun item pose correction

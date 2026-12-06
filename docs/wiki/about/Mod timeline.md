@@ -1,6 +1,7 @@
 [English](#English)
 
 # 模组时间线
+> wiki 版本：`26.12.40`.0
 
 ## 时间线节点
 
@@ -202,6 +203,7 @@ OpenYSM，一把火，烧尽了幻想
 **王侯将相宁有种乎！**
 
 # English
+> wiki version: `26.12.40`.0
 
 ## Timeline Milestones
 

@@ -159,6 +159,7 @@ public class CommandArgument {
     }
 
     public static ComponentArgument _textComponent(CommandBuildContext context) {
+//        return ComponentArgument.textComponent();
         return ComponentArgument.textComponent(context);
     }
 

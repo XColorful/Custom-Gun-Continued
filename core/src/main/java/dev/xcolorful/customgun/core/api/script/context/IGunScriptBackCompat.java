@@ -23,7 +23,7 @@ import dev.xcolorful.customgun.core.resource.data.data.gun._ChargingData;
 import dev.xcolorful.customgun.core.resource.data.data.gun._HeatData;
 import dev.xcolorful.customgun.core.resource.instance.data.AttachmentIndexInstance;
 import dev.xcolorful.customgun.core.resource.instance.data.GunIndexInstance;
-import net.minecraft.util.Mth;
+import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;

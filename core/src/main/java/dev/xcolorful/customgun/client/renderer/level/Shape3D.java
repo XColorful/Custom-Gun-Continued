@@ -1,7 +1,7 @@
 package dev.xcolorful.customgun.client.renderer.level;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.util.Mth;
+import dev.xcolorful.customgun.core.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 

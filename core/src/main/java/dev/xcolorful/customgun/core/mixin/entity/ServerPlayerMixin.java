@@ -5,6 +5,7 @@ import dev.xcolorful.customgun.core.api.entity.IEntityHitboxHistory;
 import dev.xcolorful.customgun.core.api.entity.shooter.ILivingShooterGetter;
 import dev.xcolorful.customgun.core.api.entity.shooter.IShooterLatency;
 import dev.xcolorful.customgun.core.config.OtherConfig;
+import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;

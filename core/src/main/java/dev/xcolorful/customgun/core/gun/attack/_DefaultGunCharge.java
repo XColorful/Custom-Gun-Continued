@@ -9,7 +9,7 @@ package dev.xcolorful.customgun.core.gun.attack;
 
 import dev.xcolorful.customgun.core.api.entity.ShooterProperty;
 import dev.xcolorful.customgun.core.resource.data.data.gun._ChargingData;
-import net.minecraft.util.Mth;
+import dev.xcolorful.customgun.core.util.Mth;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

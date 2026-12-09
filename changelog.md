@@ -1,5 +1,9 @@
 ### 26.12
 
+#### 26.12.41.1
+26.4neoforge:
+- Due to significant rendering changes in 26.4, the division overlay in the scope mask is temporarily unavailable.
+
 #### 26.12.41
 26.2neoforge+:
 - Add mod icon (Potato Gun Evergreen) to mod list sidebar

@@ -3,7 +3,7 @@ package dev.xcolorful.customgun.neoforge.event;
 import dev.xcolorful.customgun.core.api.common.McLogicalSide;
 import dev.xcolorful.customgun.core.api.event.EventType;
 import dev.xcolorful.customgun.core.api.event.IEntityInteractEvent;
-import dev.xcolorful.customgun.core.api.minecraft.CommandLevel;
+import dev.xcolorful.customgun.core.api.minecraft.command.CommandLevel;
 import dev.xcolorful.customgun.core.util.CommandUtils;
 import dev.xcolorful.customgun.core.util.Vec3Utils;
 import dev.xcolorful.customgun.neoforge.common.McSideHelper;

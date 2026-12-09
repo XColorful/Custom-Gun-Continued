@@ -23,10 +23,10 @@ public class Mth {
      */
     public static int clamp(int value, int min, int max) {
         // [1.20.1, 26.4)
-        return net.minecraft.util.Mth.clamp(value, min, max);
+//        return net.minecraft.util.Mth.clamp(value, min, max);
 
         // [26.4, )
-//        return Math.clamp(value, min, max);
+        return Math.clamp(value, min, max);
     }
 
     /**
@@ -38,10 +38,10 @@ public class Mth {
      */
     public static float clamp(float value, float min, float max) {
         // [1.20.1, 26.4)
-        return net.minecraft.util.Mth.clamp(value, min, max);
+//        return net.minecraft.util.Mth.clamp(value, min, max);
 
         // [26.4, )
-//        return Math.clamp(value, min, max);
+        return Math.clamp(value, min, max);
     }
 
     /**
@@ -53,10 +53,10 @@ public class Mth {
      */
     public static double clamp(double value, double min, double max) {
         // [1.20.1, 26.4)
-        return net.minecraft.util.Mth.clamp(value, min, max);
+//        return net.minecraft.util.Mth.clamp(value, min, max);
 
         // [26.4, )
-//        return Math.clamp(value, min, max);
+        return Math.clamp(value, min, max);
     }
 
     public static float sin(float i) {

@@ -5,7 +5,6 @@ import dev.xcolorful.customgun.client.init.ClientEntityRendererRegistry;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.api.distmarker.Dist;
@@ -30,11 +29,13 @@ public class NeoClientEntityRendererRegistry {
                     @Override
                     public <T extends Entity> void register(EntityType<? extends T> entityType,
                                                             EntityRendererProvider<T> entityRendererProvider) {
-                        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
-                        if (id == null) {
+                        var location = BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
+                        if (location == null) {
                             throw new IllegalStateException("Entity type " + entityType + " is not registered");
                         }
-                        event.register(ClientRegistries.ENTITY_RENDERER, id, () -> entityRendererProvider);
+                        event.register(ClientRegistries.ENTITY_RENDERER,
+                                location,
+                                () -> entityRendererProvider);
                     }
                 });
     }

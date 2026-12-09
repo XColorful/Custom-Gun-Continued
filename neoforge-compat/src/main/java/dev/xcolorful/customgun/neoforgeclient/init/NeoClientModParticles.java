@@ -7,7 +7,6 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,11 +29,13 @@ public class NeoClientModParticles {
                     @Override
                     public <T extends ParticleOptions> void register(ParticleType<T> type,
                                                                     ParticleProvider<T> provider) {
-                        Identifier id = BuiltInRegistries.PARTICLE_TYPE.getKey(type);
-                        if (id == null) {
+                        var location = BuiltInRegistries.PARTICLE_TYPE.getKey(type);
+                        if (location == null) {
                             throw new IllegalStateException("Particle type " + type + " is not registered");
                         }
-                        event.register(ClientRegistries.PARTICLE_PROVIDER, id, () -> provider);
+                        event.register(ClientRegistries.PARTICLE_PROVIDER,
+                                location,
+                                () -> provider);
                     }
                 });
     }

@@ -1,6 +1,5 @@
 package dev.xcolorful.customgun.core.util;
 
-import net.minecraft.util.Mth;
 
 import java.awt.*;
 

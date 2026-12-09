@@ -439,7 +439,8 @@ public class CommandArgument {
         return ResourceArgument.getAttribute(context, name);
     }
     public static Holder.Reference<Structure> getStructure(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        return ResourceArgument.getStructure(context, name);
+//        return ResourceArgument.getStructure(context, name);
+        return ResourceKeyArgument.getStructure(context, name);
     }
     public static Holder.Reference<EntityType<?>> getSummonableEntityType(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         return ResourceArgument.getSummonableEntityType(context, name);

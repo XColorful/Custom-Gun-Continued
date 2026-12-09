@@ -262,7 +262,7 @@ public class ProjectilePhysicsManager implements IProjectilePhysicsManager {
                 // 速度衰减后的位移上限小于归零距离，只能靠下坠达到，交给回退扫描
                 estimate = maxTicks;
             }
-            estimate = Math.clamp(estimate, 1, maxTicks);
+            estimate = Mth.clamp(estimate, 1, maxTicks);
 
             crossingTick = estimate;
             if (trajectoryDistance(initialVelocity, gravity, friction, crossingTick) >= zeroingDistance) {

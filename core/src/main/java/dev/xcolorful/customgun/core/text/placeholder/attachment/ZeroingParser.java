@@ -68,7 +68,7 @@ public class ZeroingParser implements IPlaceholderParser {
         if (scopeZeroing == null || scopeZeroing.length == 0) return -1;
 
         int scopeZeroingIndex = AttachmentNBTAccessor.INSTANCE.getScopeZeroingIndex(scopeCustomDataTag);
-        int zeroingIndex = Math.clamp(scopeZeroingIndex, 0, scopeZeroing.length - 1);
+        int zeroingIndex = Mth.clamp(scopeZeroingIndex, 0, scopeZeroing.length - 1);
         return scopeZeroing[zeroingIndex];
     }
 }

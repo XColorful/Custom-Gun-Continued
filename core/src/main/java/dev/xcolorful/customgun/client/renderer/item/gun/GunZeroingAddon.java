@@ -112,7 +112,7 @@ public class GunZeroingAddon implements IEventHandler {
         if (scopeZeroing == null || scopeZeroing.length == 0) return false;
 
         int scopeZeroingIndex = AttachmentNBTAccessor.INSTANCE.getScopeZeroingIndex(scopeCustomDataTag);
-        int zeroingIndex = Math.clamp(scopeZeroingIndex, 0, scopeZeroing.length - 1);
+        int zeroingIndex = Mth.clamp(scopeZeroingIndex, 0, scopeZeroing.length - 1);
         this.zeroing = scopeZeroing[zeroingIndex];
         return true;
     }

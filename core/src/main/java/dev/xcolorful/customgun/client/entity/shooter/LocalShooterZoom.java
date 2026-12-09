@@ -115,7 +115,7 @@ public class LocalShooterZoom extends LocalShooterAspect {
         }
 
         int toScopeZeroingIndex; {
-            toScopeZeroingIndex = Math.clamp(scopeZeroingIndex + offset, 0, scopeZeroing.length);
+            toScopeZeroingIndex = Mth.clamp(scopeZeroingIndex + offset, 0, scopeZeroing.length);
         }
         if (fromScopeZeroingIndex == toScopeZeroingIndex) return;
 

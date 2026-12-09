@@ -4,7 +4,7 @@ import dev.xcolorful.customgun.core.api.common.ILogicalSideOnly;
 import dev.xcolorful.customgun.core.api.common.McLogicalSide;
 import dev.xcolorful.customgun.core.api.entity.ILivingShooter;
 import dev.xcolorful.customgun.core.api.event.CustomEvent;
-import dev.xcolorful.customgun.core.api.minecraft.CommandLevel;
+import dev.xcolorful.customgun.core.api.minecraft.command.CommandLevel;
 import dev.xcolorful.customgun.core.util.CommandUtils;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;

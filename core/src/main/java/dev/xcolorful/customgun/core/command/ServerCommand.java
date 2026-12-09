@@ -2,7 +2,7 @@ package dev.xcolorful.customgun.core.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import dev.xcolorful.customgun.core.api.minecraft.CommandLevel;
+import dev.xcolorful.customgun.core.api.minecraft.command.CommandLevel;
 import dev.xcolorful.customgun.core.command.sub.*;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;

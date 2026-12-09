@@ -41,6 +41,8 @@ public record TableIngredient(Ingredient ingredient, int count) {
             return IngredientUtils.of(TagKey.create(Registries.ITEM, tagFilterLocation));
         }
 
-        return Ingredient.of();
+        // 26.4 起 Ingredient.of() 与空 Ingredient 都被移除（构造器拒绝空 HolderSet），
+        // 走到这里说明数据既没有 item 也没有 tag；抛错由 TableRecipeSerializer 记录并跳过该配方，不再静默生成不可合成的空材料
+        throw new IllegalStateException("TableIngredient: ingredient filter has neither item nor tag");
     }
 }

@@ -5,7 +5,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.sounds.SoundEvent;
@@ -70,15 +69,20 @@ public class ResourceSoundInstance extends AbstractSoundInstance {
     }
 
     @Override
-    public WeighedSoundEvents getOrResolve(SoundManager soundManager) {
-        WeighedSoundEvents events = super.getOrResolve(soundManager);
+    public boolean resolveAndSelectSound(SoundManager soundManager) {
+        // [26.4, ) getOrResolve 改为 resolveAndSelectSound，返回是否解析成功
+        boolean resolved = super.resolveAndSelectSound(soundManager);
+        if (!resolved) {
+            this.redirectedSound = null;
+            return false;
+        }
         var path = this.getSoundPath();
         if (path != null) {
             this.sound = this.redirectedSound = new ResourceSound(this.soundPath, path, super.getSound());
         } else {
             this.redirectedSound = null;
         }
-        return events;
+        return true;
     }
 
     @Override

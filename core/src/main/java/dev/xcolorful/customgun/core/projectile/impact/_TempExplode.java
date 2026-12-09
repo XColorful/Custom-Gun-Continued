@@ -22,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundAddEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -56,8 +57,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -168,8 +171,14 @@ public class _TempExplode {
         for (ServerPlayer player : serverLevel.players()) {
             if (Mth.sqrt((float) player.distanceToSqr(hitPos)) < visibleDistance) {
                 player.connection.send(new ClientboundExplodePacket(hitPos, explosionRadius, blockCount,
-                        Optional.ofNullable(explosion.getHitPlayers().get(player)),
-                        explosionParticle, SoundEvents.GENERIC_EXPLODE, BLOCK_PARTICLES, playSound));
+                        Optional.of(explosionParticle),
+                        playSound ? Optional.of(SoundEvents.GENERIC_EXPLODE) : Optional.empty(),
+                        BLOCK_PARTICLES));
+                // 26.4 起爆炸包不再携带玩家击退，改为单独的运动包
+                @Nullable Vec3 playerKnockback = explosion.getHitPlayerKnockback(player);
+                if (playerKnockback != null) {
+                    player.connection.send(new ClientboundAddEntityMotionPacket(player.getId(), playerKnockback));
+                }
             }
         }
         return true;
@@ -198,6 +207,10 @@ public class _TempExplode {
         private final boolean knockback;
         private final @Nullable Entity owner;
         private final Entity exploder;
+        /**
+         * 26.4 起 {@code ServerExplosion} 不再记录受击玩家，这里自行保存击退
+         */
+        private final Map<Player, Vec3> hitPlayers = new HashMap<>();
 
         ProjectileExplosion(ServerLevel level, @Nullable Entity owner, Entity exploder, Vec3 hitPos,
                             float explosionDamage, float radius, boolean knockback, Explosion.BlockInteraction mode) {
@@ -213,6 +226,13 @@ public class _TempExplode {
             this.knockback = knockback;
             this.owner = owner;
             this.exploder = exploder;
+        }
+
+        /**
+         * @return 该玩家受到的爆炸击退；不在受击名单里时为 {@code null}
+         */
+        public @Nullable Vec3 getHitPlayerKnockback(Player player) {
+            return this.hitPlayers.get(player);
         }
 
         @Override
@@ -360,7 +380,7 @@ public class _TempExplode {
                     entity.pushFromExplosion(knockback);
                     if (entity instanceof Player player) {
                         if (!player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
-                            this.getHitPlayers().put(player, knockback);
+                            this.hitPlayers.put(player, knockback);
                         }
                     }
                 }

@@ -1,5 +1,6 @@
 package dev.xcolorful.customgun.client.init.registry;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.*;
 import dev.xcolorful.customgun.CustomGun;
@@ -8,6 +9,9 @@ import dev.xcolorful.customgun.client.api.minecraft.access.IClientAccessTransfor
 import dev.xcolorful.customgun.client.api.minecraft.texture.CustomTexture;
 import dev.xcolorful.customgun.client.compat.iris.IrisCompat;
 import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.ParticleRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -80,7 +84,9 @@ public class ClientRenderRegistry {
                         // [1.20.1, 1.21.6)
 //                        new Object();
                         // [1.21.6, )
-                RenderPipeline.builder(RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET)
+                RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                        // 26.4 移除了 MATRICES_FOG_LIGHT_DIR_SNIPPET，等价于 MATRICES_FOG + LIGHTING
+                        .withBindGroupLayout(BindGroupLayouts.LIGHTING)
                         .withLocation(BAKED_ENTITY_SHADER)
                         .withVertexShader(BAKED_ENTITY_SHADER)
                         .withFragmentShader(BAKED_ENTITY_SHADER)
@@ -233,7 +239,17 @@ public class ClientRenderRegistry {
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .build();
 
-        public static final RenderPipeline LASER_BEAM_ENTITY_PIPELINE = RenderPipeline.builder(RenderPipelines.ENTITY_EMISSIVE_SNIPPET)
+        public static final RenderPipeline LASER_BEAM_ENTITY_PIPELINE =
+                // 26.4 移除了 ENTITY_EMISSIVE_SNIPPET，按原定义手动展开（MATRICES_FOG + LIGHTING + core/entity + EMISSIVE）
+                RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                .withBindGroupLayout(BindGroupLayouts.LIGHTING)
+                .withVertexShader("core/entity")
+                .withFragmentShader("core/entity")
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+                .withVertexBinding(0, DefaultVertexFormat.ENTITY)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                .withShaderDefine("EMISSIVE")
+                .withDepthStencilState(DepthStencilState.DEFAULT)
                 .withLocation(CustomGun.getMcRegistry().createResourceLocation(String.format("%s:laser_beam_entity", CustomGun.MOD_ID)))
                 /*
                 26.2
@@ -250,18 +266,24 @@ public class ClientRenderRegistry {
                 .build();
 
         protected static final RenderType LASER_BEAM = RenderType.create("laser_beam",
-                RenderSetup.builder(LASER_BEAM_PIPELINE)
+                // 26.4 移除了 setOitPipelines，OIT 阶段改用 vanilla 的粒子 OIT 管线（同一套 core/particle）
+                RenderSetup.builder(stage -> stage == null
+                                ? LASER_BEAM_PIPELINE
+                                : RenderPipelines.particle(new RenderPipelines.ParticleParameters(
+                                        ParticleRenderPipelineVariant.TRANSLUCENT, stage)))
                         .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
-                        .setOitPipelines(RenderPipelines.OIT_PARTICLE)
                         .useLightmap()
                         .withTexture("Sampler0", LASER_BEAM_TEXTURE)
                         .sortOnUpload()
                         .createRenderSetup());
 
         protected static final RenderType LASER_BEAM_ENTITY = RenderType.create("laser_beam_entity",
-                RenderSetup.builder(LASER_BEAM_ENTITY_PIPELINE)
+                // 26.4 移除了 setOitPipelines，OIT 阶段改用 vanilla 的实体 OIT 管线（同一套 core/entity + EMISSIVE）
+                RenderSetup.builder(stage -> stage == null
+                                ? LASER_BEAM_ENTITY_PIPELINE
+                                : RenderPipelines.entity(new RenderPipelines.EntityParameters(
+                                        EntityRenderPipelineVariant.TRANSLUCENT_EMISSIVE, stage)))
                         .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
-                        .setOitPipelines(RenderPipelines.OIT_ENTITY_EMISSIVE)
                         .useOverlay()
                         .withTexture("Sampler0", LASER_BEAM_TEXTURE)
                         .sortOnUpload()
@@ -317,7 +339,7 @@ public class ClientRenderRegistry {
 
 
         private static RenderType createSolidTranslucent() {
-            RenderSetup builder = RenderSetup.builder(SOLID_TRANSLUCENT_COLOR_PIPELINE)
+            RenderSetup builder = RenderSetup.nonOitBuilder(SOLID_TRANSLUCENT_COLOR_PIPELINE)
                     // .useLightmap() // 默认为false
                     // .useOverlay() // 默认为false
                     .setOutline(RenderSetup.OutlineProperty.NONE) // 默认值 (无描边)
@@ -331,7 +353,7 @@ public class ClientRenderRegistry {
         }
 
         private static RenderType createSolidOpaque() {
-            RenderSetup builder = RenderSetup.builder(SOLID_OPAQUE_COLOR_PIPELINE)
+            RenderSetup builder = RenderSetup.nonOitBuilder(SOLID_OPAQUE_COLOR_PIPELINE)
                     // .useLightmap() // 默认为false
                     // .useOverlay() // 默认为false
                     .setOutline(RenderSetup.OutlineProperty.NONE) // 默认值 (无描边)
@@ -360,10 +382,22 @@ public class ClientRenderRegistry {
          * [26.2, ) 文字管线刻意不交给 IrisCompat.registerRenderPipelines 去 assign
          */
         @ApiStatus.Internal
-        public static final RenderPipeline MODEL_TEXT_PIPELINE = RenderPipeline.builder(RenderPipelines.WORLD_TEXT_SNIPPET)
-                .withLocation(CustomGun.getMcRegistry().createResourceLocation(String.format("%s:model_text", CustomGun.MOD_ID)))
+        public static final RenderPipeline MODEL_TEXT_PIPELINE =
+                // 26.4 移除了 WORLD_TEXT_SNIPPET，按原定义手动展开（文字 + 雾 + lightmap）
+                RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
                 .withVertexShader("core/text")
                 .withFragmentShader("core/text")
+                .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                .withBindGroupLayout(BindGroupLayouts.FOG)
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
+                .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR)
+                // 26.4 的 core/text 用这个宏守卫 UV2 采样与雾，世界文字必须定义
+                .withShaderDefine("AFFECTED_BY_FOG_AND_LIGHT")
+                .withDepthStencilState(DepthStencilState.DEFAULT)
+                .withLocation(CustomGun.getMcRegistry().createResourceLocation(String.format("%s:model_text", CustomGun.MOD_ID)))
                 .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                 .build();
 

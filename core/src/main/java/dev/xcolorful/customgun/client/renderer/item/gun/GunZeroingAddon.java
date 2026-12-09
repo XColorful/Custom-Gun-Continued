@@ -112,7 +112,7 @@ public class GunZeroingAddon implements IEventHandler {
         if (scopeZeroing == null || scopeZeroing.length == 0) return false;
 
         int scopeZeroingIndex = AttachmentNBTAccessor.INSTANCE.getScopeZeroingIndex(scopeCustomDataTag);
-        int zeroingIndex = Mth.clamp(scopeZeroingIndex, 0, scopeZeroing.length - 1);
+        int zeroingIndex = Math.clamp(scopeZeroingIndex, 0, scopeZeroing.length - 1);
         this.zeroing = scopeZeroing[zeroingIndex];
         return true;
     }
@@ -180,13 +180,13 @@ public class GunZeroingAddon implements IEventHandler {
         if (aimDirection == null) return;
 
         // 与 Entity#getViewVector 一致的朝向约定
-        float screenPitch = (float) -Math.toDegrees(Math.asin(Mth.clamp(aimDirection.y, -1.0D, 1.0D)));
+        float screenPitch = (float) -Math.toDegrees(Math.asin(Math.clamp(aimDirection.y, -1.0D, 1.0D)));
         float screenYaw = (float) Math.toDegrees(Math.atan2(-aimDirection.x, aimDirection.z));
 
         float deltaPitch = screenPitch - player.getXRot();
         float deltaYaw = Mth.wrapDegrees(screenYaw - player.getYRot());
 
-        event.setPitch(Mth.clamp(event.getPitch() + deltaPitch * aimingProgress, -90.0F, 90.0F));
+        event.setPitch(Math.clamp(event.getPitch() + deltaPitch * aimingProgress, -90.0F, 90.0F));
         event.setYaw(event.getYaw() + deltaYaw * aimingProgress);
     }
 
@@ -200,7 +200,7 @@ public class GunZeroingAddon implements IEventHandler {
                 : null;
         float speed = modifiedSpeed != null ? modifiedSpeed : bulletData.getBulletSpeed();
         speed = (float) (speed * SyncConfig.getProjectileSpeedMultiplier());
-        return Mth.clamp(speed / 20.0F, 0.0F, Float.MAX_VALUE);
+        return Math.clamp(speed / 20.0F, 0.0F, Float.MAX_VALUE);
     }
 
     public static class Notifier implements ICustomEventHandler {

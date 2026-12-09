@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.Event;
 import net.neoforged.neoforge.client.event.InputEvent;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.sdl.SDLMouse;
 
 public class NeoMouseScrollingEvent extends NeoEvent implements IMouseScrollingEvent {
 
@@ -33,14 +34,21 @@ public class NeoMouseScrollingEvent extends NeoEvent implements IMouseScrollingE
         return scrollingEvent.getScrollDeltaY();
     }
 
+    /**
+     * [26.4, ) 输入改走 SDL，{@code MouseScrollingEvent} 不再带按键状态，改为直接查询 SDL 的实时按键掩码
+     */
+    private static boolean isMouseButtonDown(int mask) {
+        return (SDLMouse.SDL_GetMouseState(null, null) & mask) != 0;
+    }
+
     @Override public boolean isLeftDown() {
-        return scrollingEvent.isLeftDown();
+        return isMouseButtonDown(SDLMouse.SDL_BUTTON_LMASK);
     }
     @Override public boolean isMiddleDown() {
-        return scrollingEvent.isMiddleDown();
+        return isMouseButtonDown(SDLMouse.SDL_BUTTON_MMASK);
     }
     @Override public boolean isRightDown() {
-        return scrollingEvent.isRightDown();
+        return isMouseButtonDown(SDLMouse.SDL_BUTTON_RMASK);
     }
 
     @Override public double getMouseX() {

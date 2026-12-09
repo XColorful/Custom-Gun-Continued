@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -92,7 +92,9 @@ public class ClientGuiUtils {
                     // 1.21.4
 //                  RenderType::guiTextured,
                     // 1.21.6
-                    RenderPipelines.GUI_TEXTURED,
+//                    RenderPipelines.GUI_TEXTURED,
+                    // 26.4 GUI 管线改由 GuiPipeline 表达
+                    GuiPipeline.TEXTURED,
                     textureLocation,
                     startX, startY,
 //                  width, height, // [1.20.1, 1.21.4)
@@ -112,7 +114,9 @@ public class ClientGuiUtils {
                     // 1.21.4
 //                  RenderType::crosshair,
                     // 1.21.6
-                    RenderPipelines.CROSSHAIR,
+//                    RenderPipelines.CROSSHAIR,
+                    // 26.4 GUI 管线改由 GuiPipeline 表达
+                    GuiPipeline.CROSSHAIR,
                     textureLocation,
                     startX, startY,
 //                  width, height, // [1.20.1, 1.21.4)

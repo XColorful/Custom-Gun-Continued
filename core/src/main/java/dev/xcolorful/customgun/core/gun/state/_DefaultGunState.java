@@ -48,7 +48,7 @@ public class _DefaultGunState {
             heatCount = iGun.getHeatCount(gunItem)
                     - ((float) (currentTimeMillis - heatTimestamp) / 10_000f)
                     * heatData.getCoolingSpeedMultiplier();
-            iGun.setHeatCount(gunItem, Mth.clamp(heatCount, 0, maxHeat));
+            iGun.setHeatCount(gunItem, Math.clamp(heatCount, 0, maxHeat));
 
             // 解除过热锁
             if (heatCount <= 0) {
@@ -62,7 +62,7 @@ public class _DefaultGunState {
                     - ((float) (currentTimeMillis - heatTimestamp) / 10_000f)
                     * heatData.getCoolingSpeedMultiplier();
 
-            iGun.setHeatCount(gunItem, Mth.clamp(heatCount, 0, maxHeat));
+            iGun.setHeatCount(gunItem, Math.clamp(heatCount, 0, maxHeat));
         }
     }
 }

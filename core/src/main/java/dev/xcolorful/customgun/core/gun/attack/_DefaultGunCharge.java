@@ -79,6 +79,6 @@ public class _DefaultGunCharge {
 
         if (!Float.isFinite(finalChargeProgress)) return 0; // 客户端瞎传数值
 
-        return Mth.clamp(finalChargeProgress, 0, chargingData.getMaxCharge());
+        return Math.clamp(finalChargeProgress, 0, chargingData.getMaxCharge());
     }
 }

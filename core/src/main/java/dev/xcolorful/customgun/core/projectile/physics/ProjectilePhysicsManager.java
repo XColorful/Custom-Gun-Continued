@@ -262,7 +262,7 @@ public class ProjectilePhysicsManager implements IProjectilePhysicsManager {
                 // 速度衰减后的位移上限小于归零距离，只能靠下坠达到，交给回退扫描
                 estimate = maxTicks;
             }
-            estimate = Mth.clamp(estimate, 1, maxTicks);
+            estimate = Math.clamp(estimate, 1, maxTicks);
 
             crossingTick = estimate;
             if (trajectoryDistance(initialVelocity, gravity, friction, crossingTick) >= zeroingDistance) {
@@ -308,7 +308,7 @@ public class ProjectilePhysicsManager implements IProjectilePhysicsManager {
         double discriminant = startDotVelocity * startDotVelocity
                 - segmentLengthSqr * (segmentStart.lengthSqr() - zeroingDistance * zeroingDistance);
         double progress = (-startDotVelocity + Math.sqrt(Math.max(discriminant, 0.0D))) / segmentLengthSqr;
-        progress = Mth.clamp(progress, 0.0D, 1.0D);
+        progress = Math.clamp(progress, 0.0D, 1.0D);
 
         Vec3 aimVector = segmentStart.add(segmentVelocity.scale(progress));
         if (!(aimVector.lengthSqr() > 1.0E-12D)) return null;

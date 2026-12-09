@@ -68,11 +68,9 @@ public class AttachmentCategorySlot extends Button implements IStackTooltip {
 
     // --------AbstractButton--------
 
-    public void _renderContent(@NotNull GuiGraphicsExtractor graphics,
-                               int pMouseX, int pMouseY,
-                               float pPartialTick) {
+    public void _renderContent(@NotNull GuiGraphicsExtractor graphics) {
         // 悬浮显示文本
-        if (this.isHoveredOrFocused()) {
+        if (this.isHovered() || this.isFocused()) {
             Font font = Minecraft.getInstance().font;
             int xOffset = this.getX() + this.getWidth() / 2;
             int yOffset = this.getY() + 20;
@@ -95,7 +93,7 @@ public class AttachmentCategorySlot extends Button implements IStackTooltip {
         ClientRenderHelper.GL._disableDepthTest();
         ClientRenderHelper.GL._enableBlend(); {
             { // 渲染外框
-                CustomTexture texture = this.isSelected || this.isHoveredOrFocused() ? CustomTexture.SLOT_SELECTED : CustomTexture.SLOT;
+                CustomTexture texture = this.isSelected || this.isHovered() || this.isFocused() ? CustomTexture.SLOT_SELECTED : CustomTexture.SLOT;
 
                 int startX = this.getX();
                 int startY = this.getY();
@@ -178,7 +176,7 @@ public class AttachmentCategorySlot extends Button implements IStackTooltip {
 
     @Override
     public void renderTooltip(Consumer<ItemStack> consumer) {
-        if (!this.isHoveredOrFocused()) return;
+        if (!(this.isHovered() || this.isFocused())) return;
 
         if (this.attachmentItem.isEmpty()) return;
 
@@ -190,9 +188,7 @@ public class AttachmentCategorySlot extends Button implements IStackTooltip {
     // 其他类可直接Ctrl CV
 
     @Override
-    public void extractContents(@NotNull GuiGraphicsExtractor graphics,
-                             int pMouseX, int pMouseY,
-                             float pPartialTick) {
-        this._renderContent(graphics, pMouseX, pMouseY, pPartialTick);
+    public void extractContents(@NotNull GuiGraphicsExtractor graphics) {
+        this._renderContent(graphics);
     }
 }

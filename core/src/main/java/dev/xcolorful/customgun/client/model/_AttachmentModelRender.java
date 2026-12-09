@@ -554,9 +554,17 @@ public class _AttachmentModelRender {
         模板是否生效改由管线自身的 DepthStencilState 决定
          */
         // [26.3, )
-       RenderTarget target = ClientRenderUtils.getMainRenderTarget(Minecraft.getInstance());
-       if (target.getDepthTexture() != null) {
-           RenderSystem.getDevice().createCommandEncoder().clearStencilTexture(target.getDepthTexture(), 0);
-       }
+        // [26.3, 26.4)
+//        RenderTarget target = ClientRenderUtils.getMainRenderTarget(Minecraft.getInstance());
+//        if (target.getDepthTexture() != null) {
+//            // 26.4 起 clearStencilTexture 的模板值参数为 byte
+//            RenderSystem.getDevice().createCommandEncoder().clearStencilTexture(target.getDepthTexture(), (byte) 0);
+//        }
+
+        // [26.4, ) 主目标默认没有模板附件，只有深度贴图带模板位时才清；否则 Vulkan 会去清不存在的 stencil aspect
+        RenderTarget target = ClientRenderUtils.getMainRenderTarget(Minecraft.getInstance());
+        if (target.getDepthTexture() != null && target.getDepthTexture().getFormat().hasStencilAspect()) {
+            RenderSystem.getDevice().createCommandEncoder().clearStencilTexture(target.getDepthTexture(), (byte) 0);
+        }
     }
 }

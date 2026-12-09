@@ -103,7 +103,7 @@ public final class LocalShooterAim extends LocalShooterAspect {
         LocalShooterProperty.oldAimingProgress = this.localShooterProperty.clientAimingProgress;
 
         float aimProgress = this.localShooterProperty.clientAimingProgress + (isAiming ? alphaProgress : -alphaProgress);
-        this.localShooterProperty.clientAimingProgress = Mth.clamp(aimProgress, 0, 1f);
+        this.localShooterProperty.clientAimingProgress = Math.clamp(aimProgress, 0, 1f);
 
         this.localShooterProperty.clientAimingTimestamp = currentTimeMillis;
     }

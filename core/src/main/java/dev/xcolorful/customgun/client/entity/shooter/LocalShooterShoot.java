@@ -88,7 +88,7 @@ public final class LocalShooterShoot extends LocalShooterAspect {
         boolean isChargeEnabled = chargeData.getEnableChargeDuringCooldown() || _getShootCooldown(iGun, gunItem) < SHOOT_COOLDOWN_MS;
         final float maxCharge = chargeData.getMaxCharge();
         boolean isChargeEnough = _isChargeEnough(doShoot, isChargeEnabled, chargeData, maxCharge);
-        this.localShooterProperty.chargeProgress = Mth.clamp(this.localShooterProperty.chargeProgress, 0, maxCharge);
+        this.localShooterProperty.chargeProgress = Math.clamp(this.localShooterProperty.chargeProgress, 0, maxCharge);
         return isChargeEnough;
     }
     private boolean _isChargeEnough(boolean doShoot, boolean isChargeEnabled,

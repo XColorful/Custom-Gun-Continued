@@ -2,7 +2,7 @@ package dev.xcolorful.customgun.client.api.minecraft.pipeline;
 
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.core.api.minecraft.pipeline.PipelineModifierTag;
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
@@ -44,7 +44,7 @@ public enum PipelineModifier implements ResourceTag.RegistryTag {
                        */
                        builder.withColorTargetState(i, new ColorTargetState(
                                Optional.empty(),
-                               colorTarget.format(), // [26.2, )
+                               // 26.4 起 ColorTargetState 不再携带像素格式（由 RenderPassLayout 决定）
                                ColorTargetState.WRITE_NONE));
                    }
                }

@@ -28,9 +28,13 @@ import dev.xcolorful.customgun.client.resource.assets.script.AssetsScript;
 import dev.xcolorful.customgun.core.api.item.gun.AmmoCountType;
 import dev.xcolorful.customgun.core.resource.instance.PojoInstance;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.commands.arguments.ParticleArgument;
+import net.minecraft.commands.arguments.ValidationWrapper;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.world.flag.FeatureFlagSet;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.luaj.vm2.LuaTable;
@@ -232,7 +236,12 @@ public final class GunDisplayInstance extends PojoInstance<GunDisplay> {
             if (ammoParticle != null) {
                 var particleRl = ammoParticle.getParticleLocation();
                 try {
-                    this.ammoParticleOptionsCache = ParticleArgument.readParticle(new StringReader(particleRl.toString()), CustomGun.getRegistryAccess());
+                    // 26.4 起 readParticle 改为实例方法且需要 ParseContext
+                    this.ammoParticleOptionsCache = ParticleArgument.INSTANCE.parse(new StringReader(particleRl.toString()),
+                            new ParseContext.Simple(PermissionSet.NO_PERMISSIONS,
+                                    CustomGun.getRegistryAccess(),
+                                    FeatureFlagSet.of(),
+                                    ValidationWrapper.Provider.IMMEDIATE));
                 } catch (CommandSyntaxException e) {
                     CustomGun.LOGGER.debug("GunDisplayInstance: ParticleArgument.readParticle({}) failed", particleRl, e);
                 }

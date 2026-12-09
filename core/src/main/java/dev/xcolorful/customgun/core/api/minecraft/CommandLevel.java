@@ -3,10 +3,10 @@ package dev.xcolorful.customgun.core.api.minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 import net.minecraft.server.permissions.PermissionSet;
-
-import java.util.function.Predicate;
 
 public class CommandLevel {
 
@@ -17,8 +17,13 @@ public class CommandLevel {
         return sourceStack.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(level)));
     }
 
-    public static Predicate<CommandSourceStack> hasPermission(int level) {
-        return source -> hasPermission(source, level);
+    /**
+     * [26.4, ) 命令节点的 requires 必须是 {@link PermissionProviderCheck}，
+     * 裸 lambda 会让建图时的 {@code CommandBox#convertNodePermissionCheck} 抛 "Unsupported predicate"
+     */
+    public static PermissionProviderCheck<CommandSourceStack> hasPermission(int level) {
+        return new PermissionProviderCheck<>(new PermissionCheck.Require(
+                new Permission.HasCommandLevel(PermissionLevel.byId(level))));
     }
 
     /**

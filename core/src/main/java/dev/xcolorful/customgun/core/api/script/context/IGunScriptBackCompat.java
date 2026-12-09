@@ -64,7 +64,7 @@ public interface IGunScriptBackCompat extends IGunScriptContextAccess {
         ItemStack gunItem = this.getGunItem();
         float heatCount = iGun.getHeatCount(gunItem) + heatData.getHeatPerShot();
         float maxHeat = heatData.getMaxHeat();
-        iGun.setHeatCount(gunItem, Mth.clamp(heatCount, 0, maxHeat));
+        iGun.setHeatCount(gunItem, Math.clamp(heatCount, 0, maxHeat));
         if (heatCount >= maxHeat) {
             iGun.setOverheatLock(gunItem, true);
         }
@@ -513,7 +513,7 @@ public interface IGunScriptBackCompat extends IGunScriptContextAccess {
         @Nullable _HeatData heatData = getHeatData();
         if (heatData != null) {
             float maxHeat = heatData.getMaxHeat();
-            iGun.setHeatCount(gunItem, Mth.clamp(amount, 0, maxHeat));
+            iGun.setHeatCount(gunItem, Math.clamp(amount, 0, maxHeat));
         }
     }
 
@@ -528,7 +528,7 @@ public interface IGunScriptBackCompat extends IGunScriptContextAccess {
         ItemStack gunItem = this.getGunItem();
         if (heatData == null || iGun == null || gunItem == null) return 0;
 
-        return Mth.clamp(iGun.getHeatCount(gunItem) / heatData.getMaxHeat(), 0, 1);
+        return Math.clamp(iGun.getHeatCount(gunItem) / heatData.getMaxHeat(), 0, 1);
     }
 
     default boolean hasHeatData() {

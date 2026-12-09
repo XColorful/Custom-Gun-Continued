@@ -2,7 +2,7 @@ package dev.xcolorful.customgun.neoforge.event;
 
 import dev.xcolorful.customgun.core.api.event.EventType;
 import dev.xcolorful.customgun.core.api.event.ILivingAttackEvent;
-import dev.xcolorful.customgun.core.api.minecraft.CommandLevel;
+import dev.xcolorful.customgun.core.api.minecraft.command.CommandLevel;
 import dev.xcolorful.customgun.core.util.CommandUtils;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;

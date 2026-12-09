@@ -3,7 +3,7 @@ package dev.xcolorful.customgun.forge.event;
 import dev.xcolorful.customgun.core.api.common.McLogicalSide;
 import dev.xcolorful.customgun.core.api.event.EventType;
 import dev.xcolorful.customgun.core.api.event.ILeftClickBlockEvent;
-import dev.xcolorful.customgun.core.api.minecraft.CommandLevel;
+import dev.xcolorful.customgun.core.api.minecraft.command.CommandLevel;
 import dev.xcolorful.customgun.core.api.minecraft.HandAction;
 import dev.xcolorful.customgun.core.api.minecraft.TriResult;
 import dev.xcolorful.customgun.core.util.CommandUtils;

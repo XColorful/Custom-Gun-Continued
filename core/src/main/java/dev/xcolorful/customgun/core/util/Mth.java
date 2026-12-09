@@ -64,10 +64,10 @@ public class Mth {
     }
     public static float sin(double i) {
         // [1.20.1, 1.21.11)
-        return net.minecraft.util.Mth.sin((float) i);
+//        return net.minecraft.util.Mth.sin((float) i);
 
         // [1.21.11, )
-//        return net.minecraft.util.Mth.sin(i);
+        return net.minecraft.util.Mth.sin(i);
     }
 
     public static float cos(float i) {
@@ -75,10 +75,10 @@ public class Mth {
     }
     public static float cos(double i) {
         // [1.20.1, 1.21.11)
-        return net.minecraft.util.Mth.cos((float) i);
+//        return net.minecraft.util.Mth.cos((float) i);
 
         // [1.21.11, )
-//        return net.minecraft.util.Mth.cos(i);
+        return net.minecraft.util.Mth.cos(i);
     }
 
     public static float sqrt(float x) {

@@ -1,9 +1,9 @@
 package dev.xcolorful.customgun.core.command.sub;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import dev.xcolorful.customgun.core.api.minecraft.command.CommandArgument;
 import dev.xcolorful.customgun.core.config.SyncConfig;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -18,14 +18,14 @@ public class ConfigCommand {
         LiteralArgumentBuilder<CommandSourceStack> config = Commands.literal(CONFIG);
         for (ConfigKey key : ConfigKey.values()) {
             config.then(Commands.literal(key.name())
-                    .then(Commands.argument(STATE, BoolArgumentType.bool())
+                    .then(Commands.argument(STATE, CommandArgument._bool())
                             .executes(context -> setConfig(context, key))));
         }
         return config;
     }
 
     private static int setConfig(CommandContext<CommandSourceStack> context, ConfigKey key) {
-        boolean state = BoolArgumentType.getBool(context, STATE);
+        boolean state = CommandArgument.getBool(context, STATE);
 
         if (key == null) {
             return 0;

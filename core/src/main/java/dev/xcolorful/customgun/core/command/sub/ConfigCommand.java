@@ -7,7 +7,6 @@ import dev.xcolorful.customgun.core.api.minecraft.command.CommandArgument;
 import dev.xcolorful.customgun.core.config.SyncConfig;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.network.chat.Component;
 
 import static dev.xcolorful.customgun.core.command.CommandArg.CONFIG;

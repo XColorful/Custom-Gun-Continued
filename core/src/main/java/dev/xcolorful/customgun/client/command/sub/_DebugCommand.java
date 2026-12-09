@@ -14,9 +14,6 @@ import dev.xcolorful.customgun.core.item.gun.GunItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-// [26.4, ) 命令树里的参数必须是可序列化参数，brigadier 原生 ArgumentType 会让 SuggestionBox 转换失败
-import net.minecraft.commands.arguments.BooleanArgument;
-import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 

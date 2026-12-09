@@ -197,7 +197,7 @@ public class CommandArgument {
         return AngleArgument.angle();
     }
 
-    public static ComponentArgument _textComponent() {
+    public static ComponentArgument _textComponent(CommandBuildContext context) {
         return ComponentArgument.textComponent();
     }
 
@@ -322,6 +322,9 @@ public class CommandArgument {
         return SwizzleArgument.swizzle();
     }
 
+    /**
+     * {@link #getFunctions} 各版本返回值不同
+     */
     public static FunctionArgument _functions() {
         return FunctionArgument.functions();
     }
@@ -525,6 +528,12 @@ public class CommandArgument {
         return SwizzleArgument.getSwizzle(context, name);
     }
 
+    /**
+     * <ul>
+     *     <li>[1.20.1, 1.21.1) 返回 {@code net.minecraft.commands.CommandFunction}</li>
+     *     <li>[1.21.1, ) 返回 {@code net.minecraft.commands.functions.CommandFunction<CommandSourceStack>}</li>
+     * </ul>
+     */
     public static Collection<CommandFunction> getFunctions(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         return FunctionArgument.getFunctions(context, name);
     }

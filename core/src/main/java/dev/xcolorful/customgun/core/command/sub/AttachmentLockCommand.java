@@ -5,10 +5,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.xcolorful.customgun.core.api.item.IGun;
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
+import dev.xcolorful.customgun.core.api.minecraft.command.CommandArgument;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.BooleanArgument;
-import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -20,15 +19,15 @@ public class AttachmentLockCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         return Commands.literal(ATTACHMENT_LOCK)
-                .then(Commands.argument(ENTITY, EntityArgument.entities())
-                        .then(Commands.argument(GUN_ATTACHMENT_LOCK, BooleanArgument.bool())
+                .then(Commands.argument(ENTITY, CommandArgument._entities())
+                        .then(Commands.argument(GUN_ATTACHMENT_LOCK, CommandArgument._bool())
                                 .executes(AttachmentLockCommand::setAttachmentLock)));
     }
 
     private static int setAttachmentLock(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        var entities = EntityArgument.getEntities(context, ENTITY);
+        var entities = CommandArgument.getEntities(context, ENTITY);
         int cnt = 0;
-        boolean locked = BooleanArgument.getBool(context, GUN_ATTACHMENT_LOCK);
+        boolean locked = CommandArgument.getBool(context, GUN_ATTACHMENT_LOCK);
         for (Entity entity : entities) {
             if (entity instanceof LivingEntity living) {
                 ItemStack gunItem = living.getMainHandItem();

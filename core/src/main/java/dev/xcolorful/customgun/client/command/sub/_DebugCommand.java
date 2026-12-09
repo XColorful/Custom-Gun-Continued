@@ -9,6 +9,7 @@ import dev.xcolorful.customgun.client.api.renderer.item.IAnimateGeoItemRenderer;
 import dev.xcolorful.customgun.client.input.player.DebugKey;
 import dev.xcolorful.customgun.client.mixin.renderer.GunItemPoseCorrection;
 import dev.xcolorful.customgun.client.model.bake.StaticBake;
+import dev.xcolorful.customgun.core.api.minecraft.command.CommandArgument;
 import dev.xcolorful.customgun.core.init.registry.ModItems;
 import dev.xcolorful.customgun.core.item.gun.GunItem;
 import net.minecraft.client.Minecraft;
@@ -29,25 +30,25 @@ public class _DebugCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> getClient() {
         return Commands.literal(DEBUG)
                 .then(Commands.literal("enableStaticBake")
-                        .then(Commands.argument("bool", BooleanArgument.bool())
+                        .then(Commands.argument("bool", CommandArgument._bool())
                                 .executes(_DebugCommand::setEnableStaticBake)))
                 .then(Commands.literal("enableReloadAnimationDebugTest")
-                        .then(Commands.argument("bool", BooleanArgument.bool())
+                        .then(Commands.argument("bool", CommandArgument._bool())
                                 .executes(_DebugCommand::setEnableReloadTest)))
                 .then(Commands.literal("enableGunItemPoseCorrection")
-                        .then(Commands.argument("bool", BooleanArgument.bool())
+                        .then(Commands.argument("bool", CommandArgument._bool())
                                 .executes(_DebugCommand::setEnableGunItemPoseCorrection)))
                 .then(Commands.literal("clientMixinTest")
                         .then(Commands.literal("IAnimateGeoItem")
                                 .executes(_DebugCommand::testIAnimateGeoItemMixin)))
                 .then(Commands.literal("testGetSound")
-                        .then(Commands.argument("rl", StringArgument.string())
+                        .then(Commands.argument("rl", CommandArgument._string())
                                 .executes(_DebugCommand::testGetSound)
                         )
                 );
     }
     private static int testGetSound(CommandContext<CommandSourceStack> context) {
-        var rl = CustomGun.getMcRegistry().createResourceLocation(StringArgument.getString(context, "rl"));
+        var rl = CustomGun.getMcRegistry().createResourceLocation(CommandArgument.getString(context, "rl"));
         var soundManager = Minecraft.getInstance().getSoundManager();
         boolean loaded = soundManager.getSoundEvent(rl) != null; // 实际拿不到 (不是原版注册)
 
@@ -72,19 +73,19 @@ public class _DebugCommand {
         return Command.SINGLE_SUCCESS;
     }
     private static int setEnableStaticBake(CommandContext<CommandSourceStack> context) {
-        boolean enable = BooleanArgument.getBool(context, "bool");
+        boolean enable = CommandArgument.getBool(context, "bool");
         StaticBake.ENABLED = enable;
         context.getSource().sendSuccess(() -> Component.literal("StaticBake: " + enable), false);
         return Command.SINGLE_SUCCESS;
     }
     private static int setEnableReloadTest(CommandContext<CommandSourceStack> context) {
-        boolean enable = BooleanArgument.getBool(context, "bool");
+        boolean enable = CommandArgument.getBool(context, "bool");
         DebugKey.enableReloadTest = enable;
         context.getSource().sendSuccess(() -> Component.literal("ReloadTest: " + enable), false);
         return Command.SINGLE_SUCCESS;
     }
     private static int setEnableGunItemPoseCorrection(CommandContext<CommandSourceStack> context) {
-        boolean enable = BooleanArgument.getBool(context, "bool");
+        boolean enable = CommandArgument.getBool(context, "bool");
         DebugKey.enableGunItemPoseCorrection = enable;
         context.getSource().sendSuccess(() -> Component.literal("EnableGunItemPoseCorrection: " + enable), false);
         return Command.SINGLE_SUCCESS;

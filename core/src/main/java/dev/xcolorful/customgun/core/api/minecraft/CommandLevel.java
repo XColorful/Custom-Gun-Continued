@@ -1,6 +1,7 @@
 package dev.xcolorful.customgun.core.api.minecraft;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.permissions.PermissionSet;
 
 import java.util.function.Predicate;
 
@@ -19,7 +20,7 @@ public class CommandLevel {
         return dev.xcolorful.customgun.core.api.minecraft.command.CommandLevel.hasPermission(level);
     }
 
-    public static int permission(int level) {
+    public static PermissionSet permission(int level) {
         return dev.xcolorful.customgun.core.api.minecraft.command.CommandLevel.permission(level);
     }
 }

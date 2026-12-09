@@ -1,6 +1,5 @@
 package dev.xcolorful.customgun.core.util;
 
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;

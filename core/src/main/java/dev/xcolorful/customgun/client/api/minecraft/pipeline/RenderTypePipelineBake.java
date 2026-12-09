@@ -1,6 +1,6 @@
 package dev.xcolorful.customgun.client.api.minecraft.pipeline;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.xcolorful.customgun.client.CustomGunClient;
 import dev.xcolorful.customgun.client.api.minecraft.access.IClientAccessTransformer;
 import dev.xcolorful.customgun.client.model.bake.StaticBakeCache;
@@ -49,9 +49,10 @@ public class RenderTypePipelineBake {
 
         // [26.2, 26.3)
 //        RenderPipeline modified = RenderSystem.applyPipelineModifiers(base.pipeline());
-        // [26.3, )
+        // [26.3, 26.4)
         // 26.3去掉了 RenderSystem#applyPipelineModifiers，改从私有修饰器栈取被修饰后的管线
-        RenderPipeline modified = accessTransformer.RenderSystem_getPIPELINE_MODIFIERS_apply(base.pipeline());
+        // [26.4, ) RenderType 不再暴露 pipeline()，改从 RenderSetup 的 provider 取非 OIT 管线
+        RenderPipeline modified = accessTransformer.RenderSystem_getPIPELINE_MODIFIERS_apply(accessTransformer.getRenderPipeline(base));
 
         Map<RenderPipeline, RenderType> perBase = BAKED_TYPES.get(base);
         if (perBase == null) {

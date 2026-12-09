@@ -94,7 +94,7 @@ public class ZeroingTrainerRenderer implements IEventHandler {
             alphaProgress = iLocalShooter.cgc$getRenderAimingProgress(partialTick);
         }
         if (alphaProgress <= 0) return;
-        float maxAlpha = (float) Mth.clamp(TrainerConfig.ZEROING_ZONE_TRANSPARENCY.get(), 0f, 1f);
+        float maxAlpha = (float) Math.clamp(TrainerConfig.ZEROING_ZONE_TRANSPARENCY.get(), 0f, 1f);
 
         boolean isSphereZone = TrainerConfig.SPHERE_ZEROING_ZONE.get();
         /*

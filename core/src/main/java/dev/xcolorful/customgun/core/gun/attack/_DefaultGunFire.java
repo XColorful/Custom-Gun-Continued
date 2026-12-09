@@ -125,7 +125,7 @@ public class _DefaultGunFire {
                 @Nullable Float _speed = IBulletSpeedModifier.getValue(shooterGunModifierCache, AttachmentModifierType.BULLET_SPEED);
                 float speed = _speed != null ? _speed : 1;
                 speed *= SyncConfig.PROJECTILE_SPEED_MULTIPLIER.get();
-                context.bulletSpeed = Mth.clamp((speed / 20f), 0f, Float.MAX_VALUE);
+                context.bulletSpeed = Math.clamp((speed / 20f), 0f, Float.MAX_VALUE);
             }
         }
 
@@ -180,7 +180,7 @@ public class _DefaultGunFire {
 
                 float heatCount = iGun.getHeatCount(gunItem) + heatData.getHeatPerShot();
                 float maxHeat = heatData.getMaxHeat();
-                iGun.setHeatCount(gunItem, Mth.clamp(heatCount, 0, maxHeat));
+                iGun.setHeatCount(gunItem, Math.clamp(heatCount, 0, maxHeat));
 
                 // 过热检查
                 if (heatCount >= maxHeat) {

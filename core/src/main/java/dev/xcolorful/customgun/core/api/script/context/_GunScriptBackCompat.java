@@ -46,7 +46,7 @@ public class _GunScriptBackCompat {
      * 设置本次射击的额外伤害倍率（0-256）。此方法仅在射击流程期间可用，非射击调用时没有任何意义
      */
     protected static void setShotDamageMultiplier(GunScriptApi _this, float multiplier) {
-        _this.shotDamageMultiplier =  Mth.clamp(multiplier, 0f, 256f);
+        _this.shotDamageMultiplier =  Math.clamp(multiplier, 0f, 256f);
     }
 
     /**
@@ -60,7 +60,7 @@ public class _GunScriptBackCompat {
      * 设置本次射击的额外弹速倍率（0-256）。此方法仅在射击流程期间可用，非射击调用时没有任何意义
      */
     protected static void setProjectileSpeedMultiplier(GunScriptApi _this, float multiplier) {
-        _this.projectileSpeedMultiplier = Mth.clamp(multiplier, 0f, 256f);
+        _this.projectileSpeedMultiplier = Math.clamp(multiplier, 0f, 256f);
     }
 
     /**
@@ -72,7 +72,7 @@ public class _GunScriptBackCompat {
 
     @Deprecated
     static float clampMultiplier(float multiplier) {
-        return Mth.clamp(multiplier, 0f, 256f);
+        return Math.clamp(multiplier, 0f, 256f);
     }
 
     /**

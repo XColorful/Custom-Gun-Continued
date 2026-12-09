@@ -114,7 +114,7 @@ public class _ProjectileHit {
 
             @Nullable DamageSource bulletDamage;
             @Nullable DamageSource pierceDamage;
-            float armorIgnorePercent = Mth.clamp(iGunProjectile.getArmorIgnorePercent(gunProjectile), 0.0f, 1.0f);
+            float armorIgnorePercent = Math.clamp(iGunProjectile.getArmorIgnorePercent(gunProjectile), 0.0f, 1.0f);
 
             if ( // 普通伤害
                     // 没被移除

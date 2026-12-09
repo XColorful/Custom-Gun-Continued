@@ -107,6 +107,6 @@ public final class LivingShooterSprint extends LivingShooterAspect {
 
         GunData gunData = gunIndexInstance.getGunData();
         float gunSprintSwitchTime = gunData.getSprintSwitchTime();
-        this.shooterProperty.sprintTimeS = Mth.clamp(sprintTimeS, 0, gunSprintSwitchTime);
+        this.shooterProperty.sprintTimeS = Math.clamp(sprintTimeS, 0, gunSprintSwitchTime);
     }
 }

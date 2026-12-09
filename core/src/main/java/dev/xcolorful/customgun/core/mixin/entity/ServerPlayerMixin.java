@@ -58,7 +58,7 @@ public class ServerPlayerMixin implements IEntityHitboxHistory, IShooterLatency 
         }
 
         int maxSave = Mth.floor(OtherConfig.SERVER_HITBOX_LATENCY_MAX_SAVE_MS.get() / 1000.0 * 20.0 + 0.5);
-        maxSave = Mth.clamp(maxSave, 0, cgc$HISTORY_CAPACITY);
+        maxSave = Math.clamp(maxSave, 0, cgc$HISTORY_CAPACITY);
 
         if (this.cgc$historySize > maxSave) {
             this.cgc$historySize = maxSave;

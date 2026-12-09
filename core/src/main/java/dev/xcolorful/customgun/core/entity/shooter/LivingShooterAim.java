@@ -117,7 +117,7 @@ public final class LivingShooterAim extends LivingShooterAspect {
     private void _aimProgressCalculate(boolean isAiming,
                                        float alphaProgress, long currentTimeMillis) {
         float aimProgress = this.shooterProperty.aimingProgress + (isAiming ? alphaProgress : -alphaProgress);
-        this.shooterProperty.aimingProgress = Mth.clamp(aimProgress, 0, 1f);
+        this.shooterProperty.aimingProgress = Math.clamp(aimProgress, 0, 1f);
 
         this.shooterProperty.aimingTimestamp = currentTimeMillis;
     }

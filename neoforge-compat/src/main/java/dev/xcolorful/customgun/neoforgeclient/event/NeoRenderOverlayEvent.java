@@ -3,6 +3,7 @@ package dev.xcolorful.customgun.neoforgeclient.event;
 import dev.xcolorful.customgun.client.api.event.IRenderOverlayEvent;
 import dev.xcolorful.customgun.core.api.event.EventType;
 import dev.xcolorful.customgun.neoforge.event.NeoEvent;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
@@ -35,7 +36,8 @@ public class NeoRenderOverlayEvent extends NeoEvent implements IRenderOverlayEve
 
     @Override
     public float getPartialTick() {
-        return renderGuiEvent.getPartialTick().getGameTimeDeltaPartialTick(true);
+        // [26.4, ) 事件不再携带 partialTick，改为从 DeltaTracker 取
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
     }
 
     @Override

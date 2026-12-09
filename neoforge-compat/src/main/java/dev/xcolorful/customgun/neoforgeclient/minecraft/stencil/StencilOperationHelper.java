@@ -1,29 +1,29 @@
 package dev.xcolorful.customgun.neoforgeclient.minecraft.stencil;
 
+import com.mojang.renderpearl.api.pipeline.StencilTest;
 import dev.xcolorful.customgun.client.api.minecraft.stencil.StencilOperation;
 
 public class StencilOperationHelper {
 
-    public static StencilOperation convert(net.neoforged.neoforge.client.stencil.StencilOperation stencilOperation) {
+    public static StencilOperation convert(StencilTest.Op stencilOperation) {
         return switch (stencilOperation) {
             case KEEP -> StencilOperation.KEEP;
             case ZERO -> StencilOperation.ZERO;
             case REPLACE -> StencilOperation.REPLACE;
-            case INCR -> StencilOperation.INCR;
-            case DECR -> StencilOperation.DECR;
+            case INCREMENT_CLAMP, INCREMENT_WRAP -> StencilOperation.INCR;
+            case DECREEMENT_CLAMP, DECREMENT_WRAP -> StencilOperation.DECR;
             case INVERT -> StencilOperation.INVERT;
-            default -> StencilOperation.KEEP;
         };
     }
 
-    public static net.neoforged.neoforge.client.stencil.StencilOperation convert(StencilOperation stencilOperation) {
+    public static StencilTest.Op convert(StencilOperation stencilOperation) {
         return switch (stencilOperation) {
-            case ZERO -> net.neoforged.neoforge.client.stencil.StencilOperation.ZERO;
-            case INVERT -> net.neoforged.neoforge.client.stencil.StencilOperation.INVERT;
-            case KEEP -> net.neoforged.neoforge.client.stencil.StencilOperation.KEEP;
-            case REPLACE -> net.neoforged.neoforge.client.stencil.StencilOperation.REPLACE;
-            case INCR -> net.neoforged.neoforge.client.stencil.StencilOperation.INCR;
-            case DECR -> net.neoforged.neoforge.client.stencil.StencilOperation.DECR;
+            case ZERO -> StencilTest.Op.ZERO;
+            case INVERT -> StencilTest.Op.INVERT;
+            case KEEP -> StencilTest.Op.KEEP;
+            case REPLACE -> StencilTest.Op.REPLACE;
+            case INCR -> StencilTest.Op.INCREMENT_CLAMP;
+            case DECR -> StencilTest.Op.DECREEMENT_CLAMP;
         };
     }
 }

@@ -1,7 +1,7 @@
 package dev.xcolorful.customgun.neoforgeclient.minecraft.access;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.xcolorful.customgun.client.CustomGunClient;
 import dev.xcolorful.customgun.client.api.minecraft.access.IClientAccessTransformer;
 import net.minecraft.client.Minecraft;
@@ -79,8 +79,12 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
         // [1.20.6, 1.21.11)
 //        return ((RenderType.CompositeRenderType) renderType).renderPipeline;
 
-        // [1.21.11, )
-        return renderType.pipeline();
+        // [1.21.11, 26.4)
+//        return renderType.pipeline();
+
+        // [26.4, )
+        // 管线改为按 OitStage 选择的 provider：非 OIT 阶段（stage == null）即原 RenderType#pipeline()
+        return renderType.state.pipelineProvider.apply(null);
     }
 
     @Override public @NotNull Map<String, Object>
@@ -125,9 +129,10 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
         /*
         26.3 的 RenderSetup 是不可变类：OutputTarget 被 OitPipelineSet 取代
         多出 outlineTextureName / forceSolidModelPhase，构造参数顺序也随之调整
+        26.4：OitPipelineSet 换成按 OitStage 选择的 pipelineProvider，只替换非 OIT 阶段，其余阶段沿用原 provider
          */
-        return new RenderSetup(renderPipeline,
-                renderSetup.oitPipelineSet,
+        return new RenderSetup(
+                stage -> stage == null ? renderPipeline : renderSetup.pipelineProvider.apply(stage),
                 renderSetup.textures,
                 renderSetup.useLightmap,
                 renderSetup.useOverlay,

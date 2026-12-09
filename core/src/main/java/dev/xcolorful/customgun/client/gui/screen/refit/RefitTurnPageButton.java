@@ -22,9 +22,7 @@ public class RefitTurnPageButton extends Button {
 
     // --------AbstractButton--------
 
-    public void _renderContent(@NotNull GuiGraphicsExtractor graphics,
-                               int pMouseX, int pMouseY,
-                               float pPartialTick) {
+    public void _renderContent(@NotNull GuiGraphicsExtractor graphics) {
         ClientRenderHelper.GL._disableDepthTest();
         ClientRenderHelper.GL._enableBlend(); {
             CustomTexture texture = CustomTexture.TURN_PAGE;
@@ -34,7 +32,7 @@ public class RefitTurnPageButton extends Button {
             int width = this.width;
             int height = this.height;
 
-            int uOffset = this.isHoveredOrFocused() ? texture.getWidth() / 2 : 0;
+            int uOffset = this.isHovered() || this.isFocused() ? texture.getWidth() / 2 : 0;
             int vOffset = this.isPreviousPage ? 0 : texture.getHeight() / 2;
             int uWidth = texture.getWidth() / 2;
             int vHeight = texture.getHeight() / 2;
@@ -55,9 +53,7 @@ public class RefitTurnPageButton extends Button {
     // 其他类可直接Ctrl CV
 
     @Override
-    public void extractContents(@NotNull GuiGraphicsExtractor graphics,
-                             int pMouseX, int pMouseY,
-                             float pPartialTick) {
-        this._renderContent(graphics, pMouseX, pMouseY, pPartialTick);
+    public void extractContents(@NotNull GuiGraphicsExtractor graphics) {
+        this._renderContent(graphics);
     }
 }

@@ -291,7 +291,7 @@ public interface GunDataAccessor extends IGunDataAccess {
     }
     @Override
     default void setDummyAmmoCount(ItemStack gunItem, int amount) {
-        if (this.hasDummyAmmoLimit(gunItem)) NBTUtils.setInt(gunItem, GunProperty.DUMMY_AMMO.getTagName(), Mth.clamp(amount, 0, this.getDummyAmmoLimit(gunItem)));
+        if (this.hasDummyAmmoLimit(gunItem)) NBTUtils.setInt(gunItem, GunProperty.DUMMY_AMMO.getTagName(), Math.clamp(amount, 0, this.getDummyAmmoLimit(gunItem)));
         else NBTUtils.setInt(gunItem, GunProperty.DUMMY_AMMO.getTagName(), Math.max(0, amount));
     }
     @Override

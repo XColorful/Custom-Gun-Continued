@@ -3,9 +3,6 @@ package dev.xcolorful.customgun.core.command.sub;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import dev.xcolorful.customgun.CustomGun;
@@ -26,6 +23,9 @@ import dev.xcolorful.customgun.core.resource.data.data.GunData;
 import dev.xcolorful.customgun.core.resource.data.index.GunIndex;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -54,14 +54,14 @@ public class DebugCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         return Commands.literal(DEBUG)
                 .then(Commands.literal("testIO")
-                        .then(Commands.argument("lenient", BoolArgumentType.bool())
+                        .then(Commands.argument("lenient", BooleanArgument.bool())
                                 .executes(DebugCommand::testIO)))
                 .then(Commands.literal("testGunData")
-                        .then(Commands.argument("rl", StringArgumentType.string())
+                        .then(Commands.argument("rl", StringArgument.string())
                                 .executes(DebugCommand::testGunData)))
                 .then(Commands.literal("testAllData")
-                        .then(Commands.argument("indent", IntegerArgumentType.integer())
-                                .then(Commands.argument("path", StringArgumentType.string())
+                        .then(Commands.argument("indent", IntegerArgument.integer())
+                                .then(Commands.argument("path", StringArgument.string())
                                         .executes(DebugCommand::testAllData))))
                 .then(Commands.literal("mixinTest")
                         .then(Commands.literal("ILivingShooter")
@@ -75,14 +75,14 @@ public class DebugCommand {
                 .then(Commands.literal("showMagAmmo")
                         .executes(DebugCommand::showMagAmmo))
                 .then(Commands.literal("setMagAmmo")
-                        .then(Commands.argument("ammo", IntegerArgumentType.integer(0))
+                        .then(Commands.argument("ammo", IntegerArgument.integer(0))
                                 .executes(DebugCommand::setMagAmmo)))
-                .then(Commands.argument(ENABLE, BoolArgumentType.bool())
+                .then(Commands.argument(ENABLE, BooleanArgument.bool())
                         .executes(DebugCommand::setValue));
     }
 
     private static int setValue(CommandContext<CommandSourceStack> context) {
-        DEBUG_VALUE = BoolArgumentType.getBool(context, ENABLE);
+        DEBUG_VALUE = BooleanArgument.getBool(context, ENABLE);
         if (context.getSource().getEntity() instanceof ServerPlayer serverPlayer) {
             if (DEBUG_VALUE) {
                 serverPlayer.sendSystemMessage(Component.literal("TacZ Debug Mode is Turn On"));
@@ -96,7 +96,7 @@ public class DebugCommand {
     public static final String TEST_INPUT = "./test_input.json";
     public static final String TEST_OUTPUT = "./test_output.json";
     private static int testIO(CommandContext<CommandSourceStack> context) {
-        doTestIO(context.getSource(), BoolArgumentType.getBool(context, "lenient"));
+        doTestIO(context.getSource(), BooleanArgument.getBool(context, "lenient"));
         return Command.SINGLE_SUCCESS;
     }
     private static void doTestIO(CommandSourceStack source, boolean lenient) {
@@ -127,7 +127,7 @@ public class DebugCommand {
         }
     }
     private static int testGunData(CommandContext<CommandSourceStack> context) {
-        doTestGunData(context.getSource(), StringArgumentType.getString(context, "rl"));
+        doTestGunData(context.getSource(), StringArgument.getString(context, "rl"));
         return Command.SINGLE_SUCCESS;
     }
     private static void doTestGunData(CommandSourceStack source, String rlString) {
@@ -167,12 +167,12 @@ public class DebugCommand {
      * ./{path}/assets/{namespace}/
      */
     private static int testAllData(CommandContext<CommandSourceStack> context) {
-        String path = StringArgumentType.getString(context, "path");
+        String path = StringArgument.getString(context, "path");
         _AllDataManager allManager = _AllDataManager.getCurrent();
         if (allManager != null) {
             CommandSourceStack source = context.getSource();
             try {
-                String indent = "\t".repeat(Math.max(0, IntegerArgumentType.getInteger(context, "indent")));
+                String indent = "\t".repeat(Math.max(0, IntegerArgument.getInteger(context, "indent")));
                 testManager(indent, path, allManager.gunpackMetaManager);
                 testManager(indent, path, allManager.gunDataManager);
                 testManager(indent, path, allManager.attachmentDataManager);
@@ -321,7 +321,7 @@ public class DebugCommand {
             int magAmmoCount = iGun.getMagAmmoCount(gunItem);
             component.append(String.format(" %s %s/%s", barrelAmmoCount, magAmmoCount, magAmmoLimit));
 
-            int ammo = IntegerArgumentType.getInteger(context, "ammo");
+            int ammo = IntegerArgument.getInteger(context, "ammo");
             iGun.setMagAmmoCount(gunItem, ammo);
             magAmmoCount = iGun.getMagAmmoCount(gunItem);
             component.append(String.format(" -> %s/%s", magAmmoCount, magAmmoLimit));

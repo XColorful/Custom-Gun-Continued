@@ -47,7 +47,12 @@ public class ClientSetup {
         /*
         可以让第一次用模板的时候不会出现一帧黑屏
         也可能增加一些对其他模组兼容性
+
+        [26.4, ) TODO: 26.4 的 RenderPassLayouts 固定要求 D32_FLOAT，
+        主目标开模板后会变成 D32_FLOAT_S8_UINT，原版主通道 createRenderPass 直接抛格式不匹配。
+        在不改动原版/其他模组渲染行为的前提下无法给主通道加模板附件，先关闭；
+        瞄具遮罩（模板窗口）暂时失效，待 CGC 内部另行实现遮罩
          */
-        config.enableStencil();
+//        config.enableStencil();
     }
 }

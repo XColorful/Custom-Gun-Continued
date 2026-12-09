@@ -509,8 +509,10 @@ public class ClientRenderHelper {
             // [1.21.6, 26.2)
 //            GlStateManager._enableBlend();
 
-            // [26.2, )
-            if (_isOpenGlBackend()) GlStateManager._enableBlend(0);
+            // [26.2, 26.4)
+//            if (_isOpenGlBackend()) GlStateManager._enableBlend(0);
+
+            // [26.4, ) 混合函数由管线携带，不再有全局开关
         }
         public static void _disableBlend() {
             // [1.20.1, 1.21.6)
@@ -519,8 +521,10 @@ public class ClientRenderHelper {
             // [1.21.6, 26.2)
 //            GlStateManager._disableBlend();
 
-            // [26.2, )
-            if (_isOpenGlBackend()) GlStateManager._disableBlend(0);
+            // [26.2, 26.4)
+//            if (_isOpenGlBackend()) GlStateManager._disableBlend(0);
+
+            // [26.4, ) 混合函数由管线携带，不再有全局开关
         }
 
         /**

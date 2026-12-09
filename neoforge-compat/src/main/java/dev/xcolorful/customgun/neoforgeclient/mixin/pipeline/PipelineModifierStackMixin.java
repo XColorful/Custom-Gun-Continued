@@ -1,6 +1,6 @@
 package dev.xcolorful.customgun.neoforgeclient.mixin.pipeline;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.xcolorful.customgun.neoforgeclient.minecraft.stencil.NeoStencilOperator;
 import net.neoforged.neoforge.client.pipeline.PipelineModifierStack;
 import org.jetbrains.annotations.ApiStatus;

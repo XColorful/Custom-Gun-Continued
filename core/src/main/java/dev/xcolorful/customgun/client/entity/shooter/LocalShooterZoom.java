@@ -15,10 +15,10 @@ import dev.xcolorful.customgun.core.network.message.shooter.C2SMessageShooterZoo
 import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
 import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
 import dev.xcolorful.customgun.core.resource.instance.data.AttachmentIndexInstance;
+import dev.xcolorful.customgun.core.util.Mth;
 import dev.xcolorful.customgun.core.util.SendUtils;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 

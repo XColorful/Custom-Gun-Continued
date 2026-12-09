@@ -72,9 +72,9 @@ public class GunRefitScreen extends NoBackgroundScreen implements IGunRefitScree
     public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
         // [26.4, ) 不再传鼠标位置与帧时间，改从 graphics 取
         super.extractRenderState(graphics);
-
         int mouseX = graphics.mouseX();
         int mouseY = graphics.mouseY();
+
         for (GuiEventListener child : this.children()) {
             if (child instanceof IStackTooltip guiComponent) {
                 guiComponent.renderTooltip(stack -> ClientGuiUtils.Graphics.drawTooltip(graphics, font, mouseX, mouseY, stack));

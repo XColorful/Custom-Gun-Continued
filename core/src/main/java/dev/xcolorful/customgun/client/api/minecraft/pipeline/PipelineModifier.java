@@ -44,6 +44,7 @@ public enum PipelineModifier implements ResourceTag.RegistryTag {
                        */
                        builder.withColorTargetState(i, new ColorTargetState(
                                Optional.empty(),
+//                               colorTarget.format(), // [26.2, 26.4)
                                // 26.4 起 ColorTargetState 不再携带像素格式（由 RenderPassLayout 决定）
                                ColorTargetState.WRITE_NONE));
                    }

@@ -51,6 +51,7 @@ public class RenderTypePipelineBake {
 //        RenderPipeline modified = RenderSystem.applyPipelineModifiers(base.pipeline());
         // [26.3, 26.4)
         // 26.3去掉了 RenderSystem#applyPipelineModifiers，改从私有修饰器栈取被修饰后的管线
+//        RenderPipeline modified = accessTransformer.RenderSystem_getPIPELINE_MODIFIERS_apply(base.pipeline());
         // [26.4, ) RenderType 不再暴露 pipeline()，改从 RenderSetup 的 provider 取非 OIT 管线
         RenderPipeline modified = accessTransformer.RenderSystem_getPIPELINE_MODIFIERS_apply(accessTransformer.getRenderPipeline(base));
 

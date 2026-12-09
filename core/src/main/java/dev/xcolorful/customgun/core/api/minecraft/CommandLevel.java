@@ -1,12 +1,6 @@
 package dev.xcolorful.customgun.core.api.minecraft;
 
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.server.permissions.LevelBasedPermissionSet;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionCheck;
-import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.server.permissions.PermissionProviderCheck;
-import net.minecraft.server.permissions.PermissionSet;
 
 /**
  * 历史遗留的原因，这个位置留一个代理类

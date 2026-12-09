@@ -3,7 +3,7 @@ package dev.xcolorful.customgun.forge.event;
 import dev.xcolorful.customgun.core.api.common.McLogicalSide;
 import dev.xcolorful.customgun.core.api.event.EventType;
 import dev.xcolorful.customgun.core.api.event.IEntityJoinLevelEvent;
-import dev.xcolorful.customgun.core.api.minecraft.CommandLevel;
+import dev.xcolorful.customgun.core.api.minecraft.command.CommandLevel;
 import dev.xcolorful.customgun.core.util.CommandUtils;
 import dev.xcolorful.customgun.forge.CustomGunForge;
 import net.minecraft.commands.CommandSource;

@@ -22,10 +22,11 @@ public class Mth {
      * </ul>
      */
     public static int clamp(int value, int min, int max) {
+        // [1.20.1, 26.4)
+        return net.minecraft.util.Mth.clamp(value, min, max);
+
         // [26.4, )
 //        return Math.clamp(value, min, max);
-
-        return net.minecraft.util.Mth.clamp(value, min, max);
     }
 
     /**
@@ -36,10 +37,11 @@ public class Mth {
      * </ul>
      */
     public static float clamp(float value, float min, float max) {
+        // [1.20.1, 26.4)
+        return net.minecraft.util.Mth.clamp(value, min, max);
+
         // [26.4, )
 //        return Math.clamp(value, min, max);
-
-        return net.minecraft.util.Mth.clamp(value, min, max);
     }
 
     /**
@@ -50,30 +52,33 @@ public class Mth {
      * </ul>
      */
     public static double clamp(double value, double min, double max) {
+        // [1.20.1, 26.4)
+        return net.minecraft.util.Mth.clamp(value, min, max);
+
         // [26.4, )
 //        return Math.clamp(value, min, max);
-
-        return net.minecraft.util.Mth.clamp(value, min, max);
     }
 
     public static float sin(float i) {
         return net.minecraft.util.Mth.sin(i);
     }
     public static float sin(double i) {
-        // [26.4, )
-//        return net.minecraft.util.Mth.sin(i);
-
+        // [1.20.1, 1.21.11)
         return net.minecraft.util.Mth.sin((float) i);
+
+        // [1.21.11, )
+//        return net.minecraft.util.Mth.sin(i);
     }
 
     public static float cos(float i) {
         return net.minecraft.util.Mth.cos(i);
     }
     public static float cos(double i) {
-        // [26.4, )
-//        return net.minecraft.util.Mth.cos(i);
-
+        // [1.20.1, 1.21.11)
         return net.minecraft.util.Mth.cos((float) i);
+
+        // [1.21.11, )
+//        return net.minecraft.util.Mth.cos(i);
     }
 
     public static float sqrt(float x) {

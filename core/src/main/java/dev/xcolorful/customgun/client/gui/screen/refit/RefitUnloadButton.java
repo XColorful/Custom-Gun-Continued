@@ -32,7 +32,7 @@ public class RefitUnloadButton extends Button {
             int width = this.width;
             int height = this.height;
 
-            int uOffset = this.isHoveredOrFocused() ? texture.getWidth() / 2 : 0;
+            int uOffset = ClientGuiUtils.Widget.isHoveredOrFocused(this) ? texture.getWidth() / 2 : 0;
             int vOffset = 0;
             int uWidth = texture.getWidth() / 2;
             int vHeight = texture.getHeight();

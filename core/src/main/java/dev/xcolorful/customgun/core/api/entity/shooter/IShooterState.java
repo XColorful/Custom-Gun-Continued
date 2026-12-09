@@ -4,7 +4,7 @@ import dev.xcolorful.customgun.core.api.entity.IEntityHitboxHistory;
 import dev.xcolorful.customgun.core.api.entity.ShootState;
 import dev.xcolorful.customgun.core.api.entity.hitbox.IEntityHitboxHistoryGetter;
 import dev.xcolorful.customgun.core.api.item.IAmmo;
-import net.minecraft.util.Mth;
+import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;

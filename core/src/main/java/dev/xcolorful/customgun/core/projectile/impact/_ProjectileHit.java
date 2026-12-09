@@ -22,9 +22,9 @@ import dev.xcolorful.customgun.core.network.message.projectile.S2CMessageProject
 import dev.xcolorful.customgun.core.network.message.projectile.S2CMessageProjectileKill;
 import dev.xcolorful.customgun.core.resource.data.data.gun.bullet.damage._DistanceDamageData;
 import dev.xcolorful.customgun.core.util.EntityUtils;
+import dev.xcolorful.customgun.core.util.Mth;
 import dev.xcolorful.customgun.core.util.SendUtils;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;

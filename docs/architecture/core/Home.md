@@ -225,6 +225,7 @@
 - ItemStackUtils：`ItemStack`相关兼容封装
 - JsonUtils：JSON 序列化封装
 - MathUtil：数学工具
+- Mth：`net.minecraft.util.Mth`（26.4移除了部分方法）相关兼容封装
 - NBTUtils：NBT 统一封装
 	- 必须使用此处而非直接调用 Minecraft `CompoundTag` API，以保持兼容性
 - NetworkUtils：`FriendlyByteBuf`相关兼容封装
@@ -464,6 +465,7 @@ Module division based on the `dev.xcolorful.customgun.core` top-level package
 - ItemStackUtils: Compatibility wrappers for `ItemStack`
 - JsonUtils: JSON serialization wrapper
 - MathUtil: Math utilities
+- Mth: Compatibility wrappers for `net.minecraft.util.Mth` (some methods removed in 26.4)
 - NBTUtils: Unified NBT wrapper
 	- Must be used instead of directly calling Minecraft `CompoundTag` APIs to preserve compatibility
 - NetworkUtils: Compatibility wrappers for `FriendlyByteBuf`

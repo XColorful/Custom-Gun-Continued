@@ -26,6 +26,12 @@ public record TableIngredient(Ingredient ingredient, int count) {
         return tableIngredients;
     }
 
+    /**
+     * <ul>
+     *     <li>26.4 起 {@code Ingredient.of()} 与空 {@link Ingredient} 都被移除（构造器拒绝空 HolderSet）</li>
+     *     <li>若既没有 item 也没有 tag，则抛错 {@link IllegalStateException}，由 {@link TableRecipeSerializer#_fromJson} 记录并跳过该配方，不再静默生成不可合成的空材料</li>
+     * </ul>
+     */
     public static Ingredient fromPojo(_IngredientFilterData pojo) {
         var itemFilterLocation = pojo.getItemFilterLocation();
         var tagFilterLocation = pojo.getTagFilterLocation();
@@ -41,8 +47,6 @@ public record TableIngredient(Ingredient ingredient, int count) {
             return IngredientUtils.of(TagKey.create(Registries.ITEM, tagFilterLocation));
         }
 
-        // 26.4 起 Ingredient.of() 与空 Ingredient 都被移除（构造器拒绝空 HolderSet），
-        // 走到这里说明数据既没有 item 也没有 tag；抛错由 TableRecipeSerializer 记录并跳过该配方，不再静默生成不可合成的空材料
         throw new IllegalStateException("TableIngredient: ingredient filter has neither item nor tag");
     }
 }

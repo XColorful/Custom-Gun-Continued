@@ -33,7 +33,7 @@ public class InventoryAttachmentSlot extends Button implements IStackTooltip {
         ClientRenderHelper.GL._disableDepthTest();
         ClientRenderHelper.GL._enableBlend(); {
             { // 渲染外框
-                CustomTexture texture = this.isHovered() || this.isFocused() ? CustomTexture.SLOT_SELECTED : CustomTexture.SLOT;
+                CustomTexture texture = ClientGuiUtils.Widget.isHoveredOrFocused(this) ? CustomTexture.SLOT_SELECTED : CustomTexture.SLOT;
 
                 int startX = this.getX();
                 int startY = this.getY();
@@ -71,7 +71,7 @@ public class InventoryAttachmentSlot extends Button implements IStackTooltip {
     @Override
     public void renderTooltip(Consumer<ItemStack> consumer) {
         // 没聚焦或选中
-        if (!(this.isHovered() || this.isFocused())) return;
+        if (!ClientGuiUtils.Widget.isHoveredOrFocused(this)) return;
 
         if (this.slotIndex < 0 || this.slotIndex >= this.inventory.getContainerSize()) {
             return;

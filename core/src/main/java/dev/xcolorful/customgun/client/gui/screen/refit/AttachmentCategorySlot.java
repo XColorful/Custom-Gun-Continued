@@ -70,7 +70,7 @@ public class AttachmentCategorySlot extends Button implements IStackTooltip {
 
     public void _renderContent(@NotNull GuiGraphicsExtractor graphics) {
         // 悬浮显示文本
-        if (this.isHovered() || this.isFocused()) {
+        if (ClientGuiUtils.Widget.isHoveredOrFocused(this)) {
             Font font = Minecraft.getInstance().font;
             int xOffset = this.getX() + this.getWidth() / 2;
             int yOffset = this.getY() + 20;
@@ -93,7 +93,7 @@ public class AttachmentCategorySlot extends Button implements IStackTooltip {
         ClientRenderHelper.GL._disableDepthTest();
         ClientRenderHelper.GL._enableBlend(); {
             { // 渲染外框
-                CustomTexture texture = this.isSelected || this.isHovered() || this.isFocused() ? CustomTexture.SLOT_SELECTED : CustomTexture.SLOT;
+                CustomTexture texture = ClientGuiUtils.Widget.isHoveredOrFocused(this) ? CustomTexture.SLOT_SELECTED : CustomTexture.SLOT;
 
                 int startX = this.getX();
                 int startY = this.getY();
@@ -176,7 +176,7 @@ public class AttachmentCategorySlot extends Button implements IStackTooltip {
 
     @Override
     public void renderTooltip(Consumer<ItemStack> consumer) {
-        if (!(this.isHovered() || this.isFocused())) return;
+        if (!ClientGuiUtils.Widget.isHoveredOrFocused(this)) return;
 
         if (this.attachmentItem.isEmpty()) return;
 

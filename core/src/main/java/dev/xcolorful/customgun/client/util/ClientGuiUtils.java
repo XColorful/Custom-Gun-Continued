@@ -6,11 +6,12 @@ import dev.xcolorful.customgun.client.api.minecraft.texture.CustomTexture;
 import dev.xcolorful.customgun.core.util.ColorUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -77,6 +78,16 @@ public class ClientGuiUtils {
                 uWidth, vHeight,
                 customTexture.getWidth(), customTexture.getHeight());
 
+    }
+
+    public static class Widget {
+
+        /**
+         * 26.4 移除了 {@code AbstractWidget#isHoveredOrFocused}，改为直接调用
+         */
+        public static boolean isHoveredOrFocused(AbstractWidget widget) {
+            return widget.isHovered() || widget.isFocused();
+        }
     }
 
     public static class Graphics {

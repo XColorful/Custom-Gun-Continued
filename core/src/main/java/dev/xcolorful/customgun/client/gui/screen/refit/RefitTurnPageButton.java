@@ -32,7 +32,7 @@ public class RefitTurnPageButton extends Button {
             int width = this.width;
             int height = this.height;
 
-            int uOffset = this.isHovered() || this.isFocused() ? texture.getWidth() / 2 : 0;
+            int uOffset = ClientGuiUtils.Widget.isHoveredOrFocused(this) ? texture.getWidth() / 2 : 0;
             int vOffset = this.isPreviousPage ? 0 : texture.getHeight() / 2;
             int uWidth = texture.getWidth() / 2;
             int vHeight = texture.getHeight() / 2;

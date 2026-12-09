@@ -7,7 +7,6 @@ import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.api.item.IAnimateGeoItem;
 import dev.xcolorful.customgun.client.api.renderer.item.IAnimateGeoItemRenderer;
 import dev.xcolorful.customgun.client.input.player.DebugKey;
-import dev.xcolorful.customgun.client.mixin.renderer.GunItemPoseCorrection;
 import dev.xcolorful.customgun.client.model.bake.StaticBake;
 import dev.xcolorful.customgun.core.api.minecraft.command.CommandArgument;
 import dev.xcolorful.customgun.core.init.registry.ModItems;

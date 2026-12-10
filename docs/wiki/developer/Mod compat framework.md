@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组兼容框架
-> wiki version: `26.12.41.1`.6
+> wiki version: `26.12.41.1`.7
 
 ## 设计意图
 
@@ -182,8 +182,21 @@ protected static void render(...) {
 - 在推进 Minecraft 版本时，主模组仓库**不负责更新注入点接口**
 - 当主模组进行重构并与注入点发生冲突时，**不负责研究如何修改**该注入点
 
+### 牢记要点
+
+CGC 不保证钩子类的继续存在：
+- 并不意味着更新时一定会立即删除
+- **扩展模组后续仍然能再提 PR**
+
+当一个注入点被多个扩展模组使用时：
+- **该协作也同时参与了对 CGC 的改进**
+- CGC 更有机会意识到应将其重新设计为更好的“正规渠道”
+
+若扩展模组作者不再更新：
+- CGC 不会替你回答“如何在 26.4 NeoForge 加载一个 1.20.1 Forge 模组”
+
 # English
-> wiki version: `26.12.41.1`.6
+> wiki version: `26.12.41.1`.7
 
 ## Design Intent
 
@@ -364,3 +377,16 @@ Submitted PRs are subject to the following limitations:
 - By default, **introducing additional Gradle dependencies into the main mod repository is strictly prohibited**.
 - When bumping the Minecraft version, the main mod repository **is not responsible for updating the injection point interfaces**.
 - When refactoring of the main mod conflicts with the injection points, **no responsibility is taken for researching how to modify or adapt** them.
+
+### Key Points to Remember
+
+CGC does not guarantee that hook classes will continue to exist:
+- This does not mean they will necessarily be deleted immediately upon an update.
+- **Extension mods can still submit PRs later.**
+
+When an injection point is used by multiple extension mods:
+- **This collaboration also contributes to improving CGC.**
+- CGC has a better chance to realize that it should be redesigned into a better "official channel."
+
+If the extension mod author stops updating it:
+- CGC will not answer on your behalf: "How do I load a 1.20.1 Forge mod on 26.4 NeoForge?"

@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组时间线
-> wiki 版本：`26.12.41.1`.1
+> wiki 版本：`26.12.41.1`.3
 
 ## 时间线节点
 
@@ -37,7 +37,7 @@
 - 2026-11-18：Custom Gun Continued 26.11.36 发布 [GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.11.36)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/9669849)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.11.36)，支持 1.20.1-26.3，测试场景下第一人称关光影时渲染性能为 TaCZ 1.2.0 的约 3.92 倍
 - 2026-11-17（该时间无权威证明）：Custom Gun Continued [b5b56ee3](https://github.com/XColorful/Custom-Gun-Continued/commit/b5b56ee3b17e9d168a5c3c80cba06fd441886bde) 研究 Accelerated Rendering 仓库，发现内置的适配并不是 TaCZ 使用的 MCModderAnchor/SimpleBedrockModel，第一人称关光影无优化的同时存在源码可见的每帧固定成本
 - 2026-11-17：Custom Gun Continued 合并分支 [#97](https://github.com/XColorful/Custom-Gun-Continued/pull/97)，标记 26.3 渲染重构已实现
-- 2026-11-17：Custom Gun Continued [1b7bd8b9](https://github.com/XColorful/Custom-Gun-Continued/commit/1b7bd8b93f9365655f5dc0ac75ee27b58582ffa9) 架构决策，由于 1.20.1-26.1.2 与 26.2+ 延迟渲染体系差异过大，各自维护
+- 2026-11-17（该时间无权威证明）：Custom Gun Continued [1b7bd8b9](https://github.com/XColorful/Custom-Gun-Continued/commit/1b7bd8b93f9365655f5dc0ac75ee27b58582ffa9) 架构决策，由于 1.20.1-26.1.2 与 26.2+ 延迟渲染体系差异过大，各自维护
 - 2026-11-14：Custom Gun Continued 合并渲染重构 [#96](https://github.com/XColorful/Custom-Gun-Continued/pull/96) 至主分支`core1.20.1`
 - 2026-11-11：Custom Gun Continued 合并渲染开销分析 [#89](https://github.com/XColorful/Custom-Gun-Continued/pull/89)，测量数据指出 Accelerated Rendering 并未提升第一人称关光影场景下渲染性能，且存在不明原因的负优化；由 [#791](https://github.com/MCModderAnchor/TACZ/issues/791) 指出 TaCZ 1.2.0 至少有一处代码出处于资源隔离缺少审计，否决“照抄即安全”
 - 2026-11-09：Custom Gun Continued [#87](https://github.com/XColorful/Custom-Gun-Continued/issues/87) 开始着手解决渲染性能问题
@@ -214,7 +214,7 @@ OpenYSM，一把火，烧尽了幻想
 **王侯将相宁有种乎！**
 
 # English
-> wiki version: `26.12.41.1`.2
+> wiki version: `26.12.41.1`.3
 
 ## Timeline Milestones
 
@@ -250,7 +250,7 @@ Key milestones worth knowing to get the full picture of Custom Gun Continued:
 - 2026-11-18: Custom Gun Continued 26.11.36 is released on [GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.11.36)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/9669849)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.11.36), supporting 1.20.1–26.3, delivering roughly 3.92x the first-person rendering performance of TaCZ 1.2.0 in test scenes with shaders off.
 - 2026-11-17 (unverified timestamp): Custom Gun Continued [b5b56ee3](https://github.com/XColorful/Custom-Gun-Continued/commit/b5b56ee3b17e9d168a5c3c80cba06fd441886bde) inspects the Accelerated Rendering repository and finds that its built-in compatibility doesn't cover MCModderAnchor/SimpleBedrockModel used by TaCZ, offering no speedup in first-person with shaders disabled while carrying a visible per-frame fixed cost in source code.
 - 2026-11-17: Custom Gun Continued merges branch [#97](https://github.com/XColorful/Custom-Gun-Continued/pull/97), marking the 26.3 rendering refactor as implemented.
-- 2026-11-17: Custom Gun Continued [1b7bd8b9](https://github.com/XColorful/Custom-Gun-Continued/commit/1b7bd8b93f9365655f5dc0ac75ee27b58582ffa9) records an architectural decision: because 1.20.1–26.1.2 and 26.2+ diverge too greatly in deferred rendering systems, they are maintained separately.
+- 2026-11-17 (unverified timestamp): Custom Gun Continued [1b7bd8b9](https://github.com/XColorful/Custom-Gun-Continued/commit/1b7bd8b93f9365655f5dc0ac75ee27b58582ffa9) records an architectural decision: because 1.20.1–26.1.2 and 26.2+ diverge too greatly in deferred rendering systems, they are maintained separately.
 - 2026-11-14: Custom Gun Continued merges the rendering refactor [#96](https://github.com/XColorful/Custom-Gun-Continued/pull/96) into the main `core1.20.1` branch.
 - 2026-11-11: Custom Gun Continued merges rendering overhead analysis [#89](https://github.com/XColorful/Custom-Gun-Continued/pull/89); benchmarks show Accelerated Rendering fails to improve first-person rendering performance with shaders off and introduces unexplained negative optimization, while [#791](https://github.com/MCModderAnchor/TACZ/issues/791) points out at least one spot in TaCZ 1.2.0 lacking resource-isolation auditing—dispelling the assumption that blind copy-pasting is safe.
 - 2026-11-09: Custom Gun Continued [#87](https://github.com/XColorful/Custom-Gun-Continued/issues/87) begins tackling rendering performance issues.

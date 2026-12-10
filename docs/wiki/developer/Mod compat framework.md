@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组兼容框架
-> wiki version: `26.12.41.1`.3
+> wiki version: `26.12.41.1`.4
 
 ## 设计意图
 
@@ -68,6 +68,12 @@
 	- 若多个模组需同一注入点或存在机制冲突，则应由 CGC 重构设计
 - 当 CGC 需要重构或跨版本改造时，不保证继续维护钩子类语义相同或继续存在
 	- 由兼容模组作者负责追踪 CGC 本体更新，玩家暂时卸下兼容模组
+
+如对该策略有疑问，请先尝试以 CGC 的视角回答以下问题：
+- 当某个第三方模组只在 1.20.1/1.21.1，且 26.2+ 逻辑已经完全改变，则 CGC 还要不要保证未定义的钩子类？
+- 当 26.2+ 逻辑已经完全改变，CGC 是否需要研究第三方模组预期实现并调整钩子类？
+- 当某个第三方模组停更后，钩子类是否还需要保留？
+- 当 CGC 本体更新时，为什么要等待第三方模组先更新？
 
 ## 简要展示
 
@@ -152,7 +158,7 @@ protected static void render(...) {
 - 当主模组进行重构并与注入点发生冲突时，**不负责研究如何修改**该注入点
 
 # English
-> wiki version: `26.12.41.1`.3
+> wiki version: `26.12.41.1`.4
 
 ## Design Intent
 
@@ -219,6 +225,12 @@ For compatibility with non-compile-time dependency mods:
 	- If multiple mods need the same injection point or there is a mechanism conflict, CGC should refactor the design.
 - When CGC needs refactoring or cross-version rework, there is no guarantee that hook classes will continue to be maintained with the same semantics or continue to exist.
 	- Compatibility mod authors are responsible for tracking updates to CGC itself; players should temporarily remove the compatibility mod.
+
+If you have any questions about this strategy, please first try to answer the following questions from CGC's perspective:
+- If a third-party mod only supports 1.20.1/1.21.1, and the logic in 26.2+ has completely changed, should CGC still guarantee undefined hook classes?
+- If the logic in 26.2+ has completely changed, does CGC need to study the third-party mod's intended implementation and adjust the hook classes?
+- If a third-party mod is no longer updated, should the hook classes still be retained?
+- When CGC itself is updated, why should it wait for third-party mods to update first?
 
 ## Brief Showcase
 

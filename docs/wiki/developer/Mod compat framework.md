@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组兼容框架
-> wiki version: `26.12.41.1`.2
+> wiki version: `26.12.41.1`.3
 
 ## 设计意图
 
@@ -56,6 +56,18 @@
 - 主模组卸下包袱，保持轻量
 - 不是所有模组都全版本更新
 - 兼容部分放到扩展模组则可以**并行开发**
+
+### 谁来维护兼容
+
+对编译期依赖的模组兼容：
+- 意味着 CGC 官方接纳对应的依赖维护，包括 API 变更、跨版本兼容实现，如 JEI/Sodium
+- 编译期依赖模组的兼容优先级高于非编译期依赖的兼容
+
+对非编译期依赖的模组兼容：
+- 其他模组可提 PR 申请显式添加钩子类（_Mixin 注入点_），对 CGC 本体默认仅执行无害的`boolean`读取
+	- 若多个模组需同一注入点或存在机制冲突，则应由 CGC 重构设计
+- 当 CGC 需要重构或跨版本改造时，不保证继续维护钩子类语义相同或继续存在
+	- 由兼容模组作者负责追踪 CGC 本体更新，玩家暂时卸下兼容模组
 
 ## 简要展示
 
@@ -124,6 +136,7 @@ protected static void render(...) {
 - 由兼容模组提供随时取消接管的方式
 
 ## 开发流程
+>  理由见[谁来维护兼容](#谁来维护兼容)
 
 新增模组兼容时：
 - 若现有代码足够满足需求，则直接在扩展模组中**独立开发**
@@ -139,7 +152,7 @@ protected static void render(...) {
 - 当主模组进行重构并与注入点发生冲突时，**不负责研究如何修改**该注入点
 
 # English
-> wiki version: `26.12.41.1`.2
+> wiki version: `26.12.41.1`.3
 
 ## Design Intent
 
@@ -178,7 +191,7 @@ As of CGC `26.12.41`, the reasons behind the current compatibility status of var
 |Sodium|Not yet compatible|No compatibility work currently required|No known compatibility issues.|
 |Cloth Config API|✅ Built-in compatibility has been extracted into [CGC Config Addon](https://github.com/XColorful/CGC-Config-Addon)|Allows in-game configuration options to be added|Other, potentially better implementations can be used instead. CGC does not mandate a single officially maintained compatibility standard.|
 |Iris Shaders|✅ Built-in compatibility hooks have been reserved for [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader)|Rendering compatibility needs to be added|New versions frequently introduce changes, while the NeoForge version does not receive sufficiently timely updates. The strategy is to retain harmless built-in hook classes and defer the actual compatibility implementation to [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader). This compatibility strategy does not cover shader use cases on low-end hardware.|
-|Shoulder Surfing Reloaded|✅ Built-in compatibility without compile-time dependencies|Recoil compatibility and perspective-switching compatibility need to be added|Built-in recoil compatibility is necessary, but does not meet [the principles for introducing compile-time dependencies](#Dependency%20Principles).|
+|Shoulder Surfing Reloaded|✅ Built-in compatibility without compile-time dependencies|Recoil compatibility and perspective-switching compatibility need to be added|Built-in recoil compatibility is necessary, but does not meet [the principles for introducing compile-time dependencies](#Dependency-Principles).|
 |PlayerRevive|✅ Built-in compatibility without compile-time dependencies; in-game configuration options are extended by [CGC Compat: Revive](https://github.com/XColorful/CGC-Compat-Revive)|Preventing weapon use while downed needs to be added|PlayerRevive is supposed to intercept item usage while a player is downed. However, CGC's own weapon mechanics prevent PlayerRevive from intercepting weapon usage, so CGC itself needs to implement the compatibility.|
 |OpenYSM|❌ Not compatible|Add third-person held-item animations|The mod completely takes over third-person rendering and only supports specific versions.|
 |Yes Steve Model|❌ Not compatible|Add third-person held-item animations|The mod completely takes over third-person rendering. Its closed-source implementation has undergone multiple changes, and it only supports specific versions.|
@@ -194,6 +207,18 @@ Reasons:
 - Relieves the main mod of unnecessary burdens, keeping it lightweight.
 - Not all mods are updated across all versions.
 - Placing the compatibility parts into extension mods allows for **parallel development**.
+
+### Who Maintains Compatibility
+
+For compatibility with compile-time dependency mods:
+- This means CGC officially takes on maintenance of the corresponding dependency integration, including API changes and cross-version compatibility implementations, such as JEI/Sodium.
+- Compatibility for compile-time dependency mods has higher priority than compatibility for non-compile-time dependency mods.
+
+For compatibility with non-compile-time dependency mods:
+- Other mods may submit PRs to request explicitly adding hook classes (_Mixin injection points_). By default, CGC itself only performs a harmless `boolean` read.
+	- If multiple mods need the same injection point or there is a mechanism conflict, CGC should refactor the design.
+- When CGC needs refactoring or cross-version rework, there is no guarantee that hook classes will continue to be maintained with the same semantics or continue to exist.
+	- Compatibility mod authors are responsible for tracking updates to CGC itself; players should temporarily remove the compatibility mod.
 
 ## Brief Showcase
 
@@ -263,6 +288,7 @@ When `Accelerated Rendering` and its compatibility mod are installed:
 - The compatibility mod provides a way to cancel the takeover at any time.
 
 ## Development Workflow
+> See [Who Maintains Compatibility](#Who-Maintains-Compatibility) for the rationale.
 
 When adding new mod compatibility:
 - If the existing code is sufficient to meet the requirements, develop it independently within the extension mod directly.

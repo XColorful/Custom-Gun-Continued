@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组兼容框架
-> wiki version: `26.12.41.1`.5
+> wiki version: `26.12.41.1`.6
 
 ## 设计意图
 
@@ -92,6 +92,13 @@
 |扩展模组注入点是否在本体可见|❌需手动调研|❔可能有可见钩子类|
 |公开某个 TaCZ 授权的闭源模组的内部实现|❌理发师悖论|❌与我无关|
 |Minecraft 26.4 修改 API 后，扩展模组兼容性如何|❌尚未跟进新版本|❔可能复用本体维护的跨版本统一 ABI|
+|当本体需要重大架构改进时|⚠️已有生态还能跟上吗？|⁉️全世界大变而钩子类不变？|
+
+最重要的一个问题是：
+- 若重大架构改进将引起已有生态的大规模重新适配，还有没有足够的号召力让整个生态一起全部从零开始重建？
+- 走向新版本，所有扩展模组都得跟着各自学习版本差异吗？
+- 如果本体已经先行一步并提供了跨版本稳定的 ABI 方案，扩展模组应该用脚投票吗？
+- 扩展模组一定得是传统的逐版本适配模式吗？自 Minecraft 去除混淆之后，有一种版本叫 1.21.11+
 
 ## 简要展示
 
@@ -176,7 +183,7 @@ protected static void render(...) {
 - 当主模组进行重构并与注入点发生冲突时，**不负责研究如何修改**该注入点
 
 # English
-> wiki version: `26.12.41.1`.5
+> wiki version: `26.12.41.1`.6
 
 ## Design Intent
 
@@ -267,6 +274,13 @@ For non-built-in compatibility:
 |Are extension mod injection points visible in the main mod?|❌Requires manual investigation|❔Visible hook classes may exist|
 |Disclosing the internal implementation of a closed-source mod authorized by TaCZ|❌Barber paradox|❌Irrelevant to me|
 |After Minecraft 26.4 changes the API, how compatible are extension mods?|❌Has not yet caught up with the new version|❔May reuse the cross-version unified ABI maintained by the main mod|
+|When the main mod requires a major architectural overhaul|⚠️Can the existing ecosystem keep up?|⁉️The whole world changes drastically, but the hook classes remain unchanged?|
+
+The most important question is:
+- If a major architectural overhaul would require the existing ecosystem to undergo large-scale re-adaptation, is there still enough rallying power to get the entire ecosystem to rebuild from scratch together?
+- When moving to a new version, must every extension mod learn the version differences on its own?
+- If the main mod has already taken the lead and provides a cross-version-stable ABI solution, should extension mods vote with their feet?
+- Must extension mods necessarily follow the traditional per-version adaptation model? Since Minecraft removed obfuscation, there is a version line called 1.21.11+.
 
 ## Brief Showcase
 

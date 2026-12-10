@@ -1,9 +1,52 @@
 [English](#English)
 
 # 模组兼容框架
-> wiki version: `0.0.8`.0
+> wiki version: `26.12.41.1`.3
 
 ## 设计意图
+
+### 依赖原则
+
+只有跨版本支持能力**严格大于** CGC 的模组，才允许在 CGC 仓库引入编译期依赖。
+
+引入编译期依赖所需要满足的必要条件：
+- 首发跟进 Minecraft 最新版本或 API 接口跨版本稳定并及时对变更项发布更新
+- 该模组影响范围大，“由各模组自行实现兼容”已成为事实上的标准
+
+### 兼容状态
+
+不妨用以下标准来直观感受：
+
+|模组|是否能够跨版本|是否已支持多版本|是否实时跟进 Minecraft 最新版本|没了这个模组会怎样？|影响范围|
+|---|---|---|---|---|---|
+|JEI|✅|✅|✅首发跟进|不可能|Minecraft 模组界最知名的山之一|
+|Sodium|✅|✅|✅首发跟进|帧数暴跌/Minecraft 最新版本已实现相同效果|绝大部分低配机玩家|
+|Iris Shaders|✅|✅|✅首发跟进，NeoForge版跟进但不实时|无光影|绝大部分光影玩家|
+|Cloth Config API|✅|✅|✅首发跟进|巨量模组的配置界面不可用|绝大部分含配置项的模组|
+|Entity Model Features|✅|✅|✅首发跟进|绝大多数实体动画全部失效|部分模组及包含 Fresh Animation 系列在内的资源包|
+|越肩视角|✅|✅|✅跟进但不实时|第三人称视角退化|部分玩家|
+|PlayerRevive|✅|✅|✅实时跟进|特定玩法退化/不可用|特定玩法受众|
+|OpenYSM|❌|❌|❌|Yes Steve Model 继续闭源加密|特定 IP 受众|
+|Yes Steve Model|❌|❌|❌|大量其他 IP 形象失去高模|特定 IP 受众|
+|加速渲染|❌|❌|❌|已有替代优化模组|减少对其他模组的不兼容性|
+
+> “跟进 Minecraft 最新版本速度”以 26.4 为例，“首发跟进”指 Minecraft 新版本更新的 0~48 小时范围内
+
+截止至 CGC `26.12.41`，对于目前各种模组兼容情况的原因说明：
+
+|模组|兼容状态|是否可兼容|理由|
+|---|---|---|---|
+|JEI|❌尚未兼容|⚠️需添加 JEI 物品注册|计划会兼容，但 CGC 尚未实现生存模式配方，兼容优先级与当前已覆盖场景相关|
+|Sodium|尚未兼容|暂无待兼容项|暂无兼容性问题|
+|Cloth Config API|✅内置兼容已拆至 [CGC Config Addon](https://github.com/XColorful/CGC-Config-Addon)|可添加游戏内配置项|可自行用其他更好的实现替代，CGC 不指定官方唯一维护的兼容标准|
+|Iris Shaders|✅内置兼容已为 [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader) 预留钩子类|需添加渲染兼容|新版本常变更而 NeoForge 版更新不够实时，采用内置无害钩子类配合 [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader) 延迟上线的兼容策略；不覆盖低配机关光影场景|
+|越肩视角|✅已内置非编译期依赖兼容|需添加后坐力兼容、切视角兼容|内置后坐力兼容具有必要性，但不满足[引入编译期依赖的原则](#依赖原则)|
+|PlayerRevive|✅已内置非编译期依赖兼容，由 [CGC Compat: Revive](https://github.com/XColorful/CGC-Compat-Revive) 扩展游戏内配置项|需添加倒地禁枪|PlayerRevive 本应拦截倒地使用物品，CGC 自身的枪械机制使得无法被拦截，需要 CGC 来兼容；“手动允许倒地使用枪械”则由扩展模组实现|
+|OpenYSM|❌未兼容|添加第三人称手持物动画|模组完全接管第三人称渲染，且仅支持特定版本|
+|Yes Steve Model|❌不兼容|添加第三人称手持物动画|模组完全接管第三人称渲染，其闭源实现多次变更，且仅支持特定版本|
+|加速渲染|❌内置钩子类沿用 TaCZ 兼容写法，无 1.21.4-26.1.2 及 26.2+（延迟渲染）实现|需规避加速渲染对渲染的干扰|优化不覆盖 CGC 渲染场景，且由加速渲染自身接管部分渲染环节引起对其他模组的不兼容性|
+
+### 兼容设计
 
 模组兼容的设计为：
 - 主模组预留 _Mixin 注入点_，默认行为/默认返回值对应不启用兼容
@@ -13,6 +56,18 @@
 - 主模组卸下包袱，保持轻量
 - 不是所有模组都全版本更新
 - 兼容部分放到扩展模组则可以**并行开发**
+
+### 谁来维护兼容
+
+对编译期依赖的模组兼容：
+- 意味着 CGC 官方接纳对应的依赖维护，包括 API 变更、跨版本兼容实现，如 JEI/Sodium
+- 编译期依赖模组的兼容优先级高于非编译期依赖的兼容
+
+对非编译期依赖的模组兼容：
+- 其他模组可提 PR 申请显式添加钩子类（_Mixin 注入点_），对 CGC 本体默认仅执行无害的`boolean`读取
+	- 若多个模组需同一注入点或存在机制冲突，则应由 CGC 重构设计
+- 当 CGC 需要重构或跨版本改造时，不保证继续维护钩子类语义相同或继续存在
+	- 由兼容模组作者负责追踪 CGC 本体更新，玩家暂时卸下兼容模组
 
 ## 简要展示
 
@@ -81,6 +136,7 @@ protected static void render(...) {
 - 由兼容模组提供随时取消接管的方式
 
 ## 开发流程
+>  理由见[谁来维护兼容](#谁来维护兼容)
 
 新增模组兼容时：
 - 若现有代码足够满足需求，则直接在扩展模组中**独立开发**
@@ -96,9 +152,52 @@ protected static void render(...) {
 - 当主模组进行重构并与注入点发生冲突时，**不负责研究如何修改**该注入点
 
 # English
-> wiki version: `0.0.8`.0
+> wiki version: `26.12.41.1`.3
 
 ## Design Intent
+
+### Dependency Principles
+
+Only mods whose cross-version support capabilities are **strictly superior** to those of CGC are allowed to be introduced as compile-time dependencies in the CGC repository.
+
+The following requirements must be met to introduce a compile-time dependency:
+- The mod either supports the latest Minecraft version shortly after its release, or provides a cross-version-stable API and promptly releases updates to accommodate API changes.
+- The mod has a broad impact, making "each mod implementing compatibility on its own" the de facto standard.
+
+### Compatibility Status
+
+The following criteria provide an intuitive overview:
+
+|Mod|Cross-version capable|Currently supports multiple versions|Keeps up with the latest Minecraft version in real time|What would happen without this mod?|Scope of impact|
+|---|---|---|---|---|---|
+|JEI|✅|✅|✅Day-one support|Impossible|One of the most iconic mods in the Minecraft modding ecosystem|
+|Sodium|✅|✅|✅Day-one support|Severe FPS drops / The latest Minecraft version already provides equivalent functionality|The vast majority of players with low-end hardware|
+|Iris Shaders|✅|✅|✅Day-one support; NeoForge version follows updates but not in real time|No shaders|The vast majority of shader users|
+|Cloth Config API|✅|✅|✅Day-one support|Configuration screens for a huge number of mods become unavailable|The vast majority of mods with configurable options|
+|Entity Model Features|✅|✅|✅Day-one support|Animations for most entities stop working entirely|Certain mods and resource packs, including the Fresh Animations series|
+|Shoulder Surfing Reloaded|✅|✅|✅Follows updates, but not in real time|Third-person perspective becomes more limited|Some players|
+|PlayerRevive|✅|✅|✅Real-time updates|Certain gameplay mechanics become degraded or unavailable|Players who use specific gameplay mechanics|
+|OpenYSM|❌|❌|❌|Yes Steve Model remains closed-source and encrypted|Users of specific IP characters|
+|Yes Steve Model|❌|❌|❌|Many other IP character models lose their high-poly models|Users of specific IP characters|
+|Accelerated Rendering|❌|❌|❌|Alternative optimization mods are already available|Fewer incompatibilities with other mods|
+
+> Taking Minecraft 26.4 as an example, "update speed for the latest Minecraft version" refers to the time taken to support a new Minecraft release. "Day-one support" means support is released within 0–48 hours of the new Minecraft version's release.
+
+As of CGC `26.12.41`, the reasons behind the current compatibility status of various mods are as follows:
+
+|Mod|Compatibility status|Remaining compatibility work|Reason|
+|---|---|---|---|
+|JEI|❌ Not yet compatible|⚠️ JEI item registration needs to be added|Compatibility is planned, but CGC has not yet implemented survival-mode recipes. Compatibility priority depends on the features currently covered.|
+|Sodium|Not yet compatible|No compatibility work currently required|No known compatibility issues.|
+|Cloth Config API|✅ Built-in compatibility has been extracted into [CGC Config Addon](https://github.com/XColorful/CGC-Config-Addon)|Allows in-game configuration options to be added|Other, potentially better implementations can be used instead. CGC does not mandate a single officially maintained compatibility standard.|
+|Iris Shaders|✅ Built-in compatibility hooks have been reserved for [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader)|Rendering compatibility needs to be added|New versions frequently introduce changes, while the NeoForge version does not receive sufficiently timely updates. The strategy is to retain harmless built-in hook classes and defer the actual compatibility implementation to [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader). This compatibility strategy does not cover shader use cases on low-end hardware.|
+|Shoulder Surfing Reloaded|✅ Built-in compatibility without compile-time dependencies|Recoil compatibility and perspective-switching compatibility need to be added|Built-in recoil compatibility is necessary, but does not meet [the principles for introducing compile-time dependencies](#Dependency-Principles).|
+|PlayerRevive|✅ Built-in compatibility without compile-time dependencies; in-game configuration options are extended by [CGC Compat: Revive](https://github.com/XColorful/CGC-Compat-Revive)|Preventing weapon use while downed needs to be added|PlayerRevive is supposed to intercept item usage while a player is downed. However, CGC's own weapon mechanics prevent PlayerRevive from intercepting weapon usage, so CGC itself needs to implement the compatibility.|
+|OpenYSM|❌ Not compatible|Add third-person held-item animations|The mod completely takes over third-person rendering and only supports specific versions.|
+|Yes Steve Model|❌ Not compatible|Add third-person held-item animations|The mod completely takes over third-person rendering. Its closed-source implementation has undergone multiple changes, and it only supports specific versions.|
+|Accelerated Rendering|❌ Built-in hook classes retain the TaCZ compatibility implementation. No implementation is available for 1.21.4–26.1.2 or 26.2+ (deferred rendering).|Prevent interference with CGC rendering caused by Accelerated Rendering|Its optimizations do not cover CGC rendering scenarios. In addition, Accelerated Rendering takes over certain rendering stages itself, causing incompatibilities with other mods.|
+
+### Compatibility Design
 
 The mod compatibility is designed as follows:
 - The main mod reserves _Mixin injection points_, where the default behavior/return value corresponds to disabling the compatibility.
@@ -108,6 +207,18 @@ Reasons:
 - Relieves the main mod of unnecessary burdens, keeping it lightweight.
 - Not all mods are updated across all versions.
 - Placing the compatibility parts into extension mods allows for **parallel development**.
+
+### Who Maintains Compatibility
+
+For compatibility with compile-time dependency mods:
+- This means CGC officially takes on maintenance of the corresponding dependency integration, including API changes and cross-version compatibility implementations, such as JEI/Sodium.
+- Compatibility for compile-time dependency mods has higher priority than compatibility for non-compile-time dependency mods.
+
+For compatibility with non-compile-time dependency mods:
+- Other mods may submit PRs to request explicitly adding hook classes (_Mixin injection points_). By default, CGC itself only performs a harmless `boolean` read.
+	- If multiple mods need the same injection point or there is a mechanism conflict, CGC should refactor the design.
+- When CGC needs refactoring or cross-version rework, there is no guarantee that hook classes will continue to be maintained with the same semantics or continue to exist.
+	- Compatibility mod authors are responsible for tracking updates to CGC itself; players should temporarily remove the compatibility mod.
 
 ## Brief Showcase
 
@@ -177,6 +288,7 @@ When `Accelerated Rendering` and its compatibility mod are installed:
 - The compatibility mod provides a way to cancel the takeover at any time.
 
 ## Development Workflow
+> See [Who Maintains Compatibility](#Who-Maintains-Compatibility) for the rationale.
 
 When adding new mod compatibility:
 - If the existing code is sufficient to meet the requirements, develop it independently within the extension mod directly.

@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组兼容框架
-> wiki version: `0.0.8`.0
+> wiki version: `26.12.41.1`.1
 
 ## 设计意图
 
@@ -13,6 +13,12 @@
 - 主模组卸下包袱，保持轻量
 - 不是所有模组都全版本更新
 - 兼容部分放到扩展模组则可以**并行开发**
+
+## 依赖原则
+
+只有跨版本支持严格强于 CGC 的模组，才允许在主仓库内置。
+
+其余模组一律不引入仓库编译期依赖；后文展示的就是这类兼容写法——由扩展模组承接，主仓库只保留注入点与默认行为。
 
 ## 简要展示
 
@@ -96,7 +102,7 @@ protected static void render(...) {
 - 当主模组进行重构并与注入点发生冲突时，**不负责研究如何修改**该注入点
 
 # English
-> wiki version: `0.0.8`.0
+> wiki version: `26.12.41.1`.1
 
 ## Design Intent
 
@@ -108,6 +114,12 @@ Reasons:
 - Relieves the main mod of unnecessary burdens, keeping it lightweight.
 - Not all mods are updated across all versions.
 - Placing the compatibility parts into extension mods allows for **parallel development**.
+
+## Dependency Policy
+
+Only mods whose cross-version support is strictly stronger than CGC's may be built into the main repository.
+
+Every other mod must not become a compile-time dependency of this repository; the patterns below are exactly this no-compile-time-dependency approach — extension mods handle the compatibility, while the main repository keeps only the injection points and default behavior.
 
 ## Brief Showcase
 

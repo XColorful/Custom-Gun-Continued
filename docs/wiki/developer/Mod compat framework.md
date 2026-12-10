@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组兼容框架
-> wiki version: `26.12.41.1`.4
+> wiki version: `26.12.41.1`.5
 
 ## 设计意图
 
@@ -74,6 +74,24 @@
 - 当 26.2+ 逻辑已经完全改变，CGC 是否需要研究第三方模组预期实现并调整钩子类？
 - 当某个第三方模组停更后，钩子类是否还需要保留？
 - 当 CGC 本体更新时，为什么要等待第三方模组先更新？
+
+对于非内置兼容：
+
+| |TaCZ|CGC|
+|---|---|---|
+|扩展模组对本体进行 Mixin 注入|✅可以|✅可以|
+|本体更新后能否独立启动|✅可以|✅可以|
+|本体更新后扩展模组能否启动|❌可能崩溃|❌可能崩溃|
+|本体是否提供扩展模组的功能|❌需要额外安装模组|❌需要额外安装模组|
+|明天写好的扩展模组|❌不内置|❌不内置|
+|本体 1.21.1 NeoForge 版与扩展模组 1.20.1 Forge 版一起启动|❌不保证兼容|❌不保证兼容|
+|本体 1.21.1 NeoForge 版与 26.4 Fabric 模组一起启动|❌不保证兼容|❌不保证兼容|
+|本体进行重大更新后，扩展模组 Mixin 注入点兼容性如何|❌更新日志声明崩溃风险|❔可能通过钩子类协作事前解决一部分|
+|扩展模组之间不冲突|❌不保证兼容|❔可能用钩子类事前规避|
+|扩展模组之间的冲突|❌无法处理|❔可能安排钩子类来实现|
+|扩展模组注入点是否在本体可见|❌需手动调研|❔可能有可见钩子类|
+|公开某个 TaCZ 授权的闭源模组的内部实现|❌理发师悖论|❌与我无关|
+|Minecraft 26.4 修改 API 后，扩展模组兼容性如何|❌尚未跟进新版本|❔可能复用本体维护的跨版本统一 ABI|
 
 ## 简要展示
 
@@ -158,7 +176,7 @@ protected static void render(...) {
 - 当主模组进行重构并与注入点发生冲突时，**不负责研究如何修改**该注入点
 
 # English
-> wiki version: `26.12.41.1`.4
+> wiki version: `26.12.41.1`.5
 
 ## Design Intent
 
@@ -231,6 +249,24 @@ If you have any questions about this strategy, please first try to answer the fo
 - If the logic in 26.2+ has completely changed, does CGC need to study the third-party mod's intended implementation and adjust the hook classes?
 - If a third-party mod is no longer updated, should the hook classes still be retained?
 - When CGC itself is updated, why should it wait for third-party mods to update first?
+
+For non-built-in compatibility:
+
+| |TaCZ|CGC|
+|---|---|---|
+|Extension mod injects Mixin into the main mod|✅OK|✅OK|
+|Can the main mod start independently after an update?|✅Yes|✅Yes|
+|Can the extension mod start after the main mod updates?|❌May crash|❌May crash|
+|Does the main mod provide the extension mod's functionality?|❌Requires installing an additional mod|❌Requires installing an additional mod|
+|An extension mod written by tomorrow|❌Not built in|❌Not built in|
+|Main mod 1.21.1 NeoForge version starting together with extension mod 1.20.1 Forge version|❌Compatibility not guaranteed|❌Compatibility not guaranteed|
+|Main mod 1.21.1 NeoForge version starting together with a 26.4 Fabric mod|❌Compatibility not guaranteed|❌Compatibility not guaranteed|
+|After a major update to the main mod, how compatible are the extension mod's Mixin injection points?|❌Changelog states crash risk|❔Some may be resolved in advance through hook-class collaboration|
+|Extension mods do not conflict with each other|❌Compatibility not guaranteed|❔May be avoided in advance using hook classes|
+|Conflicts between extension mods|❌Cannot be handled|❔May be implemented by arranging hook classes|
+|Are extension mod injection points visible in the main mod?|❌Requires manual investigation|❔Visible hook classes may exist|
+|Disclosing the internal implementation of a closed-source mod authorized by TaCZ|❌Barber paradox|❌Irrelevant to me|
+|After Minecraft 26.4 changes the API, how compatible are extension mods?|❌Has not yet caught up with the new version|❔May reuse the cross-version unified ABI maintained by the main mod|
 
 ## Brief Showcase
 

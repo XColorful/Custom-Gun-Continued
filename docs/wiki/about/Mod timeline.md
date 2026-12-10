@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组时间线
-> wiki 版本：`26.12.40`.0
+> wiki 版本：`26.12.41.1`.3
 
 ## 时间线节点
 
@@ -15,6 +15,16 @@
 
 ### 2026
 
+- 2026-12-09：JEI 32.2.0.2 发布[Modrinth](https://modrinth.com/mod/jei/version/pedCH2XA)（2026-12-09 23:00），支持 26.4
+- 2026-12-09：Cloth Config API 26.4.162 发布[Modrinth](https://modrinth.com/mod/cloth-config/version/26.4.162+neoforge)（2026-12-09 16:19），支持 26.4
+- 2026-12-09：Custom BattleRoyale 0.5.7.1 发布[Modrinth](https://modrinth.com/mod/custom-battleroyale/version/0.5.7.1)（2026-12-09 14:12），支持 26.4
+- 2026-12-09：Custom Gun Continued 26.12.41.1 发布[GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.12.41.1)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.12.41.1)（2026-12-09 11:53），支持 26.4，此时 CurseForge 尚无 26.4 标签
+- 2026-12-09：籽岷发布 [26.4 MC新版本介绍视频](https://www.bilibili.com/video/BV1ssCaztEZ4/)（2026-12-09 09:51）
+- 2026-12-09：Entity Model Features 3.3.16 发布[Modrinth](https://modrinth.com/mod/entity-model-features/version/3.3.16-neoforge-26.4)（2026-12-09 08:29），支持 26.4
+- 2026-12-09：Architectury API 23.0.1 发布[Modrinth](https://modrinth.com/mod/architectury-api/version/23.0.1+neoforge)（2026-12-09 08:12），支持 26.4
+- 2026-12-09：Iris Shaders 1.12.3 发布[Modrinth](https://modrinth.com/mod/iris/version/1.12.3+26.4-fabric)，支持 26.4，仅 Fabric
+- 2026-12-09：Sodium 0.9.4 发布[Modrinth](https://modrinth.com/mod/sodium/version/mc26.4-0.9.4-neoforge)（2026-12-09 01:00），支持 26.4
+- 2026-12-09：[Minecraft 26.4](https://www.minecraft.net/zh-hans/article/minecraft-java-edition-26-4) 正式版更新
 - 2026-12-02：CGC Config Addon 26.12.40 使用自动更新的 [SKILL.md](https://github.com/XColorful/CGC-Config-Addon/blob/core1.20.1/.claude/skills/update-mod/SKILL.md) 完成
 - 2026-12-02：Custom Gun Continued 26.12.40 发布[GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.12.40)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/9965864)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.12.40)
 - 2026-12-02：Custom Gun Continued [#107](https://github.com/XColorful/Custom-Gun-Continued/pull/107) 复用 Custom BattleRoyale 纯色区域渲染框架，用于渲染归零训练圈
@@ -27,6 +37,7 @@
 - 2026-11-18：Custom Gun Continued 26.11.36 发布 [GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.11.36)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/9669849)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.11.36)，支持 1.20.1-26.3，测试场景下第一人称关光影时渲染性能为 TaCZ 1.2.0 的约 3.92 倍
 - 2026-11-17（该时间无权威证明）：Custom Gun Continued [b5b56ee3](https://github.com/XColorful/Custom-Gun-Continued/commit/b5b56ee3b17e9d168a5c3c80cba06fd441886bde) 研究 Accelerated Rendering 仓库，发现内置的适配并不是 TaCZ 使用的 MCModderAnchor/SimpleBedrockModel，第一人称关光影无优化的同时存在源码可见的每帧固定成本
 - 2026-11-17：Custom Gun Continued 合并分支 [#97](https://github.com/XColorful/Custom-Gun-Continued/pull/97)，标记 26.3 渲染重构已实现
+- 2026-11-17（该时间无权威证明）：Custom Gun Continued [1b7bd8b9](https://github.com/XColorful/Custom-Gun-Continued/commit/1b7bd8b93f9365655f5dc0ac75ee27b58582ffa9) 架构决策，由于 1.20.1-26.1.2 与 26.2+ 延迟渲染体系差异过大，各自维护
 - 2026-11-14：Custom Gun Continued 合并渲染重构 [#96](https://github.com/XColorful/Custom-Gun-Continued/pull/96) 至主分支`core1.20.1`
 - 2026-11-11：Custom Gun Continued 合并渲染开销分析 [#89](https://github.com/XColorful/Custom-Gun-Continued/pull/89)，测量数据指出 Accelerated Rendering 并未提升第一人称关光影场景下渲染性能，且存在不明原因的负优化；由 [#791](https://github.com/MCModderAnchor/TACZ/issues/791) 指出 TaCZ 1.2.0 至少有一处代码出处于资源隔离缺少审计，否决“照抄即安全”
 - 2026-11-09：Custom Gun Continued [#87](https://github.com/XColorful/Custom-Gun-Continued/issues/87) 开始着手解决渲染性能问题
@@ -203,7 +214,7 @@ OpenYSM，一把火，烧尽了幻想
 **王侯将相宁有种乎！**
 
 # English
-> wiki version: `26.12.40`.0
+> wiki version: `26.12.41.1`.3
 
 ## Timeline Milestones
 
@@ -217,6 +228,16 @@ Key milestones worth knowing to get the full picture of Custom Gun Continued:
 
 ### 2026
 
+- 2026-12-09: JEI 32.2.0.2 is released on [Modrinth](https://modrinth.com/mod/jei/version/pedCH2XA) (2026-12-09 23:00), supporting 26.4.
+- 2026-12-09: Cloth Config API 26.4.162 is released on [Modrinth](https://modrinth.com/mod/cloth-config/version/26.4.162+neoforge) (2026-12-09 16:19), supporting 26.4.
+- 2026-12-09: Custom BattleRoyale 0.5.7.1 is released on [Modrinth](https://modrinth.com/mod/custom-battleroyale/version/0.5.7.1) (2026-12-09 14:12), supporting 26.4.
+- 2026-12-09: Custom Gun Continued 26.12.41.1 is released on [GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.12.41.1)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.12.41.1) (2026-12-09 11:53), supporting 26.4; CurseForge had no 26.4 tag at the time.
+- 2026-12-09: ZiMin publishes the [Minecraft 26.4 new version introduction video](https://www.bilibili.com/video/BV1ssCaztEZ4/) (2026-12-09 09:51).
+- 2026-12-09: Entity Model Features 3.3.16 is released on [Modrinth](https://modrinth.com/mod/entity-model-features/version/3.3.16-neoforge-26.4) (2026-12-09 08:29), supporting 26.4.
+- 2026-12-09: Architectury API 23.0.1 is released on [Modrinth](https://modrinth.com/mod/architectury-api/version/23.0.1+neoforge) (2026-12-09 08:12), supporting 26.4.
+- 2026-12-09: Iris Shaders 1.12.3 is released on [Modrinth](https://modrinth.com/mod/iris/version/1.12.3+26.4-fabric), supporting 26.4, Fabric only.
+- 2026-12-09: Sodium 0.9.4 is released on [Modrinth](https://modrinth.com/mod/sodium/version/mc26.4-0.9.4-neoforge) (2026-12-09 01:00), supporting 26.4.
+- 2026-12-09: [Minecraft 26.4](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4) officially releases.
 - 2026-12-02: CGC Config Addon 26.12.40 is updated using the auto-update [SKILL.md](https://github.com/XColorful/CGC-Config-Addon/blob/core1.20.1/.claude/skills/update-mod/SKILL.md).
 - 2026-12-02: Custom Gun Continued 26.12.40 is released on [GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.12.40)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/9965864)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.12.40).
 - 2026-12-02: Custom Gun Continued [#107](https://github.com/XColorful/Custom-Gun-Continued/pull/107) reuses Custom BattleRoyale's solid-color zone rendering framework to render zeroing training zone.
@@ -229,6 +250,7 @@ Key milestones worth knowing to get the full picture of Custom Gun Continued:
 - 2026-11-18: Custom Gun Continued 26.11.36 is released on [GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.11.36)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/9669849)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.11.36), supporting 1.20.1–26.3, delivering roughly 3.92x the first-person rendering performance of TaCZ 1.2.0 in test scenes with shaders off.
 - 2026-11-17 (unverified timestamp): Custom Gun Continued [b5b56ee3](https://github.com/XColorful/Custom-Gun-Continued/commit/b5b56ee3b17e9d168a5c3c80cba06fd441886bde) inspects the Accelerated Rendering repository and finds that its built-in compatibility doesn't cover MCModderAnchor/SimpleBedrockModel used by TaCZ, offering no speedup in first-person with shaders disabled while carrying a visible per-frame fixed cost in source code.
 - 2026-11-17: Custom Gun Continued merges branch [#97](https://github.com/XColorful/Custom-Gun-Continued/pull/97), marking the 26.3 rendering refactor as implemented.
+- 2026-11-17 (unverified timestamp): Custom Gun Continued [1b7bd8b9](https://github.com/XColorful/Custom-Gun-Continued/commit/1b7bd8b93f9365655f5dc0ac75ee27b58582ffa9) records an architectural decision: because 1.20.1–26.1.2 and 26.2+ diverge too greatly in deferred rendering systems, they are maintained separately.
 - 2026-11-14: Custom Gun Continued merges the rendering refactor [#96](https://github.com/XColorful/Custom-Gun-Continued/pull/96) into the main `core1.20.1` branch.
 - 2026-11-11: Custom Gun Continued merges rendering overhead analysis [#89](https://github.com/XColorful/Custom-Gun-Continued/pull/89); benchmarks show Accelerated Rendering fails to improve first-person rendering performance with shaders off and introduces unexplained negative optimization, while [#791](https://github.com/MCModderAnchor/TACZ/issues/791) points out at least one spot in TaCZ 1.2.0 lacking resource-isolation auditing—dispelling the assumption that blind copy-pasting is safe.
 - 2026-11-09: Custom Gun Continued [#87](https://github.com/XColorful/Custom-Gun-Continued/issues/87) begins tackling rendering performance issues.
@@ -263,7 +285,7 @@ Key milestones worth knowing to get the full picture of Custom Gun Continued:
 - 2026-09-18: CGC Compat: LegacyItem 0.0.16 is published on [GitHub Release](https://github.com/XColorful/CGC-Compat-LegacyItem/releases/tag/0.0.16)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/cgc-compat-legacyitem/files/8911918)/[Modrinth](https://modrinth.com/mod/cgc-compat-legacyitem/version/0.0.16), supporting 1.20.1–26.3 and adding reading for legacy TaCZ item registry IDs and NBT fields.
 - 2026-09-17: Custom Gun Continued dev build 0.0.15 ([GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/0.0.15)) adds 26.3 support (`customgun-0.0.15.1-neoforge-26.3.jar`) and goes up on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/8897323)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/0.0.15.1).
 - 2026-09-16: [Gameplay footage](https://www.bilibili.com/video/BV1VHec62EiB/) of Custom Gun Continued running natively on 26.3 is posted.
-- 2026-09-15: [Minecraft 26.3](https://www.minecraft.net/zh-hans/article/minecraft-java-edition-26-3) officially releases.
+- 2026-09-15: [Minecraft 26.3](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3) officially releases.
 - 2026-09-13: CGC Compat: PackLoader 26.9.1 is published on [GitHub Release](https://github.com/XColorful/CGC-Compat-PackLoader/releases/tag/26.9.1)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/cgc-compat-packloader/files/8866502)/[Modrinth](https://modrinth.com/mod/cgc-compat-packloader) (registering `./tacz/` as a data/resource pack directory by default), supporting 1.20.1–26.3 with per-version branches and automatic `pack.mcmeta` version stamping to clear vanilla incompatibility warnings.
 - 2026-09-03: Custom Gun Continued [#37](https://github.com/XColorful/Unofficial-TaCZ-Continued/pull/1) adds wiki conventions and a SKILL.md workflow for reading the documentation index.
 - 2026-08-14: Custom Gun Continued posts a [screen recording](https://www.bilibili.com/video/BV1nkgN6LEx6/) showing an AI agent handling the research and implementation needed for 26.2 deferred rendering, followed by manual edits and commit [c6e7e102](https://github.com/XColorful/Custom-Gun-Continued/commit/c6e7e10251fec0188e4612abf3d9c5feb3297261); agents begin shouldering research overhead and rendering hurdles for Custom Gun Continued.
@@ -277,7 +299,7 @@ Key milestones worth knowing to get the full picture of Custom Gun Continued:
 - 2026-07-08 (unverified timestamp): The Custom BattleRoyale wiki updates its [Cross-version development flow](https://github.com/XColorful/BattleRoyale/wiki/Cross-version-development-flow) guide.
 - 2026-06-18: Custom Gun Continued 0.0.1 is released on [GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/0.0.1), supporting 1.20.1–26.2.
 - 2026-06-17: Custom BattleRoyale 0.5.7-dev2-alpha compiles on 26.2, though XiaoColorful cannot launch the latest NeoForge build at the time and notes in the changelog that rendering is expected to break; published on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-battleroyale/files/8265580)/[Modrinth](https://modrinth.com/mod/custom-battleroyale/version/0.5.7-dev2-alpha).
-- 2026-06-16: [Minecraft 26.2](https://www.minecraft.net/zh-hans/article/minecraft-java-edition-26-2) officially releases.
+- 2026-06-16: [Minecraft 26.2](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-2) officially releases.
 - 2026-06-08: Custom Gun Continued [#16](https://github.com/XColorful/Custom-Gun-Continued/pull/16) introduces the `GunManager` architecture (adapting Custom BattleRoyale's `IGameManager` design).
 - 2026-05-31: Custom Gun Continued [#8](https://github.com/XColorful/Custom-Gun-Continued/pull/8) brings in a LuaJ jarJar setup while keeping `build.gradle` clean like a standard Forge MDK.
 - 2026-05-24: Accelerated Rendering 1.0.9-1.20.1-alpha is published on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/accelerated-rendering/files/8138134).
@@ -304,10 +326,10 @@ Key milestones worth knowing to get the full picture of Custom Gun Continued:
 - 2026-04-30 (unverified timestamp): The [YSMParser](https://github.com/OpenYSM/YSMParser) repository makes its [initial commit](https://github.com/OpenYSM/YSMParser/commit/53275ba2751457d473c5bb7df37fead6ecc867d3).
 - 2026-04-22: Yes Steve Model 2.6.5 is released on [Modrinth](https://modrinth.com/mod/yes-steve-model/version/2.6.5-neoforge+mc26.1) supporting 1.20.1 Forge, 1.21.1 Fabric/NeoForge, and 26.1.2 NeoForge—its first release supporting versions beyond 1.21.1.
 - 2026-04-10: Custom BattleRoyale [#56](https://github.com/XColorful/BattleRoyale/pull/56) introduces the mod's first built-in benchmark; stripped-down lock-free concurrency achieves higher peak throughput under C2 compilation than Forge (easier inlining and loop unrolling), though it appears less stable than Forge.
-- 2026-04-09: [Minecraft 26.1.2](https://www.minecraft.net/zh-hans/article/minecraft-java-edition-26-1-2) officially releases.
-- 2026-04-01: [Minecraft 26.1.1](https://www.minecraft.net/zh-hans/article/minecraft-java-edition-26-1-1) officially releases.
+- 2026-04-09: [Minecraft 26.1.2](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-1-2) officially releases.
+- 2026-04-01: [Minecraft 26.1.1](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-1-1) officially releases.
 - 2026-03-26: CBR addon 0.5.2 goes up on [GitHub Release](https://github.com/XColorful/CBR-addon/releases/tag/0.5.2)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/cbr-addon/files/7817024)/[Modrinth](https://modrinth.com/mod/cbr-addon/version/0.5.2), shipping bundled vanilla event-driven data packs built on Custom BattleRoyale's cross-version [Function API command](https://github.com/XColorful/BattleRoyale/wiki/Function-API-command).
-- 2026-03-24: [Minecraft 26.1](https://www.minecraft.net/zh-hans/article/minecraft-java-edition-26-1) officially releases.
+- 2026-03-24: [Minecraft 26.1](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-1) officially releases.
 - 2026-03-19: Custom BattleRoyale [#54](https://github.com/XColorful/BattleRoyale/pull/54) introduces event-driven vanilla function execution, adding the `CommandSourceStack` needed to construct vanilla commands to the event interface.
 - 2026-03-16: Custom BattleRoyale [#53](https://github.com/XColorful/BattleRoyale/pull/53) exposes a mod API to vanilla commands.
 - 2026-03-12: TaCZ 1.1.7-hotfix2 is publicly released on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/timeless-and-classics-zero/files/7745481)/[Modrinth](https://modrinth.com/mod/timeless-and-classics-zero/version/1.1.7-hotfix2), still without a fix for [#616](https://github.com/MCModderAnchor/TACZ/issues/616).
@@ -324,13 +346,13 @@ Key milestones worth knowing to get the full picture of Custom Gun Continued:
 - 2025-12-26: TaCZ [34db94f3](https://github.com/MCModderAnchor/TACZ/commit/34db94f3776f9c9065e606a5b163894cde17f114) moves first-person rendering into the bundled dependency MCModderAnchor/SimpleBedrockModel, missing existing Oculus support and triggering [#755](https://github.com/MCModderAnchor/TACZ/issues/755) (opened 2026-10-11).
 - 2025-12-17: Accelerated Rendering 1.0.8-1.20.1-alpha is published on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/accelerated-rendering/files/7342975).
 - 2025-12-13: Custom BattleRoyale 0.4.6 supports 1.21.11 ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-battleroyale/files/7328646)/[Modrinth](https://modrinth.com/mod/custom-battleroyale/version/956F4C2L)) and keeps pace with Minecraft releases.
-- 2025-12-04: [Minecraft 1.21.11](https://www.minecraft.net/zh-hans/article/minecraft-java-edition-1-21-11) officially releases.
+- 2025-12-04: [Minecraft 1.21.11](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-11) officially releases.
 - 2025-11-21 (unverified timestamp): The Custom BattleRoyale wiki updates [Deploy Environment](https://github.com/XColorful/BattleRoyale/wiki/Deploy-Environment), introducing [UX/reading psychology design](https://github.com/XColorful/BattleRoyale/commit/7f285d7dead864e466561925a19ac7fd2fc825ee) into documentation.
 - 2025-11-18 (unverified timestamp): The Custom BattleRoyale wiki updates [Cross-version mod development](https://github.com/XColorful/BattleRoyale/wiki/Cross-version-mod-development).
 - 2025-11-07: Custom BattleRoyale [#47](https://github.com/XColorful/BattleRoyale/pull/47) introduces a self-similar/fractal `IGameManager` parent-child manager design supporting hot-swappable registration and unregistration.
 - 2025-10-14: Custom BattleRoyale 0.4.2 supports 1.21.10 and goes up on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-battleroyale/files/7106513)/[Modrinth](https://modrinth.com/mod/custom-battleroyale/version/gNEdEUqu).
 - 2025-10-08: Custom BattleRoyale supports 1.20.1–1.21.6, with 1.21.6 published on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-battleroyale/files/7083062)/[Modrinth](https://modrinth.com/mod/custom-battleroyale/version/0.4.1-1-alpha).
-- 2025-10-07: [Minecraft 1.21.10](https://www.minecraft.net/zh-hans/article/minecraft-java-edition-1-21-10) officially releases.
+- 2025-10-07: [Minecraft 1.21.10](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-10) officially releases.
 - 2025-09-29: Custom BattleRoyale [#42](https://github.com/XColorful/BattleRoyale/pull/42) kicks off cross-version refactoring.
 - 2025-09-26: [UNOFFICIAL] TaCZ NeoForge Port 1.1.6-hotfix-r5 is released on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/tacz-1-21-1/files/7034896)/[Modrinth](https://modrinth.com/mod/tacz-1.21.1/version/1.1.6-hotfix-r5).
 - 2025-09-17: Custom BattleRoyale 0.3.7 is published on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-battleroyale/files/7003477)/[Modrinth](https://modrinth.com/mod/custom-battleroyale/version/0.3.7), adding compatibility to block firing while downed with PlayerRevive during matches, though unfamiliarity left TaCZ's client-side checks uncovered.
@@ -344,14 +366,14 @@ Key milestones worth knowing to get the full picture of Custom Gun Continued:
 ### 2024
 
 - 2024-11-28 (unverified timestamp): TaCZ [822c86ba](https://github.com/MCModderAnchor/TACZ/commit/822c86ba710d478ae94e266b05d371833736ffc9) introduces a semantically wrong pattern in the official default pack that only gets by via code fallbacks.
-- 2024-08-07: [Minecraft 1.21.1](https://www.minecraft.net/zh-hans/article/minecraft-java-edition-1-21-1) officially releases.
+- 2024-08-07: [Minecraft 1.21.1](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-1) officially releases.
 - 2024-05-31: The first public release of TaCZ goes up on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/timeless-and-classics-zero/files/5386984)/[Modrinth](https://modrinth.com/mod/timeless-and-classics-zero/version/1.0.0) under [GPL-3.0-only](https://www.gnu.org/licenses/gpl-3.0.txt) + [CC-BY-NC-ND-4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
 - 2024-05-16 (unverified timestamp): TartaricAcid makes the [initial commit](https://github.com/MCModderAnchor/TACZ/commit/019059a83c891a72e57a5f568d9bd6c00987b314) for TaCZ.
 - 2024-05-02: The [TaCZ reveal video](https://www.bilibili.com/video/BV17E42157E2/) is published.
 
 ### 2023
 
-- 2023-06-12: [Minecraft 1.20.1](https://www.minecraft.net/zh-hans/article/minecraft--java-edition-1-20-1) officially releases.
+- 2023-06-12: [Minecraft 1.20.1](https://www.minecraft.net/en-us/article/minecraft--java-edition-1-20-1) officially releases.
 
 ## Key Questions
 

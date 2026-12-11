@@ -1,8 +1,8 @@
 package dev.xcolorful.customgun.core.api.event;
 
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import dev.xcolorful.customgun.core.api.minecraft.command.CommandArgument;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -33,8 +33,8 @@ public enum EventPriority {
         return this.name();
     }
 
-    public static final SuggestionProvider<CommandSourceStack> EVENT_PRIORITY_SUGGESTS = (context, builder) ->
-            SharedSuggestionProvider.suggest(Arrays.stream(EventPriority.values())
+    public static final SuggestionProvider<CommandSourceStack> EVENT_PRIORITY_SUGGESTS =
+            CommandArgument._suggests(Arrays.stream(EventPriority.values())
                     .map(EventPriority::name)
-                    .toArray(String[]::new), builder);
+                    .toArray(String[]::new));
 }

@@ -5,7 +5,7 @@ import dev.xcolorful.customgun.client.api.item.IAnimateGeoItem;
 import dev.xcolorful.customgun.client.api.renderer.KeepingItemRenderer;
 import dev.xcolorful.customgun.client.renderer.shooter.FirstPersonRender;
 import dev.xcolorful.customgun.core.api.item.animation.IAnimationItemGetter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,7 +28,7 @@ public class FirstPersonCompat {
      * 给兼容模组用，判断同 {@link FirstPersonRender#onRenderHand}
      * @return 第一人称渲染物品资源位置，若没有则返回 {@code null}；不包含是否为当前玩家的判断
      */
-    public static @Nullable ResourceLocation getFirstPersonAnimatedItemLocation() {
+    public static @Nullable Identifier getFirstPersonAnimatedItemLocation() {
         ItemStack animationItem = KeepingItemRenderer.cgc$getRenderer().cgc$getCurrentItem();
         if (
                 IAnimationItemGetter.fromItemStack(animationItem) != null
@@ -69,7 +69,7 @@ public class FirstPersonCompat {
      * </ul>
      * @return First-person Model 是否让出手臂渲染
      */
-    public static boolean shouldRenderVanillaHand(ResourceLocation itemLocation) {
+    public static boolean shouldRenderVanillaHand(Identifier itemLocation) {
         // mixin注入点
         return false;
     }

@@ -3,7 +3,6 @@ package dev.xcolorful.customgun.core.api.event;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import dev.xcolorful.customgun.core.api.minecraft.command.CommandArgument;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.suggestions.SuggestLiteralString;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;

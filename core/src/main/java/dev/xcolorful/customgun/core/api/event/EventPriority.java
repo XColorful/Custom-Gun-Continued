@@ -1,6 +1,7 @@
 package dev.xcolorful.customgun.core.api.event;
 
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import dev.xcolorful.customgun.core.api.minecraft.command.CommandArgument;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.suggestions.SuggestLiteralString;
 import org.jetbrains.annotations.Nullable;
@@ -33,11 +34,8 @@ public enum EventPriority {
         return this.name();
     }
 
-    /**
-     * [26.4, ) 命令树的 suggestion provider 也必须是 CustomSuggestion 包装，裸 brigadier provider 会让 SuggestionBox 转换失败
-     */
     public static final SuggestionProvider<CommandSourceStack> EVENT_PRIORITY_SUGGESTS =
-            SuggestLiteralString.suggestLiteral(Arrays.stream(EventPriority.values())
+            CommandArgument._suggests(Arrays.stream(EventPriority.values())
                     .map(EventPriority::name)
                     .toArray(String[]::new));
 }

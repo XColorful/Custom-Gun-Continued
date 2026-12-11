@@ -16,6 +16,8 @@ import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.api.sound.gun.GunSoundType;
 import dev.xcolorful.customgun.client.compat.iris.IrisCompat;
 import dev.xcolorful.customgun.client.config.SoundConfig;
+import dev.xcolorful.customgun.client.mixin.renderer.FirstPersonHandsAndItemsMixin;
+import dev.xcolorful.customgun.client.mixin.renderer.ItemInHandRendererMixin;
 import dev.xcolorful.customgun.client.resource.instance.assets.GunDisplayInstance;
 import dev.xcolorful.customgun.client.sound.SoundPlayManager;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
@@ -72,14 +74,25 @@ public class FirstPersonRender implements IEventHandler {
         if (IrisCompat.isTranslucentHandPass()) return;
 
         if (event.getHand() == InteractionHand.OFF_HAND) {
+            // 渲染副手的分支
             ItemStack animationItem = KeepingItemRenderer.cgc$getRenderer().cgc$getCurrentItem();
             if (IAnimationItemGetter.fromItemStack(animationItem) != null) {
+                /*
+                当主手有动画物品时，取消副手渲染
+                 */
                 event.setCanceled(true);
             }
             return;
         }
 
-        // 事件给的是被延长渲染修改过后的物品，不是玩家实际手持的
+        /**
+         * 事件给的是被延长渲染修改过后的物品，不是玩家实际手持的
+         * <ul>
+         *     <li>[1.20.1, 26.3) {@link ItemInHandRendererMixin#cgc$cancelEquippedProgress} 把 keepItem 设置到 mainHandItem </li>
+         *     <li>[26.3, ) {@link FirstPersonHandsAndItemsMixin#cgc$cancelEquippedProgress} 同理</li>
+         *     <li>因此事件里预期拿到的是改写后的物品</li>
+         * </ul>
+         */
         ItemStack animationItem = event.getItemStack();
 
         /**

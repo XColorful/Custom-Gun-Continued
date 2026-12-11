@@ -62,9 +62,9 @@ public class FirstPersonCompat {
 
     /**
      * <ul>
-     *     <li>FPM 配置勾选了全局配置</li>
-     *     <li>FPM 配置里勾选了 AutoVanillaHands，则 FPM 只渲染身体</li>
-     *     <li>FPM 配置里勾选了 DisableItems，则 FPM 完全不接管</li>
+     *     <li>FPM 配置勾选了全局配置 {@code vanillaHandsMode}</li>
+     *     <li>FPM 配置里勾选了 Auto Vanilla Hands（{@code autoVanillaHands}），则 FPM 只渲染身体</li>
+     *     <li>FPM 配置里勾选了 Disable Items（{@code autoToggleModItems}），则 FPM 完全不接管</li>
      *     <li>任一配置都会使 FPM 不接管手部渲染</li>
      * </ul>
      * @return First-person Model 是否让出手臂渲染

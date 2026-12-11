@@ -1,5 +1,11 @@
 ### 26.12
 
+#### 26.12.41.3
+- Include license files in the built JAR
+
+For Developer:
+- Add non-builtin First-person Model compatibility
+
 #### 26.12.41.2
 26.4neoforge:
 - Update to NeoForge 26.4.0.16-beta

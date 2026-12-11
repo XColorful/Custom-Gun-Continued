@@ -9,19 +9,19 @@ import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.Event;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import org.jetbrains.annotations.Nullable;
 
 public class NeoRenderGuiEvent extends NeoEvent implements IRenderGuiEvent {
 
-    private final RenderGuiEvent.Post renderGuiEvent;
+    private final RenderHudEvent.Post renderGuiEvent;
 
     public NeoRenderGuiEvent(Event event) {
         super(event);
-        if (event instanceof RenderGuiEvent.Post eventIn) {
+        if (event instanceof RenderHudEvent.Post eventIn) {
             this.renderGuiEvent = eventIn;
         } else {
-            throw new RuntimeException("Expected RenderGuiEvent.Post but received: " + event.getClass().getName());
+            throw new RuntimeException("Expected RenderHudEvent.Post but received: " + event.getClass().getName());
         }
     }
     @Override public EventType getType() {

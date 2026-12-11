@@ -23,7 +23,8 @@ public class ModEntities {
                     // 原版发包同步间隔4ticks (200ms)
                     .updateInterval(4)
                     // 不接收速度更新，否则跟本地计算冲突
-                    .setShouldReceiveVelocityUpdates(false)
+//                    .setShouldReceiveVelocityUpdates(false) // [1.20.1, NeoForge 26.4.0.6-beta) 这种藏起来的非平台侧import防不住，没必要逐个去检查，那是移植Fabric的事情（
+                    .dontTrackDeltas() // [NeoForge 26.4.0.6-beta, )
             .build(CustomGun.getMcRegistry().createResourceKey(Registries.ENTITY_TYPE, CustomEntityType.GUN_PROJECTILE.getRegistryLocation()))
     );
 }

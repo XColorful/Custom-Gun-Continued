@@ -11,7 +11,7 @@ public interface IRenderGuiEvent extends IEvent {
     GuiGraphicsExtractor getGuiGraphics();
 
     /**
-     * @return {@code RenderGuiEvent.getPartialTick().getGameTimeDeltaPartialTick(true)}
+     * @return {@code Minecraft#getDeltaTracker().getGameTimeDeltaPartialTick(true)}
      */
     float getPartialTick();
 }

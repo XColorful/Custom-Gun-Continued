@@ -10,19 +10,19 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.Event;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import org.jetbrains.annotations.Nullable;
 
 public class NeoRenderOverlayEvent extends NeoEvent implements IRenderOverlayEvent {
 
-    private final RenderGuiLayerEvent.Post renderGuiEvent;
+    private final RenderHudLayerEvent.Post renderGuiEvent;
 
     public NeoRenderOverlayEvent(Event event) {
         super(event);
-        if (event instanceof RenderGuiLayerEvent.Post eventIn) {
+        if (event instanceof RenderHudLayerEvent.Post eventIn) {
             this.renderGuiEvent = eventIn;
         } else {
-            throw new RuntimeException("Expected RenderGuiLayerEvent.Post but received: " + event.getClass().getName());
+            throw new RuntimeException("Expected RenderHudLayerEvent.Post but received: " + event.getClass().getName());
         }
     }
     @Override public EventType getType() {

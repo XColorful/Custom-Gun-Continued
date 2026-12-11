@@ -8,7 +8,7 @@ import dev.xcolorful.customgun.neoforge.event.events.AbstractNeoEventCommon;
 import dev.xcolorful.customgun.neoforgeclient.event.NeoRenderGuiEvent;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 public class NeoRenderGuiEventManager {
@@ -51,7 +51,7 @@ public class NeoRenderGuiEventManager {
             return new NeoRenderGuiEvent(event);
         }
 
-        protected void handle(RenderGuiEvent.Post event) {
+        protected void handle(RenderHudEvent.Post event) {
             super.onEvent(event);
         }
     }
@@ -59,30 +59,30 @@ public class NeoRenderGuiEventManager {
     public static class RenderGuiProxyHighest extends RenderGuiProxy {
         static final RenderGuiProxyHighest INSTANCE = new RenderGuiProxyHighest();
         @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST, receiveCanceled = true)
-        public void onEvent(RenderGuiEvent.Post e) { handle(e); }
+        public void onEvent(RenderHudEvent.Post e) { handle(e); }
     }
 
     public static class RenderGuiProxyHigh extends RenderGuiProxy {
         static final RenderGuiProxyHigh INSTANCE = new RenderGuiProxyHigh();
         @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH, receiveCanceled = true)
-        public void onEvent(RenderGuiEvent.Post e) { handle(e); }
+        public void onEvent(RenderHudEvent.Post e) { handle(e); }
     }
 
     public static class RenderGuiProxyNormal extends RenderGuiProxy {
         static final RenderGuiProxyNormal INSTANCE = new RenderGuiProxyNormal();
         @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.NORMAL, receiveCanceled = true)
-        public void onEvent(RenderGuiEvent.Post e) { handle(e); }
+        public void onEvent(RenderHudEvent.Post e) { handle(e); }
     }
 
     public static class RenderGuiProxyLow extends RenderGuiProxy {
         static final RenderGuiProxyLow INSTANCE = new RenderGuiProxyLow();
         @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW, receiveCanceled = true)
-        public void onEvent(RenderGuiEvent.Post e) { handle(e); }
+        public void onEvent(RenderHudEvent.Post e) { handle(e); }
     }
 
     public static class RenderGuiProxyLowest extends RenderGuiProxy {
         static final RenderGuiProxyLowest INSTANCE = new RenderGuiProxyLowest();
         @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST, receiveCanceled = true)
-        public void onEvent(RenderGuiEvent.Post e) { handle(e); }
+        public void onEvent(RenderHudEvent.Post e) { handle(e); }
     }
 }

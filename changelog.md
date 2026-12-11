@@ -1,5 +1,9 @@
 ### 26.12
 
+#### 26.12.41.2
+26.4neoforge:
+- Update to NeoForge 26.4.0.16-beta
+
 #### 26.12.41.1
 26.4neoforge:
 - Due to significant rendering changes in 26.4, the division overlay in the scope mask is temporarily unavailable

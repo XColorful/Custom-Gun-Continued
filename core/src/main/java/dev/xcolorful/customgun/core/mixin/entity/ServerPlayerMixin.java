@@ -8,7 +8,6 @@ import dev.xcolorful.customgun.core.config.OtherConfig;
 import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;

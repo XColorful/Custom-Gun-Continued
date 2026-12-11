@@ -1,6 +1,13 @@
 # 自定义枪械永续 | Custom Gun Continued
 <p align="center">
   <img src="./logo/title.png" alt="Custom Gun Continued title">
+  <br>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files">
+    <img src="https://img.shields.io/badge/License-GPL--3.0--only%20AND%20CC--BY--SA--4.0-green" alt="License: GPL-3.0-only AND CC-BY-SA-4.0">
+    <img src="https://img.shields.io/modrinth/v/Ji6WRwM3?label=Latest" alt="Latest Version">
+    <br>
+    <img src="https://cf.way2muchnoise.eu/versions/1653554.svg" alt="CurseForge Versions">
+  </a>
 </p>
 
 [中文](#自定义枪械永续) | [English](#custom-gun-continued)

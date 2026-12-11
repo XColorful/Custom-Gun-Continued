@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组兼容框架
-> wiki version: `26.12.41.1`.7
+> wiki version: `26.12.41.1`.8
 
 ## 设计意图
 
@@ -102,20 +102,27 @@
 
 ## 简要展示
 
-### 越肩视角
+### 内置非编译期依赖
 
 ```java
 package dev.xcolorful.customgun.client.compat.shouldersurfing;
 
 public class ShoulderSurfingCompat {
-  
-    /**
-     * @return 当前是否是越肩视角
-     */
-    public static boolean isShoulderSurfing() {
-        // mixin注入点
-        return false;
-    }
+
+	/**
+	 * @return 当前是否是越肩视角
+	 */
+	public static boolean isShoulderSurfing() {
+		// mixin注入点
+		if (enableBuiltinCompat) return _isShoulderSurfing();
+		return false;
+	}
+
+	public static float getXRot() {
+		// mixin注入点
+		if (enableBuiltinCompat) return _getXRot();
+		return 0;
+	}
 }
 ```
 
@@ -124,47 +131,185 @@ public class ShoulderSurfingCompat {
 - 不需要检查`modid`是否加载
 - 极简的方法体利于 JIT 进行内联优化，并触发死代码消除
 
-### 加速渲染
 ```java
-package dev.xcolorful.customgun.client.compat.ar;
+package dev.xcolorful.customgun.client.compat.emf;
 
-public class GunModelAR {
+/**
+ * (黑魔法)
+ * <ul>
+ *     <li>反射访问第三方内部实现，避免引入编译期依赖</li>
+ *     <li>利用泛型擦除绕过编译期泛型约束</li>
+ *     <li>利用 Lambda 的参数无关性适配第三方函数接口</li>
+ *     <li>通过运行时动态注册监听器注入行为</li>
+ * </ul>
+ */
+public class EntityModelFeaturesCompat {
 
-    /**
-     * @return 是否接管渲染
-     */
-    public static boolean render(PoseStack matrixStack,
-                                 ItemDisplayContext transformType,
-                                 RenderType renderType,
-                                 int light, int overlay,
-                                 ItemStack gunItem) {
-        // mixin注入点
-        return false;
-    }
+	public static void init() {
+		if (available) return;
+		if (!CustomGun.getMcRegistry().isModLoaded(MOD_ID)) return;
+
+		try {
+			Class<?> pauseHandler = Class.forName(PAUSE_HANDLER_CLASS);
+			Field pauseListeners = pauseHandler.getField(PAUSE_LISTENERS_FIELD);
+			@SuppressWarnings("unchecked") // 泛型擦除：List<Function<EMFEntity, Boolean>> 与 Function<Object, Boolean> 运行时具有相同的原始类型
+			List<Function<Object, Boolean>> listeners = (List<Function<Object, Boolean>>) pauseListeners.get(null);
+			listeners.add(entity -> renderingFirstPersonArm);
+			available = true;
+		} catch (ReflectiveOperationException e) {
+			throw new RuntimeException("Failed to initialize Entity Model Features compatibility", e);
+		}
+	}
+
+	/**
+	 * 必须在第一人称手臂 render 之前调用，与 {@link #endFirstPersonArmRender()} 成对使用
+	 * <ul>
+	 *     <li>EMF 的 {@code EMFModelPartWithState#render} 在每次绘制部件前都会执行 {@code EMFModelPartRoot#animate()}</li>
+	 *     <li>这会把 CGC 在第一人称手臂上{@code resetPose()} 清零的姿态按 CEM 动画重新写回</li>
+	 *     <li>这里借用 EMF 的暂停监听表：只在 CGC 渲染第一人称手臂期间让动画暂停，使清零后的姿态真正生效</li>
+	 *     <li>非枪物品仍走原版 {@code renderHand}，不受影响</li>
+	 *     <li>不引入 EMF 的编译期依赖：反射只发生在 {@link #init()}</li>
+	 *     <li>运行时是 EMF 对普通 {@link Function} 的接口调用 + 一次布尔读取</li>
+	 * </ul>
+	 */
+	public static void beginFirstPersonArmRender() {
+		if (available) renderingFirstPersonArm = true;
+	}
+
+	public static void endFirstPersonArmRender() {
+		if (available) renderingFirstPersonArm = false;
+	}
+}
+```
+
+即使为非编译期依赖，但仍由 CGC 官方维护的兼容：
+- 官方维护不代表只能用编译期依赖，由维护复杂度和运行时性能决定
+- 针对 1.20.2-1.20.4 等仅有特定老版本 EMF 的也会单独兼容
+
+### 指定方法钩子类
+
+```java
+package dev.xcolorful.customgun.client.compat.playerrevive;
+
+import dev.xcolorful.customgun.core.compat.playerrevive.PlayerReviveCompat;
+
+public class PlayerReviveClientCompat {
+
+	/**
+	 * (客户端) 是否为倒地状态
+	 * <ul>
+	 *     <li>逻辑服务端侧要用{@link PlayerReviveCompat}</li>
+	 * </ul>
+	 */
+	public static boolean isBleeding(LocalPlayer localPlayer) {
+		// mixin注入点
+		if (enableBuiltinCompat) return _isBleeding(localPlayer);
+		return false;
+	}
+
+	// --------Config--------
+
+	public static boolean shouldDisableShoot() {
+		// mixin注入点
+		if (enableBuiltinCompat) return _shouldDisableShoot();
+		return false;
+	}
+}
+```
+
+当未安装`PlayerRevive`及兼容模组时：
+- 执行内置拦截逻辑
+- 不需要检查`modid`是否加载
+
+当安装`PlayerRevive`及兼容模组时：
+- Mixin 注入接管逻辑，并修改返回值
+- 由兼容模组提供随时取消接管的方式
+
+```java
+package dev.xcolorful.customgun.client.compat.iris;
+
+/**
+ * <ul>
+ *     <li>1.20.1为Oculus</li>
+ *     <li>1.21.1+为Iris Shaders</li>
+ * </ul>
+ */
+public class IrisCompat {
+
+	/**
+	 * 把 CGC 用到的管线派给 Iris 的 program（实现在 CGC Compat Shader 的
+	 * {@code IrisCompatMixin#registerRenderPipelines}，这里是它的 mixin 注入点）
+	 * <ul>
+	 *     <li>Iris 按 {@code RenderPipeline} <b>实例</b>查 program 表，没派过的管线不会替换成光影包的着色器</li>
+	 *     <li>激光束：{@code LASER_BEAM_PIPELINE} → {@code BEACON_BEAM}，
+	 *     {@code LASER_BEAM_ENTITY_PIPELINE} → {@code EMISSIVE_ENTITIES}，所有版本都已派。
+	 *     这里只覆盖主 pass；阴影 pass 查的是另一张映射表，激光在 {@code BeamRender} 里直接跳过</li>
+	 *     <li>目镜 INVERT 圆：需要派 {@code RenderPipelines.DEBUG_TRIANGLE_FAN} → {@code BASIC}。
+	 *     Iris 的正式分支都没有这条映射（1.21.6 只映射了 {@code DEBUG_LINE_STRIP}，26.3 的 dev 分支
+	 *     最近才在 {@code IrisPipelines} 里补上）</li>
+	 * </ul>
+	 * <b>不是所有 CGC 版本都画 {@code DEBUG_TRIANGLE_FAN}</b>，补绑定前先看对应分支：
+	 * <ul>
+	 *     <li>1.20.1–1.21.4：Tesselator + {@code BufferUploader.drawWithShader}，没有 RenderType / 管线，不需要</li>
+	 *     <li>1.21.6–1.21.10：{@code RenderType.debugTriangleFan()}；1.21.11–26.1.x：{@code RenderTypes.debugTriangleFan()}。
+	 *     两者画到的都是 base 管线</li>
+	 *     <li>26.2–26.3：{@code bakePipelineState(RenderTypes.debugTriangleFan())}，画的是被修饰器派生的实例；
+	 *     Iris 的 NeoForge mixin（{@code PipelineMixin} / {@code PipelineBuilderMixin}）在
+	 *     {@code RenderPipeline#toBuilder()} 时复制映射，所以派 base 管线即可覆盖派生实例</li>
+	 * </ul>
+	 * 因此只有 1.21.6 及以上需要补这条绑定，其余分支待补。
+	 * 另外 Iris 的 {@code assignPipeline} 对已存在的映射会抛 {@code IllegalStateException}，
+	 * 将来 Iris 正式版合入 {@code 26.3-new} 的映射后要防重复派发。
+	 */
+	@ApiStatus.AvailableSince("1.21.6")
+	public static void registerRenderPipelines(Consumer<RenderPipeline> registrar) {
+		// mixin注入点
+	}
+
+	/**
+	 * 当前是否处于 Iris 手部通道的「半透明」那一遍
+	 * <ul>
+	 *     <li>光影开启时 Iris 把手部渲染搬进 {@code LevelRenderer}，一帧跑两遍：
+	 *     {@code HandRenderer#renderSolid} 与 {@code HandRenderer#renderTranslucent}</li>
+	 *     <li>两遍都会调 {@code ItemInHandRenderer#submitHandsWithItems}，于是 RenderHandEvent 每帧派发两次</li>
+	 *     <li>vanilla 的物品由 Iris 在 {@code submitArmWithItem} 头部按「物品是否半透明」过滤掉其中一遍</li>
+	 *     <li>CGC 取消 RenderHandEvent 会跳过 {@code submitArmWithItem}，也就绕过了那道过滤：
+	 *     枪与手臂在两遍里各画一次，第二遍落到 hand_water 程序上，两遍深度相同时互相覆盖
+	 *     （表现为手臂外层与枪械反射闪烁）</li>
+	 * </ul>
+	 * CGC 的动画物品（枪械/配件/弹药）都不是 {@code BlockItem}，Iris 一律按「不透明」处理，
+	 * 所以半透明那一遍直接不渲染即可
+	 * <ul>
+	 *     <li>[1.20.1, 26.2) 无此问题：Iris 尚未把手部渲染搬进 LevelRenderer，手部只画一遍</li>
+	 * </ul>
+	 * @return 未安装光影兼容模组 / 未开光影 / 不在 Iris 手部通道时返回 false
+	 */
+	@ApiStatus.AvailableSince("26.2")
+	public static boolean isTranslucentHandPass() {
+		// mixin注入点
+		return false;
+	}
 }
 ```
 
 调用处：
 ```java
-protected static void render(...) {
+    private void onRenderHand(IRenderHandEvent event) {
+    LocalPlayer player = Minecraft.getInstance().player;
+    if (player == null) return;
 
-    if (GunModelAR.render(matrixStack, transformType, renderType, light, overlay, gunItem)) {
-        return;
-    }
-
-    { // 渲染
-        renderScope(_this, matrixStack, transformType, renderType, light, overlay, gunItem);
-    }
+    if (IrisCompat.isTranslucentHandPass()) return;
+    
+    // ...
+	}
 }
 ```
 
-当未安装`加速渲染`及兼容模组时：
-- 继续执行原本逻辑
-- 不需要检查`modid`是否加载
-
-当安装`加速渲染`及兼容模组时：
-- Mixin 注入接管逻辑，并修改返回值
-- 由兼容模组提供随时取消接管的方式
+CGC 官方维护的指定方法钩子类：
+- CGC 负责研究与 Iris Shaders 的兼容性问题
+- 兼容模组用 Mixin 提供指定 Iris Shaders 方法，无运行时反射
+- 当 CGC 本体调整 Iris Shaders 方法调用位置时，兼容模组不需要更新
+- 当 CGC 本体新增渲染管线时，兼容模组需要查找并对接到合适的 Iris 管线
 
 ## 开发流程
 >  理由见[谁来维护兼容](#谁来维护兼容)
@@ -196,7 +341,7 @@ CGC 不保证钩子类的继续存在：
 - CGC 不会替你回答“如何在 26.4 NeoForge 加载一个 1.20.1 Forge 模组”
 
 # English
-> wiki version: `26.12.41.1`.7
+> wiki version: `26.12.41.1`.8
 
 ## Design Intent
 
@@ -297,20 +442,27 @@ The most important question is:
 
 ## Brief Showcase
 
-### Shoulder Surfing Reloaded
+### Built-in Non-Compile-Time Dependencies
 
 ```java
 package dev.xcolorful.customgun.client.compat.shouldersurfing;
 
 public class ShoulderSurfingCompat {
-  
-    /**
-     * @return 当前是否是越肩视角
-     */
-    public static boolean isShoulderSurfing() {
-        // mixin注入点
-        return false;
-    }
+
+	/**
+	 * @return whether the current perspective is shoulder surfing
+	 */
+	public static boolean isShoulderSurfing() {
+		// Mixin injection point
+		if (enableBuiltinCompat) return _isShoulderSurfing();
+		return false;
+	}
+
+	public static float getXRot() {
+		// Mixin injection point
+		if (enableBuiltinCompat) return _getXRot();
+		return 0;
+	}
 }
 ```
 
@@ -319,48 +471,184 @@ When `Shoulder Surfing Reloaded` and its compatibility mod are not installed:
 - There is no need to check if the `modid` is loaded.
 - The dead-simple method body facilitates JIT method inlining and triggers dead code elimination.
 
-### Accelerated Rendering
+```java
+package dev.xcolorful.customgun.client.compat.emf;
+
+/**
+ * (Black magic)
+ * <ul>
+ *     <li>Access third-party internal implementations via reflection to avoid introducing compile-time dependencies</li>
+ *     <li>Use generic erasure to bypass compile-time generic constraints</li>
+ *     <li>Use the parameter-independence of Lambda expressions to adapt to third-party functional interfaces</li>
+ *     <li>Inject behavior by dynamically registering listeners at runtime</li>
+ * </ul>
+ */
+public class EntityModelFeaturesCompat {
+
+	public static void init() {
+		if (available) return;
+		if (!CustomGun.getMcRegistry().isModLoaded(MOD_ID)) return;
+
+		try {
+			Class<?> pauseHandler = Class.forName(PAUSE_HANDLER_CLASS);
+			Field pauseListeners = pauseHandler.getField(PAUSE_LISTENERS_FIELD);
+			@SuppressWarnings("unchecked") // Generic erasure: List<Function<EMFEntity, Boolean>> and Function<Object, Boolean> have the same raw type at runtime
+			List<Function<Object, Boolean>> listeners = (List<Function<Object, Boolean>>) pauseListeners.get(null);
+			listeners.add(entity -> renderingFirstPersonArm);
+			available = true;
+		} catch (ReflectiveOperationException e) {
+			throw new RuntimeException("Failed to initialize Entity Model Features compatibility", e);
+		}
+	}
+
+	/**
+	 * Must be called before the first-person arm render, and used in pair with {@link #endFirstPersonArmRender()}.
+	 * <ul>
+	 *     <li>EMF's {@code EMFModelPartWithState#render} executes {@code EMFModelPartRoot#animate()} before each part is drawn.</li>
+	 *     <li>This writes back the pose that CGC zeroed out with {@code resetPose()} on the first-person arm according to CEM animations.</li>
+	 *     <li>This borrows EMF's pause listener table: animations are paused only while CGC renders the first-person arm, so the zeroed pose actually takes effect.</li>
+	 *     <li>Non-gun items still go through vanilla {@code renderHand} and are unaffected.</li>
+	 *     <li>No compile-time dependency on EMF is introduced: reflection only happens in {@link #init()}.</li>
+	 *     <li>At runtime, it is an interface call from EMF to a normal {@link Function} plus one boolean read.</li>
+	 * </ul>
+	 */
+	public static void beginFirstPersonArmRender() {
+		if (available) renderingFirstPersonArm = true;
+	}
+
+	public static void endFirstPersonArmRender() {
+		if (available) renderingFirstPersonArm = false;
+	}
+}
+```
+
+Compatibility that is not a compile-time dependency but is still officially maintained by CGC:
+- Official maintenance does not mean that only compile-time dependencies can be used; this is determined by maintenance complexity and runtime performance.
+- Separate compatibility is also provided for versions such as 1.20.2–1.20.4 that only have specific older versions of EMF.
+
+### Method-Specific Hook Classes
 
 ```java
-package dev.xcolorful.customgun.client.compat.ar;
+package dev.xcolorful.customgun.client.compat.playerrevive;
 
-public class GunModelAR {
+import dev.xcolorful.customgun.core.compat.playerrevive.PlayerReviveCompat;
 
-    /**
-     * @return 是否接管渲染
-     */
-    public static boolean render(PoseStack matrixStack,
-                                 ItemDisplayContext transformType,
-                                 RenderType renderType,
-                                 int light, int overlay,
-                                 ItemStack gunItem) {
-        // mixin注入点
-        return false;
-    }
+public class PlayerReviveClientCompat {
+
+	/**
+	 * (Client side) Whether the player is in a downed state
+	 * <ul>
+	 *     <li>The logical server side should use {@link PlayerReviveCompat}</li>
+	 * </ul>
+	 */
+	public static boolean isBleeding(LocalPlayer localPlayer) {
+		// Mixin injection point
+		if (enableBuiltinCompat) return _isBleeding(localPlayer);
+		return false;
+	}
+
+	// --------Config--------
+
+	public static boolean shouldDisableShoot() {
+		// Mixin injection point
+		if (enableBuiltinCompat) return _shouldDisableShoot();
+		return false;
+	}
+}
+```
+
+When `PlayerRevive` and its compatibility mod are not installed:
+- The original logic continues to execute.
+- There is no need to check if the `modid` is loaded.
+
+When `PlayerRevive` and its compatibility mod are installed:
+- Mixin injects and takes over the logic, modifying the return value.
+- The compatibility mod provides a way to cancel the takeover at any time.
+
+```java
+package dev.xcolorful.customgun.client.compat.iris;
+
+/**
+ * <ul>
+ *     <li>Oculus on 1.20.1</li>
+ *     <li>Iris Shaders on 1.21.1+</li>
+ * </ul>
+ */
+public class IrisCompat {
+
+	/**
+	 * Assign the pipelines used by CGC to Iris programs (implemented in
+	 * {@code IrisCompatMixin#registerRenderPipelines} of CGC Compat Shader; this is its Mixin injection point).
+	 * <ul>
+	 *     <li>Iris looks up the program table by {@code RenderPipeline} <b>instance</b>; pipelines that have not been assigned will not be replaced with the shader pack's shaders.</li>
+	 *     <li>Laser beam: {@code LASER_BEAM_PIPELINE} → {@code BEACON_BEAM},
+	 *     {@code LASER_BEAM_ENTITY_PIPELINE} → {@code EMISSIVE_ENTITIES}; assigned in all versions.
+	 *     This only covers the main pass; the shadow pass looks up a different mapping table, and lasers are skipped directly in {@code BeamRender}.</li>
+	 *     <li>Scope INVERT circle: need to assign {@code RenderPipelines.DEBUG_TRIANGLE_FAN} → {@code BASIC}.
+	 *     None of Iris's release branches have this mapping (1.21.6 only maps {@code DEBUG_LINE_STRIP}; the 26.3 dev branch
+	 *     only recently added it in {@code IrisPipelines}).</li>
+	 * </ul>
+	 * <b>Not all CGC versions draw {@code DEBUG_TRIANGLE_FAN}</b>; check the corresponding branch before adding the binding:
+	 * <ul>
+	 *     <li>1.20.1–1.21.4: Tesselator + {@code BufferUploader.drawWithShader}; no RenderType / pipeline, so not needed</li>
+	 *     <li>1.21.6–1.21.10: {@code RenderType.debugTriangleFan()}; 1.21.11–26.1.x: {@code RenderTypes.debugTriangleFan()}.
+	 *     Both draw to the base pipeline</li>
+	 *     <li>26.2–26.3: {@code bakePipelineState(RenderTypes.debugTriangleFan())}, which draws a modifier-derived instance;
+	 *     Iris's NeoForge mixins ({@code PipelineMixin} / {@code PipelineBuilderMixin}) copy the mapping in
+	 *     {@code RenderPipeline#toBuilder()}, so assigning the base pipeline is enough to cover derived instances</li>
+	 * </ul>
+	 * Therefore, only 1.21.6 and above need this binding added; other branches remain to be done.
+	 * In addition, Iris's {@code assignPipeline} throws {@code IllegalStateException} for an existing mapping;
+	 * once the mappings from {@code 26.3-new} are merged into an Iris release in the future, duplicate assignment must be prevented.
+	 */
+	@ApiStatus.AvailableSince("1.21.6")
+	public static void registerRenderPipelines(Consumer<RenderPipeline> registrar) {
+		// Mixin injection point
+	}
+
+	/**
+	 * Whether the current pass is the "translucent" pass of Iris's hand pass
+	 * <ul>
+	 *     <li>When shaders are enabled, Iris moves hand rendering into {@code LevelRenderer} and runs it twice per frame:
+	 *     {@code HandRenderer#renderSolid} and {@code HandRenderer#renderTranslucent}</li>
+	 *     <li>Both passes call {@code ItemInHandRenderer#submitHandsWithItems}, so RenderHandEvent is dispatched twice per frame</li>
+	 *     <li>For vanilla items, Iris filters out one of the passes at the head of {@code submitArmWithItem} based on whether the item is translucent</li>
+	 *     <li>When CGC cancels RenderHandEvent, it skips {@code submitArmWithItem} and thus bypasses that filter:
+	 *     the gun and arm are drawn once in each pass; the second pass falls onto the hand_water program, and when the two passes have the same depth they overwrite each other
+	 *     (manifesting as flickering on the outer layer of the arm and gun reflections)</li>
+	 * </ul>
+	 * CGC's animated items (guns/attachments/ammo) are not {@code BlockItem}, so Iris treats them all as "opaque";
+	 * therefore the translucent pass can simply be skipped.
+	 * <ul>
+	 *     <li>No such issue in [1.20.1, 26.2): Iris has not yet moved hand rendering into LevelRenderer, so hands are drawn only once</li>
+	 * </ul>
+	 * @return false if the shader compatibility mod is not installed / shaders are not enabled / not in Iris's hand pass
+	 */
+	@ApiStatus.AvailableSince("26.2")
+	public static boolean isTranslucentHandPass() {
+		// Mixin injection point
+		return false;
+	}
 }
 ```
 
 Call site:
 ```java
-protected static void render(...) {
+    private void onRenderHand(IRenderHandEvent event) {
+	LocalPlayer player = Minecraft.getInstance().player;
+	if (player == null) return;
 
-    if (GunModelAR.render(matrixStack, transformType, renderType, light, overlay, gunItem)) {
-        return;
-    }
+	if (IrisCompat.isTranslucentHandPass()) return;
 
-    { // 渲染
-        renderScope(_this, matrixStack, transformType, renderType, light, overlay, gunItem);
-    }
+	// ...
 }
 ```
 
-When `Accelerated Rendering` and its compatibility mod are not installed:
-- The original logic continues to execute.
-- There is no need to check if the `modid` is loaded.
-
-When `Accelerated Rendering` and its compatibility mod are installed:
-- Mixin injects and takes over the logic, modifying the return value.
-- The compatibility mod provides a way to cancel the takeover at any time.
+Method-specific hook classes officially maintained by CGC:
+- CGC is responsible for researching compatibility issues with Iris Shaders.
+- Compatibility mods use Mixin to provide the specified Iris Shaders methods, with no runtime reflection.
+- When CGC itself adjusts the call sites of Iris Shaders methods, the compatibility mod does not need to be updated.
+- When CGC itself adds new render pipelines, the compatibility mod needs to find and map them to the appropriate Iris pipelines.
 
 ## Development Workflow
 > See [Who Maintains Compatibility](#Who-Maintains-Compatibility) for the rationale.

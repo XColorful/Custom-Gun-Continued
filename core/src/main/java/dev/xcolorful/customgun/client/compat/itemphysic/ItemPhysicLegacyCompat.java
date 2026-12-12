@@ -41,7 +41,7 @@ public class ItemPhysicLegacyCompat {
      *     <li>[1.21.4, 1.21.10) 的抽取与渲染在同一帧、同一线程内紧邻执行</li>
      * </ul>
      */
-    private static int renderedItemEntityId = Integer.MIN_VALUE;
+    static int renderedItemEntityId = Integer.MIN_VALUE;
 
     /**
      * 每件掉落物第一次命中兼容层时确定的朝向
@@ -58,7 +58,7 @@ public class ItemPhysicLegacyCompat {
         renderedItemEntityId = entity.getId();
     }
 
-    private static float headingFor(int itemEntityId, float poseYaw) {
+    static float headingFor(int itemEntityId, float poseYaw) {
         if (itemEntityId == Integer.MIN_VALUE) return poseYaw;
 
         Float heading = GROUND_HEADING_BY_ENTITY.get(itemEntityId);

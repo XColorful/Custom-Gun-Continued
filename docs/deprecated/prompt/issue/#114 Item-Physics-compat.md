@@ -168,6 +168,11 @@ t = C·(实体位置 + R1·(0,0,dz) + R_local·(-0.5,-0.5,-0.5))
 
 # 
 
+[fork1](#fork1)
+[fork2](#fork2)
+
+# fork1
+
 ```
 正常了，给配件和子弹也都加上修正
 ```
@@ -192,3 +197,41 @@ t = C·(实体位置 + R1·(0,0,dz) + R_local·(-0.5,-0.5,-0.5))
 `FIXED`（展示框）和其他展示上下文不受影响，只有 `GROUND` 会进入这条修正。
 
 `:core:compileJava` 通过。需要你进游戏确认：分别丢一个配件、一盒弹药（以及 `count > 1` 的弹药堆）落地后是否也是平放、高度正常、朝向随机。
+
+# fork2
+
+```
+1.21.1没生效，在1.21.1完成适配
+```
+
+# 
+
+1.21.1 的代码仍是 1.20.x 的摄像机空间版本。按已查清的边界改成世界空间实现。
+
+1.21.1 已适配完成。没生效的原因很明确：
+
+## 原因
+
+1.21.1 起 `LevelRenderer` 改为用矩阵传摄像机（`frustumMatrix` 进 modelview stack），实体用全新的 `new PoseStack()` 渲染——**实体 pose 已经是世界空间**。但合并过来的 `ItemPhysicCompat` 还是 1.20.x 的写法，在判据前多乘了一次摄像机旋转的逆：
+
+```java
+Matrix3f localRotation = cameraInverse.mul(pose.get3x3(...));
+if (Math.abs(localRotation.m11()) > 1.0E-4F) return;
+```
+
+于是 `R_local` 被摄像机旋转又拧了一遍，`m11≈0` 只在特定视角才偶然成立，大部分时候直接 return——表现就是“完全没生效”。
+
+## 改动
+
+[`ItemPhysicCompat.java`](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java) 按 `[1.21.1, 1.21.6)` 重写：
+
+- 局部旋转直接取 `pose.get3x3()`，位移直接取 `pose.m30/31/32`；
+- 其余原版姿态重建保持不变：反推实体位置 → 套 `0.35` 抬升 + `-0.5` 居中 → 旋转还原成 `Ry(yaw)`（保留 `entity.getYRot()` 的随机朝向）；
+- 删掉 `cameraRotationInverse()` 及 `Camera`/`Minecraft`/`ClientRenderUtils`/`Mth` 依赖；
+- 注释按真实边界分开：`[1.20.1, 1.21.1)` 摄像机空间（见 1.20.1 分支）、`[1.21.1, 1.21.6)` 本实现、`[1.21.6, )` 抬升换公式、`[26.2, )` ItemPhysic 改走 `ItemStackRenderState.submit`（去掉 `-0.5`）。
+
+枪、配件、弹药的 `GROUND` 调用点原本就已接入，无需再动。
+
+## 验证
+
+`:core:compileJava`（JDK 21、Gradle 9.2.1）通过。需要你进游戏确认：1.21.1 下丢枪应贴地、枪口水平，不同方向丢出朝向不同；配件和弹药掉落物也一并生效。如果高度仍偏高/偏低，调 `VANILLA_GROUND_LIFT`（当前 `0.35`）即可。未提交，等 review。

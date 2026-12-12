@@ -62,10 +62,10 @@ public class ItemPhysicCompat {
         if (!available) return;
 
         // [1.20.1, 1.21.1)
-        normalizeGroundPose_1_20_x(poseStack);
+//        normalizeGroundPose_1_20_x(poseStack);
 
         // [1.21.1, 26.2)
-//        normalizeGroundPose_1_21_x(poseStack);
+        normalizeGroundPose_1_21_x(poseStack);
 
         // [26.2, )
 //        normalizeGroundPose_26_2(poseStack);

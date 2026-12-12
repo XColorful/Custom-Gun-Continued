@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
+import dev.xcolorful.customgun.client.compat.itemphysic.ItemPhysicCompat;
 import dev.xcolorful.customgun.client.model.AmmoModelObject;
 import dev.xcolorful.customgun.client.model.bedrock.BedrockPart;
 import dev.xcolorful.customgun.client.model.bedrock.SlotModel;
@@ -122,6 +123,10 @@ public class AmmoItemRenderer extends BlockEntityWithoutLevelRenderer {
             @Nullable var modelTextureLocation = ammoDisplay.getTextureLocation();
 
             poseStack.pushPose(); {
+                if (transformType == ItemDisplayContext.GROUND) {
+                    // ItemPhysic 会给掉落物叠加 XP(90°) 等旋转；CGC 的 GROUND 定位按原版姿态设计
+                    ItemPhysicCompat.normalizeGroundPose(poseStack);
+                }
                 if (transformType == ItemDisplayContext.GUI || ammoModel == null || modelTextureLocation == null) {
                     // GUI 特殊渲染
                     poseStack.translate(0.5, 1.5, 0.5);

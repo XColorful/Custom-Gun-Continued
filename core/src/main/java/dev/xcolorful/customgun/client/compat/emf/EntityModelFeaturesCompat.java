@@ -1,6 +1,7 @@
 package dev.xcolorful.customgun.client.compat.emf;
 
 import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.client.compat.ClientModCompat;
 
 import java.lang.reflect.Method;
 import java.util.function.Function;
@@ -38,6 +39,7 @@ public class EntityModelFeaturesCompat {
             Function<Object, Boolean> condition = entity -> renderingFirstPersonArm;
             registerPauseCondition.invoke(null, condition);
             available = true;
+            ClientModCompat.onBuiltinCompatLoaded(EntityModelFeaturesCompat.MOD_ID);
         } catch (ReflectiveOperationException | LinkageError e) {
             CustomGun.LOGGER.error("Failed to initialize Entity Model Features compatibility, first-person arm animation pause disabled", e);
         }

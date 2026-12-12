@@ -22,6 +22,7 @@
     "renderer.EntityHitboxDebugRendererMixin",
     "renderer.GameRendererMixin",
     "renderer.GunItemPoseCorrection",
+    "renderer.ItemEntityRendererMixin",
     "renderer.ItemInHandLayerMixin",
     "renderer.ItemInHandRendererMixin",
     "renderer.ItemStackRenderStateMixin",

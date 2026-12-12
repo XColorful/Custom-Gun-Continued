@@ -20,6 +20,7 @@
     "renderer.StagedVertexBufferDrawMixin",
     "renderer.StagedVertexBufferMixin",
     "renderer.EntityHitboxDebugRendererMixin",
+    "renderer.EntityRenderDispatcherItemPhysicMixin",
     "renderer.GameRendererMixin",
     "renderer.GunItemPoseCorrection",
     "renderer.ItemEntityRendererMixin",

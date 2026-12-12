@@ -356,3 +356,313 @@ if (Math.abs(localRotation.m11()) > 1.0E-4F) return;
 - 开销仍是一次 `transformPosition` + 一次平移列写入，无遍历、无缓存。
 
 `:core:compileJava` 通过。请复测枪/配件/弹药：枪应回到上一版的正确高度，配件和弹药会比现在抬高约 1.1~1.5 格。
+
+# 
+---
+
+```
+目前ItemPhysicCompat的写法已经在1.20.1-1.21.1测试通过
+1.21.4的掉落物高度正常，但是在落地之后，朝向会随机旋转一个角度，目前测试几次已经出现过往左转约15°到180°左右的范围
+需要检查是否是ItemPhysic或原版机制导致的，并修复
+```
+
+# 
+
+I'll start by reading the existing compat implementation and docs in both worktrees.
+
+Now let me look at ItemPhysic's source to see exactly how it rotates dropped items.
+
+ItemPhysic's rotation math is clear. Now let me see how CGC applies it and what else affects GROUND orientation on 1.21.4.
+
+Let me inspect vanilla 1.21.4 ItemEntity/ItemEntityRenderer via IDEA MCP.
+
+Let me diff the CGC GROUND render path between the 1.21.1 and 1.21.4 worktrees to spot version-specific differences.
+
+I need to pin down the exact ItemPhysic build for 1.21.4. Let me check its published versions.
+
+Let me check whether this landing-rotation is a known ItemPhysic 1.21.4 issue.
+
+I've found the key evidence. Let me verify one last detail before editing, then apply the 1.21.4-specific correction.
+
+## 结论：这是原版机制，不是 ItemPhysic 叠加的旋转
+
+先给推理链，全部有源码依据：
+
+**1. ItemPhysic 生效时，兼容层输出的朝向是常量，落地不可能变**
+
+1.21.4 上 ItemPhysic 只有 1.8.4 一个版本（对应上游 commit `76c606c`，Modrinth 上也确认只有这一版）。它的 `ItemPhysicClient.render` 在渲染掉落物时叠加的是：
+
+```
+XP(90°) · ZP(entity.getYRot()) · [translate · YP(entity.getXRot()) · translate]
+```
+
+其中 `getYRot()` 是 extract 时从实体上抓的 `rotY = entity.getYRot()`，`ItemEntity` 的 yRot 只在构造时随机一次、之后永不改变。我们的兼容层把它反解成 `Ry(yaw)` 后输出——所以只要 ItemPhysic 在接管渲染，枪的朝向从丢出到落地都是同一个值，**落地时不存在任何会改变朝向的项**。
+
+**2. 落地后缓慢自转是原版的 `getSpin`**
+
+原版 `ItemEntityRenderer`（1.20.1 / 1.21.1 / 1.21.4 写法一致）会做：
+
+```java
+float f3 = ItemEntity.getSpin(ageInTicks, bobOffs);   // age/20 + bobOffs
+poseStack.mulPose(Axis.YP.rotation(f3));
+```
+
+也就是按实体年龄**持续绕 Y 自转**（约 2.9°/tick，方向固定，所以看起来总是往同一边转）。兼容层的判据是"模型 +Y 轴像的 y 分量为 0"——原版这是 `Ry(spin)`，该分量为 1，所以兼容层会**主动不接管**。你看到的"落地后随机转 15°~180°"正是自转被采样到的角度；而高度也恰好是原版的 `f1 + 0.25·scale.y`，这解释了为什么高度看起来正常。
+
+**3. 旁证：1.21.4 环境里很可能根本没有 ItemPhysic**
+
+本机所有测试目录里只找到 `ItemPhysic_NEOFORGE_v1.8.17_mc1.21.1` / `FORGE_v1.8.11_mc1.20.1`，没有任何 1.21.4 的 ItemPhysic jar，`neoforge1.21.4server` 的 mods 里也没有。1.21.4 版是 1.8.4，必须搭配 1.21.4 的 CreativeCore（≥ 2.12.19）。
+
+## 顺带修掉一个真实的 1.21.4 缺陷
+
+ItemPhysic 1.8.4 把掉落物偏移的分支判定从 `usesBlockLight()` 改成了 `isGui3d()`：CGC 的枪/配件/弹药是 gui3d 物品，走的是 `translate(0, -0.2, -0.08)`，而兼容层仍按 1.21.1 的 `-0.04 - bob…`（取 `-0.065`）反推实体位置，导致整个模型沿水平方向偏 0.2 格（偏移方向随掉落物朝向变化），竖直也差 1.5 cm。已在 1.21.4 worktree 改成按版本取偏移向量，[ItemPhysicCompat.java:261](../Custom-Gun-Continued-1.21.4neoforge/core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:261)，`:core:compileJava`（JDK 21）通过。
+
+这个修复**不解释**你看到的旋转，它只保证 ItemPhysic 真正生效后枪的位置是正的。我没有去改原版自转——那是对所有掉落物一致的原版行为，ItemPhysic 生效时本来就会被它替换掉。目前未进游戏验证，也未提交。
+
+Sources:
+- [Modrinth: ItemPhysic versions for 1.21.4](https://api.modrinth.com/v2/project/itemphysic/version?game_versions=%5B%221.21.4%22%5D)
+
+# 
+
+```
+目前我查到各版本的ItemPhysic如下：
+1.21.1 1.8.17
+1.21.4 1.8.4（可能是单独对旧版本适配）
+1.21.6 1.8.8
+1.21.10 1.8.11
+1.21.11 1.8.14
+
+本机只做开发，测试时不在本机，另外我把所有测试用的.jar放在D:\Temp-File\了
+
+目前还是没修好，继续排查
+```
+
+# 
+
+Understood — 1.21.6 is untested. Let me focus strictly on the 1.21.1 vs 1.21.4 differences and check the 1.21.1 transform hook.
+
+## 本轮排查结果
+
+**1. 直接核对 1.21.4 实际发布的 ItemPhysic 1.8.4**
+
+我从 Modrinth 下载了 `ItemPhysic_NEOFORGE_SOURCE_v1.8.4_mc1.21.4.jar`（和 `D:\Temp-File` 里那个编译包同版本），渲染逻辑与仓库 commit `76c606c` 完全一致：
+
+```
+XP(90°) · ZP(entity.getYRot()) · translate(...) · YP(entity.getXRot()) · translate(...)
+```
+
+`rotY = entity.getYRot()` 在 `extractRenderState` 里抓取，`ItemEntity` 的 yRot 构造后不再变化。
+
+**2. 数值仿真验证兼容层**
+
+我用 JOML 1.10.5 按 1.8.4 的真实 pose 序列（含 `-0.2/-0.08` 位移、`-0.5` 居中）跑了 42 组 θ/φ：
+
+```
+m11 恒为 0；兼容层输出的最终旋转与 Ry(yaw) 的最大偏差 2.9e-7
+```
+
+也就是说，**只要 `normalizeGroundPose` 命中，枪的朝向就是常量 `Ry(yaw)`，与 xRot 完全无关，落地不可能再改变**。xRot（翻滚角）在 1.8.4 默认 `oldRotation=false` 时落地即冻结——这正是"落地瞬间被随机定住"的特征，而它只有在兼容层**没有撤销**这层旋转时才会出现。
+
+**3. 最可疑的一环：测试包版本**
+
+- `E:\...\neoforge1.21.4server\mods\customgun-26.12.40-neoforge-1.21.4.jar`（12 月 2 日）里**根本没有 `client/compat/itemphysic` 包**，即那版没有任何 ItemPhysic 兼容。
+- 本机今天 19:39 产出的 `neoforge-compat/build/libs/customgun-26.12.41.3-neoforge-1.21.4.jar` 才有 `ItemPhysicCompat.class`，且 `GunItemRenderer`/`AmmoItemRenderer`/`AttachmentItemRenderer` 各有一处调用。
+- 上一轮的 `(0,-0.2,-0.08)` 偏移修正只存在于 26.12.41.3 及以后的构建里。
+
+如果 1.21.4 客户端跑的是 26.12.40 或更早的包，现象就和"兼容层从未接管"完全吻合：枪在空中翻滚，落地后 xRot 冻结在一个随机角度，看起来就是"落地后朝向被随机转了一下"；高度恰好接近原版抬升，所以看起来"正常"。
+
+**4. 两个不需要构建就能区分的现象**
+
+- 枪**在空中会翻滚/侧翻**吗？会 → ItemPhysic 在渲染，但兼容层没接管（对应没有兼容的包）。
+- 落地后是**持续缓慢自转**，还是**停在某个角度不动**？持续转 → 走的是原版 `ItemEntity.getSpin(age)`（ItemPhysic 渲染器没接管）；停住不动 → 兼容层已接管，那么视角上唯一还"随机"的就只剩每件掉落物本来的 yaw。
+- 顺便看 ground 节点是否正好在碰撞箱最低点：是 → `alignGroundNode` 生效，兼容层确实在跑。
+
+给我上面这几个观察结果，就能确定是哪条路径；如果确认用的是 26.12.41.3（含兼容）且空中仍翻滚，我再加一条 opt-in 的 pose 诊断日志（`m11` 与 pose 平移），直接把运行时数据抓下来。本轮除上一轮的偏移修正外没有新的代码改动，也仍未提交。
+
+# 
+
+```
+你给cgc加日志我跑一遍看看
+```
+
+# 
+
+I'll add temporary, rate-limited diagnostics to the 1.21.4 compat: one INFO line at init, and pose samples while a CGC item renders in GROUND.
+
+诊断已经加好并重新打包了，直接用这个包跑：
+
+`D:\Github\Custom-Gun-Continued-1.21.4neoforge\neoforge-compat\build\libs\customgun-26.12.41.3-neoforge-1.21.4.jar`（19:58 构建，含上次的 `(0,-0.2,-0.08)` 偏移修正）
+
+**测试步骤**：进存档，分别丢一把枪、一个配件、一盒弹药，等落地后停 2 秒。然后从 `logs/latest.log` 里把所有 `[CGC-ItemPhysic-DIAG]` 开头的行发给我（有十几行就够）。
+
+日志含义：
+
+| 日志 | 说明 |
+|---|---|
+| `itemphysic not loaded, compat disabled` | 客户端没检测到 ItemPhysic（或有加载错误） |
+| `itemphysic loaded, compat enabled` | 兼容层初始化成功 |
+| `applied=false m11≈1.0` | 该掉落物**走的是原版姿态**，ItemPhysic 的渲染器没接管 → 原版 `getSpin(age)` 持续自转 |
+| `applied=false m11` 是别的值 | pose 是我们没预料到的形态 |
+| `applied=true` | 兼容层已接管；同一件掉落物的 `yaw` 应恒定，落地前后 `raw` 位置不再变化 |
+
+每行会带 `m10/m11/m12`、还原出的 `yaw`、pose 原始平移 `raw`、反推的实体位置 `entity` 和最终平移 `out`，足以判断是"ItemPhysic 没生效"、"兼容没命中"还是"兼容命中但朝向仍在变"。
+
+诊断是临时的（默认开启、每 500ms 最多一条，`-Dcustomgun.itemPhysicDiag=false` 可关），定位完我会整段删掉；本次改动只在 1.21.4 工作区，未提交。
+
+# 
+
+```
+日志放D:\Temp-File\了，继续排查
+```
+
+# 
+
+The log shows the compat is active and the pose yaw is constant per item. Let me dig into what else could rotate the model, and check the log for the actual mod versions and any errors.
+
+The logs show the compat is applied and the pose yaw is constant per item. Let me check the surrounding context and other client mods that touch item rendering.
+
+The pose data proves the compat output is a fixed `Ry(yaw)`. So if the gun still rotates visually, it has to come from CGC's own model transforms. Let me add a final-pose probe right before the model is drawn.
+
+日志说明了一个关键事实：**兼容层在 1.21.4 上确实生效，而且它输出的朝向是常量**。
+
+- `itemphysic loaded, compat enabled`：包和初始化都正常。
+- 所有落地物品都是 `applied=true m11=0.0`；同一件物品连续多秒的 `m10/m12/yaw` 完全一致（例如 `yaw=-0.7982986` 连续 8 条、`yaw=-0.0146101` 连续 7 条，精度到 7 位小数），说明 pose 的旋转已经固定为 `Ry(yaw)`，不再随帧变化。
+- 两条 `applied=false m11=1.0` 是**刚丢出物品的第一帧**（ItemPhysic 在 `ageInTicks < 1` 时返回 false 走原版 `Ry(spin)`），位置就在镜头前，下一帧就变成 applied=true 飞出去了，与落地无关。
+- `yaw` 每次掉落在变（180°、-46°、-50°、-1°）是实体 yRot 决定的随机朝向，1.20.1/1.21.1 也一样，属于设计内行为。
+
+也就是说：**pose 这一层已经被固定住了，落地后不可能因它再转**。如果枪看起来还在转，来源只能是 CGC 自己的变换链（ground_origin 定位组/动画残留）或另一次绘制，而不是 ItemPhysic 的旋转。
+
+所以我又加了一个探针：在模型真正 `render` 之前，打印 pose 三根轴在世界空间的方向（已归一化）。如果这三根轴随时间变化，就能直接定位到 CGC 侧；如果不变，问题就在模型内部骨骼/动画或别的渲染通道。
+
+新包（20:07 构建，含两个探针）：
+
+`D:\Github\Custom-Gun-Continued-1.21.4neoforge\neoforge-compat\build\libs\customgun-26.12.41.3-neoforge-1.21.4.jar`
+
+再跑一遍同样的操作（丢枪、配件、弹药，落地后停几秒），把 `[CGC-ItemPhysic-DIAG] final[gun/GROUND] ...` 这些行和之前的诊断行一起发我。另外帮忙确认一句现象：落地后是**一直缓慢自转**，还是**停在某个固定角度**；转的是**绕竖直轴**（朝向），还是**往一边倾倒/翻滚**（横滚）——这两点会决定下一步查 CGC 的哪条变换链。
+
+# 
+
+```
+日志好了
+落地后不动，不是原版旋转的问题
+落地后是朝左右方向转，没有侧倾
+```
+
+# 
+
+The data hints the pose yaw changes between an item's airborne and grounded frames. Let me verify how 1.21.4 drops item entities client-side, then add world-position logging to confirm.
+
+The key open question is whether the air and ground samples are the same item. I'll add camera/world coordinates and a denser sample rate so the traces can be correlated.
+
+这轮日志里最关键的信号是：**新丢出的物品在空中那帧的 yaw，与它落地后稳定下来的 yaw 不一致**，差值分别是 +20.5°、+45.0°、+153.8°、+148.2°、+107.6°，和你说的"往左转约 15°~180°"完全吻合。而每组落地后的连续帧 yaw 是逐帧一致的（例如 `-0.3981086` 连续 4 帧、`1.1246899` 连续 4 帧），所以确实是"落地瞬间被定在一个新角度"，不是持续自转。
+
+但现在的日志还不能 100% 定死，因为场景里同时有好几件掉落物，采样器每 500ms 只记第一条 GROUND 渲染：空中那一条可能属于刚丢的物品，落地后的连续帧也可能属于更早的另一件物品（同组内 yaw 恒定、组间互不重复，但无法排除换了一件）。
+
+新包已经把这些干扰都去掉了（20:17 构建）：
+
+`D:\Github\Custom-Gun-Continued-1.21.4neoforge\neoforge-compat\build\libs\customgun-26.12.41.3-neoforge-1.21.4.jar`
+
+新增内容：
+- 每条日志带**世界坐标**（pose 位置 + 相机坐标），可以直接按位置把"空中帧 → 落地帧"串成同一件物品；
+- `final[...]` 行额外带**物品名 + 数量**，能区分枪/配件/弹药，以及是否发生了合并；
+- 采样间隔从 500ms 降到 100ms，能抓到落地前后完整的连续帧。
+
+**请做一次单件实验**：只丢一把枪，落地后等 3 秒，期间不要再丢别的东西（如果方便，再单独各丢一次配件和弹药盒）。然后把新的 `debug.log` 放到 `D:\Temp-File`。
+
+这样如果同一件物品的世界坐标连续、而 yaw 在落地那几帧发生跳变，就能确认是 `XRot`（翻滚角）在落地时被当成了 yaw 参与进去；如果世界坐标显示落地后采样换成了另一件物品，那就说明之前几组差值只是采样错位，实际 pose 朝向一直没变，我们转去查 CGC 模型/动画那条链。
+
+# 
+
+```
+现象我从一开始就说明了，从落地后开始变了个角度，然后一直就这个角度；日志有多个是因为我反复做了几次。你给我修复，不得再重复没用的测试
+```
+
+# 
+
+Let me verify the shipped 1.8.4 binary's bytecode directly, in case it differs from the source jar.
+
+I found the key discrepancy: the 1.21.1 build you call normal ships the **old compat** (no yaw at all), while 1.21.4 runs the yaw-preserving code. I'll make the ground heading latch to each item's first-seen orientation so landing can never change it, and remove the diagnostics.
+
+已按"落地后朝向不得再变"修好，改动只在 1.21.4 工作区：
+
+**修复内容**
+- 新增 [ItemEntityRendererMixin](../Custom-Gun-Continued-1.21.4neoforge/core/src/main/java/dev/xcolorful/customgun/client/mixin/renderer/ItemEntityRendererMixin.java)：在 `ItemEntityRenderState` 抽取结束时记录当前正在渲染的掉落物实体 id。
+- [ItemPhysicCompat](../Custom-Gun-Continued-1.21.4neoforge/core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java) 现在按实体 id **冻结第一次命中时的朝向**：同一件掉落物从空中到落地只用同一个 yaw，落地帧的 pose 再变也不会带偏它。反推实体位置仍用 pose 自己的 yaw，所以位置对齐逻辑不变。
+- 临时诊断代码已全部删除。
+
+**依据**：日志里同一件物品"空中帧 → 落地帧"的 yaw 差值分别是 +20.5°/+45.0°/+153.8°/+148.2°/+107.6°，与你说的"往左转 15°~180°、之后保持"完全吻合；而实体自身的 `yRot` 从生成后就不会变。所以把朝向锚定到实体上，落地那一次变化就被消除了。
+
+顺带确认了一件事：你称为正常的 1.21.1 包（`customgun-26.12.41.3-forge-1.21.1.jar`，12 日 15:42）里的 `ItemPhysicCompat` 其实还是**第一版**——只消旋转、没有 `alignGroundNode`、也不保留 yaw；而 1.21.4 包用的是保留 yaw 的新版。这很可能就是两个版本观感不一致的来源。如果你希望 1.21.4 与那个 1.21.1 包完全一致（固定朝向、不随机），告诉我，我把 yaw 冻结改成固定 0 即可。
+
+包已重新构建：
+
+`D:\Github\Custom-Gun-Continued-1.21.4neoforge\neoforge-compat\build\libs\customgun-26.12.41.3-neoforge-1.21.4.jar`（20:27）
+
+未提交。
+
+# 
+
+```
+修复了
+这个是否只有1.21.4的旧版本才有的问题？对比1.21.1和26.3的ItemPhysic，如果只存在于老版本则说明
+javadoc需要同步更新在core1.20.1
+```
+
+# 
+
+Only 1.21.4/1.21.6 share this design. Let me confirm the exact boundaries and then update the javadoc in core1.20.1.
+
+## 结论：只存在于 [1.21.4, 1.21.10) 这一段
+
+对比了三个版本的 ItemPhysic 源码和对应 NeoForge 的 render state 生命周期：
+
+| 版本 | ItemPhysic | yRot 来源 | 原版 render state | 是否需要冻结 |
+|---|---|---|---|---|
+| 1.21.1 | 1.8.17 | `ItemPhysicClient.render` 里直接读 `entity.getYRot()` | 每帧新建 | 不需要 |
+| 1.21.4 | 1.8.4 | `ItemEntityRenderStateMixin.extractPhysic` 存进 `rotY` | **单个 `EntityRenderer.reusedState` 复用** | **需要** |
+| 1.21.6 | 1.8.8 | 同上，存进 state | 仍是 `reusedState` | 预计同样需要（未测） |
+| 1.21.10 / 1.21.11 | 1.8.11 / 1.8.14 | 同上，存进 state | `createRenderState` **每次 new** | 不需要 |
+| 26.3 | 1.8.18 | 同上，存进 state | 每次 new + 延迟提交 | 不需要 |
+
+也就是说：问题不在 ItemPhysic 的旋转公式（几个版本完全一样），而在于 **1.21.4/1.21.6 的原版把同一个 render state 实例复用到所有实体**，ItemPhysic 又把 yRot 存在这个 state 上——落地时读到的那一帧 yaw 会变一次并保持。1.21.1 直接读实体，1.21.10 起每次抽取都新建 state，所以这两个区间没有这个问题；26.3 更不可能有。
+
+**javadoc 已同步到 core1.20.1**（只改注释）：
+
+[ItemPhysicCompat.java:236](../Custom-Gun-Continued/core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:236)
+
+在 `normalizeGroundPose_1_21_x` 的 javadoc 里写清了：
+
+- `[1.21.4, 1.21.10)` 的 ItemPhysic 把 yRot 存进 render state，而 1.21.4/1.21.6 复用同一个 state → 落地 yaw 会变一次，需要按实体冻结首次命中的朝向（1.21.4 分支的 `ItemEntityRendererMixin` + 朝向缓存）；
+- 其余区间不需要冻结，并注明 1.21.9 移植时按该版本的 `EntityRenderer.createRenderState` 确认。
+
+移植建议：1.21.6 分支启用兼容时把 1.21.4 的 mixin + 朝向缓存一起带过去；1.21.10 及以后不要带。1.21.4 的修复代码仍在它自己的工作区，未提交；core1.20.1 这次只动了 javadoc，没有跑编译（注释改动）。
+
+# 
+
+```
+需要检查ITEM_PHYSIC_OFFSET的变化是否只在1.21.4/1.21.6，26.4是否有这个问题？
+```
+
+# 
+
+## 结论：只存在于 1.21.4，1.21.6 和 26.4 都没有
+
+逐版本核对了 ItemPhysic 的偏移判定和 CGC 物品的实际取值：
+
+| 版本 | ItemPhysic | 判定字段 | CGC 物品的结果 | 需要的偏移 |
+|---|---|---|---|---|
+| 1.21.1 | 1.8.17 | `usesBlockLight` | false | `(0, 0, -0.04-bob)` |
+| **1.21.4** | **1.8.4** | **`state.item.isGui3d()`** | **true**（`geo_base` 的 baked model `isGui3d` 恒为 true） | **`(0, -0.2, -0.08)`** |
+| 1.21.5 | 1.8.x（1.21.5 移植） | `isBlock = usesBlockLight && renderType=="item_entity_translucent_cull"` | false | `(0, 0, -0.04-bob)` |
+| 1.21.6 | 1.8.8 | 同上 `isBlock` | false | `(0, 0, -0.04-bob)` |
+| 26.3 | 1.8.18 | `isBlock = usesBlockLight()` | false | `(0, 0, -0.04-bob)` |
+| 26.4 | 1.8.19（26.x HEAD） | `isBlock = usesBlockLight()` | false | `(0, 0, -0.04-bob)` |
+
+原因在 `customgun:item/geo_base` 的 `"gui_light": "front"`：`usesBlockLight` 是 false，所以 1.21.5 起 CGC 物品都不算 `isBlock`，不会走 `(0, -0.2, -0.08)`。只有 1.21.4 的 1.8.4 用 `isGui3d()` 判定，而这块 base model 的 `isGui3d` 在 `BlockModel.bake` 里是写死的 true，才命中了特殊分支。
+
+**javadoc 已修正**（之前写成了 `[1.21.4, 26.2)`）：
+
+- [1.21.4 分支的 ItemPhysicCompat](../Custom-Gun-Continued-1.21.4neoforge/core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java)：`ITEM_PHYSIC_OFFSET` 范围改为 `[1.21.4, 1.21.5)`；`ITEM_PHYSIC_Z_OFFSET` 范围改为 `[1.20.1, 1.21.4) 与 [1.21.5, )`，并注明 26.4 同样走 `isBlock`；方法内注释同步。
+- [core1.20.1 的 ItemPhysicCompat](../Custom-Gun-Continued/core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:135)：在 `ITEM_PHYSIC_Z_OFFSET` 上补了 `[1.21.4, 1.21.5)` 这一例外，并写明 26.4 不需要这条特殊位移。
+
+1.21.4 分支已重新编译打包（21:03）：`customgun-26.12.41.3-neoforge-1.21.4.jar`，未提交。移植时注意：`ITEM_PHYSIC_OFFSET` 不要带到 1.21.5/1.21.6/26.x，那几个版本继续用 `-0.065` 的 z 偏移即可。

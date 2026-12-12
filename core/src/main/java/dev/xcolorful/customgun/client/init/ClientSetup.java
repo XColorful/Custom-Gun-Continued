@@ -2,6 +2,7 @@ package dev.xcolorful.customgun.client.init;
 
 import dev.xcolorful.customgun.client.compat.emf.EntityModelFeaturesCompat;
 import dev.xcolorful.customgun.client.compat.firstperson.FirstPersonCompat;
+import dev.xcolorful.customgun.client.compat.itemphysic.ItemPhysicCompat;
 import dev.xcolorful.customgun.client.compat.playerrevive.PlayerReviveClientCompat;
 import dev.xcolorful.customgun.client.compat.shouldersurfing.ShoulderSurfingCompat;
 import dev.xcolorful.customgun.client.gui.overlay.crosshair.DefaultCrosshair;
@@ -37,6 +38,7 @@ public class ClientSetup {
         ShoulderSurfingCompat.init();
         LocalZeroingParser.init();
         LocalShooterNameParser.init();
+        ItemPhysicCompat.init();
         PlayerReviveClientCompat.init();
         EntityModelFeaturesCompat.init();
     }

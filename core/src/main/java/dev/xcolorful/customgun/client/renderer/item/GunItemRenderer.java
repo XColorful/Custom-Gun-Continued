@@ -24,6 +24,7 @@ import dev.xcolorful.customgun.client.api.event.render.BeforeRenderHandEvent;
 import dev.xcolorful.customgun.client.api.renderer.KeepingItemRenderer;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.compat.iris.IrisCompat;
+import dev.xcolorful.customgun.client.compat.itemphysic.ItemPhysicCompat;
 import dev.xcolorful.customgun.client.model.GunModelObject;
 import dev.xcolorful.customgun.client.model.bedrock.BedrockPart;
 import dev.xcolorful.customgun.client.model.bedrock.SlotModel;
@@ -429,6 +430,14 @@ public class GunItemRenderer extends AnimateGeoItemRenderer<GunModelObject, GunA
             ) return;
 
             poseStack.pushPose(); {
+                if (transformType == GROUND) {
+                    /*
+                    ItemPhysic 会给掉落物叠加 XP(90°) 等旋转
+                    而 CGC 的 GROUND 定位按原版姿态设计，叠加后枪口朝上
+                    这里撤销 ItemPhysic 的旋转，让枪械回到原版平放姿态
+                     */
+                    ItemPhysicCompat.normalizeGroundPose(poseStack);
+                }
                 if (transformType == GUI || gunModelObject == null || modelTextureLocation == null) {
                     // GUI 特殊渲染
                     @Nullable var slotTextureLocation = gunDisplay.getSlotTextureLocation();

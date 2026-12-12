@@ -1,0 +1,194 @@
+> #114 提示词
+
+# 
+
+```
+现在需要新增ItemPhysics兼容：
+- 问题：ItemPhysic渲染的枪械掉落物（判定标准用IGunGetter.fromItemStack）枪口朝上
+
+见Mod compat framework.md从第一行到#English前的中文部分，能否添加CGC内置非编译期兼容，使得：
+- 要么枪侧面贴在地上
+- 要么枪始终是枪口平行于地面放置，类似“机枪脚架展开放地上”的效果
+
+同时需要检查是否有ItemPhysic内置配置/API，以及在26.2+（MC原版改为延迟渲染）实现是否一致
+目前估计来看，1.20.1-26.4的写法应该是一样的
+```
+
+# 
+
+I'll start by reading the compat framework doc and locating the relevant code.
+
+I have the full picture now. Let me implement the compat class and wire it into the GROUND render path.
+
+Now let me verify the build compiles.
+
+Compilation passes. Let me review the final diff.
+
+## 结论
+
+已按兼容框架添加**内置、非编译期依赖**的 ItemPhysic 兼容，根因与实现如下。
+
+## 根因
+
+ItemPhysic 的 `ItemPhysicClient.render`（1.20/1.21 分支）在把掉落物交给原版 `ItemRenderer.render(..., GROUND, ...)` 之前，会先给 pose 叠加：
+
+```text
+Rx(90°)、Rz(entity.getYRot())，gui3d 物品再叠加 Ry(entity.getXRot())
+```
+
+26.x 分支（渲染状态化）在 `ItemPhysicClient.submit` → `state.item.submit(pose, ...)` 前做的是同一套旋转。CGC 的 [`GunItemRenderer.renderByItem`](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/GunItemRenderer.java:410) 在 `GROUND` 下按 `ground_origin` 定位，这套定位是**按原版姿态**设计的，叠上 ItemPhysic 的 `Rx(90°)` 后枪口就朝上了。
+
+## 改动
+
+- 新增 [`ItemPhysicCompat`](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java)：`init()` 只做一次 `isModLoaded("itemphysic")`；渲染时读取 pose 线性部分的 `m11`——ItemPhysic 的线性变换为 `Rx(90°)·Rz(yaw)·Ry(xRot)`，模型 +Y 轴像的 y 分量**恒为 0**，而原版 `ItemEntityRenderer` 只绕世界 Y 旋转，该分量为 1。命中后右乘旋转的逆（`T·R·R⁻¹ = T`），位移不变，枪回到原版平放姿态。按项目惯例旋转走 `ClientRenderHelper.rotate`（26.3+ 会切到 `poseStack.rotate`）。
+- [`GunItemRenderer`](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/GunItemRenderer.java:433) 在 `GROUND` 分支入口调用它。
+- [`ClientSetup`](core/src/main/java/dev/xcolorful/customgun/client/init/ClientSetup.java:43) 注册 `init()`。
+
+原版地面姿态在 #52 的排查里被描述为「右侧朝上、往右倾」，即枪**侧面贴地**，对应你给的第一种效果；未安装 ItemPhysic、`vanillaRendering=true` 或首 tick 走原版渲染时 `m11=1`，不会命中，行为不变。
+
+## ItemPhysic 自带配置/API
+
+- `ItemPhysicConfig.rendering` 里有 `vanillaRendered`（SortingList，逐物品改用原版渲染）、全局 `vanillaRendering`、`oldRotation`（把 block 类物品在地面吸附到 90° 倍数）。
+- `ItemPhysicAPI.addSortingObjects` 只开放 swimming/burning/undestroyable 三个表，**没有**自定义朝向的接口。
+- 所以没有「保留物理渲染但指定枪口方向」的官方 API；`vanillaRendered` 只会退化成原版悬浮旋转，不是贴地效果，故未采用。
+
+## 26.2+ 是否一致
+
+一致。26.x 的旋转组合相同；区别只在物品分类：1.20/1.21 用 `BuiltInModel.isGui3d()`，枪为 `true`（会翻滚）；26.x 用 `usesBlockLight()`，`gun.json` 的 `gui_light: front` 使其为 `false`（按平铺物品处理）。两种情况下 `m11` 都为 0，检测不受影响。CGC 26.4 经 `NeoBEWLR` + `ItemDisplayContextTracker` 仍把 `GROUND` 送进 `renderByItem`，所以同一段补偿可直接照搬。
+
+## 验证情况
+
+`:core:compileJava` 通过（JDK 17、离线）。**未进游戏验证视觉**；需要你装 ItemPhysic 丢一把枪确认贴地效果，并确认不装 ItemPhysic 时原版表现不变。一个已知取舍：渲染侧拿不到 `onGround`，所以枪在空中也不再翻滚。未提交，等你 review。
+
+# 
+
+```
+现在的兼容写法完全没生效
+
+读D:\Temp-File\debug.log第3348到3336行
+丢物品前打了个1，丢到地上后打了个2，期间没触发日志，浮空时疑似没接管
+并且丢到地上后才几个log，这个显然不是渲染频率，并且打2之前已经在地上了
+
+继续修复
+```
+
+# 
+
+I found the root cause: the entity `PoseStack` in 1.20.1 is **camera-space** (it includes the camera rotation), so the old check only matched when the camera pitch happened to be ~0 and the inverse also stripped the camera rotation. Let me fix it properly.
+
+已定位到“完全没生效”的真正原因，并改好了。
+
+## 为什么之前时灵时不灵
+
+1.20.x 的实体 `PoseStack` 不是世界空间，而是**摄像机空间**：[GameRenderer](D:/Github/Custom-Gun-Continued/forge-compat/build/tmp/.cache/expanded/zip_9d352832f6d4c17f9d50ba085f9da09f/net/minecraft/client/renderer/GameRenderer.java:1119) 在调用 `LevelRenderer` 之前先写入了
+
+```text
+C = Rz(roll)·Rx(pitch)·Ry(yaw+180)
+```
+
+所以 `GunItemRenderer.renderByItem` 拿到的 pose 线性部分是 `C · R_itemphysic`，不是单独的 `R_itemphysic`。旧代码有两个问题：
+
+1. 判据用的是整条 pose 的 `m11`。当摄像机 pitch≈0 时，`Ry` 不影响第二行，`m11` 才恰好等于 ItemPhysic 局部旋转的 0；pitch 一变化就判不中 —— 这就是你看到的“浮空不触发、落地只触发十几帧、而且触发与否跟视角有关”。
+2. 命中后直接把整条旋转求逆右乘，把**摄像机旋转也一起抹掉了**，结果反而不是原版姿态。
+
+那 13 条日志不是“不是渲染频率”，恰好是 ~90fps 的连续 13 帧 —— 只是只有摄像机处于特定朝向时判据才成立。
+
+## 修复
+
+[`ItemPhysicCompat.normalizeGroundPose`](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:68) 现在：
+
+1. 用摄像机 pitch/yaw 重建 `C⁻¹ = Ry(-(yaw+180))·Rx(-pitch)`（`roll` 默认 0；第三方设了非 0 roll 时判据不命中，只是不接管，不会画错）；
+2. `R_local = C⁻¹ · pose3x3`，在这个**局部旋转**上判断 ItemPhysic 的 `m11≈0` 特征（原版是 `Ry(spin)`，`m11=1`）；
+3. 右乘 `R_local⁻¹`，pose 线性变回 `C`，即原版无自转时的姿态，位移不变。
+
+数学已用 JOML 单独验证（`C·R_p·R_p⁻¹ == C`，误差 5e-7），`:core:compileJava` 通过。现在无论俯仰角多少都应触发，日志会按渲染帧连续打印。
+
+## 对 26.2+ 判断的更正
+
+我之前说“写法一样”是错的，需要更正：26.4 的延迟渲染里 [LevelRenderer](file:///C:/Users/Administrator/.gradle/caches/ng_execute/79df3aabebd16475d21e6cad2efae24eb7c15df594febc282319e4d59d8fa8c8/transformed/net/minecraft/client/renderer/LevelRenderer.java) 用 `new PoseStack()` 提交实体，`CameraRenderState` 单独传，**submit 期的 pose 已经是世界空间**。所以移植到 26.4 时要去掉“乘 C⁻¹”这一步，直接对 pose 的 3x3 判断/求逆即可；其余逻辑相同。
+
+未提交，等你进游戏复测：丢一把枪、分别用平视和俯视看它是否都是枪口水平贴地。
+
+# 
+
+```
+丢枪并落地后，枪械会保持浮空1格高度
+往物品处放置方块挤开后，枪械在地面高度往下一点，朝向仍然是与地面平行的
+且无论怎么丢枪，枪都朝向180 0
+
+若高版本有差异，需要找出哪个版本开始有写法变化，用版本区间注释隔开
+```
+
+# 
+
+Let me re-read the current compat file and check ItemPhysic's server-side physics, since the float may come from the entity itself.
+
+This is the floating issue: the ItemPhysic translation is left in its rotated frame. Let me verify a full anchor-reconstruction against a simulated vanilla pose before coding it.
+
+完整锚点重建已验证（与模拟的原版姿态误差 ~1e-5）。现在写入 1.20.x 实现，并按版本区间标注。
+
+版本边界已查清：实体 pose 在 1.21.1 起改为世界空间，原版抬升在 1.21.6 起改为 `-aabb.minY + 0.0625`。现在把注释按真实区间改掉。
+
+已修好两个问题，并把版本边界查清楚了。
+
+## 浮动 1 格的原因
+
+上一版只撤销了旋转，**平移仍留在 ItemPhysic 的旋转系里**。ItemPhysic 的平移是
+
+```text
+t = C·(实体位置 + R1·(0,0,dz) + R_local·(-0.5,-0.5,-0.5))
+```
+
+`R_local·(-0.5,-0.5,-0.5)` 的竖直分量 = `-0.5·sin(xRot) - 0.5·cos(xRot)`，而 `xRot` 是 ItemPhysic 在空中翻滚、落地时**冻结**下来的随机角度。所以不同掉落会差最多约 ±0.7 格——你看到的“浮空 1 格”和被方块挤开后“在地面以下一点”就是同一个原因。
+
+现在 [`normalizeGroundPose`](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:66) 会：
+
+1. 用 `C⁻¹` 和 pose 平移反推出实体位置 `e`（减掉 ItemPhysic 的 `R1·(0,0,dz)` 与 `R_local·(-0.5,-0.5,-0.5)`）；
+2. 重新套用原版平移 `C·(e + (0, 0.35, 0) + Ry(yaw)·(-0.5,-0.5,-0.5))`，即原版无撞击时的抬升 + `-0.5` 居中。
+
+0.35 = 原版 `0.25` 固定抬升 + 平均 `0.1` 浮动。数学上用模拟的姿态逐项对比过，与原版姿态误差约 `1e-5`。
+
+## 固定朝向 180/0 的原因
+
+之前把 ItemPhysic 的整条旋转都消掉了，包括它的 `ZP(entity.getYRot())`。现在从局部旋转的 `+Y` 轴像 `(-sin yaw, 0, cos yaw)` 反解出这个 yaw，作为最终朝向 `Ry(yaw)`——`ItemEntity` 生成时本来就会随机 `setYRot(0~360)`，所以每次掉落会自然朝向不同方向。
+
+## 版本边界（已查源码）
+
+| 内容 | 区间 | 差异 |
+|---|---|---|
+| 实体 pose 坐标系 | `[1.20.1, 1.21.1)` 摄像机空间 / `[1.21.1, )` 世界空间 | 1.21.1 起 `LevelRenderer` 改收 frustum/projection 矩阵，实体用 `new PoseStack()`；1.20.1、1.20.4 与 1.21.1、1.21.4、1.21.6、26.4 都已确认 |
+| 原版掉落物抬升 | `[1.20.1, 1.21.6)` = `f1 + 0.25·f2` / `[1.21.6, )` = `f1 - aabb.minY + 0.0625` | 1.21.6 起 `ItemEntityRenderer` 改用 render state + model bounding box |
+| ItemPhysic 的 `-0.5` 居中 | `[1.20.1, 1.21.4)` 有（`ItemRenderer.render` 路径） / 26.x 没有（`ItemStackState.submit`） | ItemPhysic 实际只发布了 1.20.1、1.21.1（1.8.17）和 26.4（1.8.18） |
+
+这些区间已经写进类与方法的注释；移植到 1.21.1 时只需删掉摄像机逆变换，移植到 26.2+ 时还要去掉 `-0.5` 并换抬升公式（注释里写明了）。
+
+## 验证
+
+`:core:compileJava` 通过。需要你再丢一次枪确认：落地点高度是否自然、不同方向丢出的枪朝向是否不同。如果仍略高/略低，调 `VANILLA_GROUND_LIFT`（当前 `0.35`）即可。
+
+# 
+
+```
+正常了，给配件和子弹也都加上修正
+```
+
+# 
+
+已把同样的修正接到配件和弹药。
+
+## 改动
+
+- [`AttachmentItemRenderer.renderByItem`](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/AttachmentItemRenderer.java:120)：在 `pushPose()` 后、应用 `(0.5, 2, 0.5)` / `scale(-1,-1,1)` 之前，`GROUND` 时调用 `ItemPhysicCompat.normalizeGroundPose(poseStack)`。
+- [`AmmoItemRenderer.renderByItem`](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/AmmoItemRenderer.java:124)：同样位置、同样条件调用。
+
+三类物品能共用同一套常量，是因为它们的物品模型都是：
+
+```json
+{ "parent": "builtin/entity", "gui_light": "front" }
+```
+
+即 `isGui3d = true`、`usesBlockLight = false`，ItemPhysic 对它们叠加的旋转、`translate(0,0,-0.04)` 和 `ItemRenderer` 的 `-0.5` 居中完全一致，原版抬升也都是 `0.25 + f1`。
+
+`FIXED`（展示框）和其他展示上下文不受影响，只有 `GROUND` 会进入这条修正。
+
+`:core:compileJava` 通过。需要你进游戏确认：分别丢一个配件、一盒弹药（以及 `count > 1` 的弹药堆）落地后是否也是平放、高度正常、朝向随机。

@@ -1,6 +1,7 @@
 package dev.xcolorful.customgun.client.compat.playerrevive;
 
 import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.client.compat.ClientModCompat;
 import dev.xcolorful.customgun.core.compat.playerrevive.PlayerReviveCompat;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,6 +63,7 @@ public class PlayerReviveClientCompat {
             isBleeding = playerReviveServerClass.getMethod("isBleeding", Player.class);
 
             enableBuiltinCompat = true;
+            ClientModCompat.onBuiltinCompatLoaded(PlayerReviveCompat.MOD_ID);
         } catch (ReflectiveOperationException e) {
             CustomGun.LOGGER.debug("Failed to initialize PlayerRevive client compatibility", e);
         }

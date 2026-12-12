@@ -2,7 +2,15 @@ package dev.xcolorful.customgun.client.mixin.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.xcolorful.customgun.client.compat.itemphysic.ItemPhysicCompatAddon;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import org.jetbrains.annotations.ApiStatus;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /*
@@ -17,19 +25,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * </ul>
  */
 @ApiStatus.AvailableSince("1.21.10")
-//@Mixin(EntityRenderDispatcher.class)
+@Mixin(EntityRenderDispatcher.class)
 public class EntityRenderDispatcherItemPhysicMixin {
 
-//    @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/client/renderer/state/CameraRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V",
-//            at = @At("HEAD"))
-    private void cgc$captureSubmittingItemEntity(Object state, // EntityRenderState state,
-                                                 Object camera, // CameraRenderState camera,
+    @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/client/renderer/state/CameraRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V",
+            at = @At("HEAD"))
+    private void cgc$captureSubmittingItemEntity(EntityRenderState state,
+                                                 CameraRenderState camera,
                                                  double x, double y, double z,
                                                  PoseStack poseStack,
-                                                 Object collector, // SubmitNodeCollector collector,
+                                                 SubmitNodeCollector collector,
                                                  CallbackInfo ci) {
-//        if (state instanceof ItemEntityRenderState itemState) {
-//            ItemPhysicCompatAddon.captureSubmitting(itemState);
-//        }
+        if (state instanceof ItemEntityRenderState itemState) {
+            ItemPhysicCompatAddon.captureSubmitting(itemState);
+        }
     }
 }

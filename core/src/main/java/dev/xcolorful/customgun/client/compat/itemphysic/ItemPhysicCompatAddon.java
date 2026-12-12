@@ -1,6 +1,7 @@
 package dev.xcolorful.customgun.client.compat.itemphysic;
 
 import dev.xcolorful.customgun.client.mixin.renderer.ItemEntityRendererMixin;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.world.entity.item.ItemEntity;
 import org.jetbrains.annotations.ApiStatus;
 import org.joml.Vector3f;
@@ -64,16 +65,16 @@ public class ItemPhysicCompatAddon {
      *     <li>每次提交读取即移除，正常情况下在一帧内清空；超过上限时整体清空兜底</li>
      * </ul>
      */
-    private static final Map<Object, Integer> ENTITY_ID_BY_STATE = new IdentityHashMap<>(); // Map<ItemEntityRenderState, Integer>
+    private static final Map<ItemEntityRenderState, Integer> ENTITY_ID_BY_STATE = new IdentityHashMap<>();
 
     @ApiStatus.Internal
-    public static void captureExtracted(Object state, // ItemEntityRenderState state
+    public static void captureExtracted(ItemEntityRenderState state,
                                         ItemEntity entity) {
         if (ENTITY_ID_BY_STATE.size() > 1024) ENTITY_ID_BY_STATE.clear();
         ENTITY_ID_BY_STATE.put(state, entity.getId());
     }
     @ApiStatus.Internal
-    public static void captureSubmitting(Object state) { // ItemEntityRenderState state
+    public static void captureSubmitting(ItemEntityRenderState state) {
         Integer id = ENTITY_ID_BY_STATE.remove(state);
         if (id != null) renderedItemEntityId = id;
     }

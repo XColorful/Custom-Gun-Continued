@@ -267,9 +267,9 @@ public class ItemPhysicCompat {
                 // [1.21.4, 1.21.10)
                 .rotateZ(poseYaw)
                 // [1.20.1, 1.21.4) 与 [1.21.6, ) 非方块物品：translate(0, 0, -0.04 - bobOffs·0.05/(2π))
-                .transform(new Vector3f(0.0F, 0.0F, ITEM_PHYSIC_Z_OFFSET));
+//                .transform(new Vector3f(0.0F, 0.0F, ITEM_PHYSIC_Z_OFFSET));
                 // [1.21.4, 1.21.6) ItemPhysic 1.8.4 用 isGui3d：translate(0, -0.2, -0.08)
-//                .transform(new Vector3f(ItemPhysicLegacyCompat.ITEM_PHYSIC_OFFSET));
+                .transform(new Vector3f(ItemPhysicLegacyCompat.ITEM_PHYSIC_OFFSET));
         itemPhysicOffset.add(localRotation.transform(new Vector3f(CENTER_OFFSET)));
         Vector3f entityPosition = new Vector3f(pose.m30(), pose.m31(), pose.m32()).sub(itemPhysicOffset);
 

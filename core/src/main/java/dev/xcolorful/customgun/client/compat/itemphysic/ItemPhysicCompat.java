@@ -246,14 +246,14 @@ public class ItemPhysicCompat {
         if (Math.abs(localRotation.m11()) > 1.0E-4F) return null;
 
         float yaw;
-//        float poseYaw; // 仅1.21.4
-//        float headingYaw; // 仅1.21.4
+//        float poseYaw; // [1.21.4, 1.21.10)
+//        float headingYaw; // [1.21.4, 1.21.10)
         {
-            // [1.21.1, 1.21.4) [1.21.6, 26.2)
+            // [1.21.1, 1.21.4) [1.21.10, 26.2)
             // 从局部旋转的 +Y 轴像 (-sin yaw, 0, cos yaw) 还原掉落物朝向
             yaw = (float) Math.atan2(-localRotation.m10(), localRotation.m12());
 
-            // [1.21.4, 1.21.6)
+            // [1.21.4, 1.21.10)
             // 最终朝向按实体冻结：落地后 ItemPhysic 的 pose yaw 可能变化，实体自身的 yRot 不会
 //            poseYaw = (float) Math.atan2(-localRotation.m10(), localRotation.m12());
 //            headingYaw = ItemPhysicLegacyCompat.headingFor(ItemPhysicLegacyCompat.renderedItemEntityId, poseYaw);
@@ -262,9 +262,9 @@ public class ItemPhysicCompat {
         // ItemPhysic 的平移 = 实体位置 + R1·(0,0,dz) + R_local·centerOffset，先反推出实体位置
         Vector3f itemPhysicOffset = new Matrix3f()
                 .rotationX((float) (Math.PI / 2))
-                // [1.21.1, 1.21.4) [1.21.6, 26.2)
+                // [1.21.1, 1.21.4) [1.21.10, 26.2)
                 .rotateZ(yaw)
-                // [1.21.4, 1.21.6)
+                // [1.21.4, 1.21.10)
 //                .rotateZ(poseYaw)
                 // [1.20.1, 1.21.4) 与 [1.21.6, ) 非方块物品：translate(0, 0, -0.04 - bobOffs·0.05/(2π))
                 .transform(new Vector3f(0.0F, 0.0F, ITEM_PHYSIC_Z_OFFSET));
@@ -276,8 +276,8 @@ public class ItemPhysicCompat {
         // 原版姿态：抬升 + 保留掉落物朝向
         Matrix3f spin = new Matrix3f()
                 .rotationY(
-                        yaw // [1.21.1, 1.21.4) [1.21.6, 26.2)
-//                        headingYaw // [1.21.4, 1.21.6)
+                        yaw // [1.21.1, 1.21.4) [1.21.10, 26.2)
+//                        headingYaw // [1.21.4, 1.21.10)
                 );
         Vector3f vanillaTranslation = new Vector3f(entityPosition)
                 .add(0.0F, VANILLA_GROUND_LIFT, 0.0F)

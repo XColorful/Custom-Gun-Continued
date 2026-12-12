@@ -430,14 +430,6 @@ public class GunItemRenderer extends AnimateGeoItemRenderer<GunModelObject, GunA
             ) return;
 
             poseStack.pushPose(); {
-                if (transformType == GROUND) {
-                    /*
-                    ItemPhysic 会给掉落物叠加 XP(90°) 等旋转
-                    而 CGC 的 GROUND 定位按原版姿态设计，叠加后枪口朝上
-                    这里撤销 ItemPhysic 的旋转，让枪械回到原版平放姿态
-                     */
-                    ItemPhysicCompat.normalizeGroundPose(poseStack);
-                }
                 if (transformType == GUI || gunModelObject == null || modelTextureLocation == null) {
                     // GUI 特殊渲染
                     @Nullable var slotTextureLocation = gunDisplay.getSlotTextureLocation();
@@ -462,6 +454,17 @@ public class GunItemRenderer extends AnimateGeoItemRenderer<GunModelObject, GunA
                     }
                     if (modelTextureLocation == null) modelTextureLocation = ClientRenderUtils.getMissingTextureLocation();
 
+                    @Nullable Vector3f itemPhysicEntityPosition = null; {
+                        if (transformType == GROUND) {
+                            /*
+                            ItemPhysic 会给掉落物叠加 XP(90°) 等旋转
+                            而 CGC 的 GROUND 定位按原版姿态设计，叠加后枪口朝上
+                            这里撤销 ItemPhysic 的旋转，让枪械回到原版平放姿态
+                             */
+                            itemPhysicEntityPosition = ItemPhysicCompat.normalizeGroundPose(poseStack);
+                        }
+                    }
+
                     // 移动到模型原点
                     poseStack.translate(0.5, 2, 0.5);
 
@@ -475,6 +478,11 @@ public class GunItemRenderer extends AnimateGeoItemRenderer<GunModelObject, GunA
 
                     // 应用 display 数据中的缩放
                     applyScaleTransform(poseStack, transformType, modelTransform != null ? modelTransform.getScale() : null);
+
+                    if (transformType == GROUND) {
+                        // Blockbench 0 0 0（ground 位置）对齐到掉落物碰撞箱最低点
+                        ItemPhysicCompat.alignGroundNode(poseStack, itemPhysicEntityPosition);
+                    }
 
                     // 渲染枪械模型
                     RenderType renderType = ClientRenderUtils.RenderType_.entityCutout(modelTextureLocation);

@@ -13,6 +13,7 @@
     "model.RenderLayerAccessor",
     "pack.PackMixin",
     "renderer.EntityHitboxDebugRendererMixin",
+    "renderer.EntityRenderDispatcherItemPhysicMixin",
     "renderer.GameRendererMixin",
     "renderer.GunItemPoseCorrection",
     "renderer.ItemEntityRendererMixin",

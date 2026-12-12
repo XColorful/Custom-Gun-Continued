@@ -3,12 +3,14 @@ package dev.xcolorful.customgun.client.compat.itemphysic;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.compat.ClientModCompat;
+import dev.xcolorful.customgun.client.util.ClientModelUtils;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
 import dev.xcolorful.customgun.client.util.ClientRenderUtils;
 import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -25,12 +27,20 @@ import org.joml.Vector3f;
  * </ul>
  * 修复方式
  * <ul>
- *     <li>[1.20.1, 1.21.1) 实体 pose 是摄像机空间：先左乘摄像机旋转的逆得到局部旋转，再按原版姿态重建旋转与位移
- *     （枪口与地面平行、落在原版高度、保留掉落物朝向），见 {@link #normalizeGroundPose}</li>
- *     <li>[1.21.1, 1.21.6) 实体 pose 已是世界空间，直接按原版姿态重建旋转与位移
- *     （枪口与地面平行、落在原版高度、保留掉落物朝向），见 {@link #normalizeGroundPose}</li>
+ *     <li>[1.20.1, 1.21.1) 实体 pose 是摄像机空间：先左乘摄像机旋转的逆得到局部旋转，再按原版姿态重建旋转与水平位置（枪口与地面平行、保留掉落物朝向），
+ *     见 {@link #normalizeGroundPose_1_20_x}</li>
+ *     <li>[1.21.1, 1.21.6) 实体 pose 已是世界空间，直接按原版姿态重建旋转与水平位置，
+ *     见 {@link #normalizeGroundPose_1_21_x}</li>
  *     <li>[1.21.6, ) 原版抬升换成 {@code -aabb.minY + 0.0625}，移植时见常量注释</li>
+ *     <li>竖直方向不沿用原版抬升：几乎所有枪包/配件/弹药在制作时就以 Blockbench 的 {@code 0 0 0} 作为 ground 位置</li>
+ *     <li>所以在定位组/缩放变换之后由 {@link #alignGroundNode} 把模型原点（pose 平移）对齐到掉落物实体碰撞箱最低点（{@code ItemEntity} 的实体 y，即包围盒 minY），不考虑模型其他部分</li>
  *     <li>代价是枪在空中也不再翻滚（渲染侧拿不到 onGround）</li>
+ * </ul>
+ * 额外开销
+ * <ul>
+ *     <li>{@link #normalizeGroundPose} 仅在 {@code GROUND} 且命中 ItemPhysic 时执行，只产生少量 {@link Vector3f}/{@link Matrix3f} 临时对象</li>
+ *     <li>{@link #alignGroundNode} 每次命中只做一次矩阵点变换：不遍历模型、不查节点、不建缓存</li>
+ *     <li>未安装 ItemPhysic 时两个方法都是空调用</li>
  * </ul>
  */
 public class ItemPhysicCompat {
@@ -56,20 +66,66 @@ public class ItemPhysicCompat {
     }
 
     /**
-     * 在 {@code GROUND} 渲染前调用，把 ItemPhysic 叠加在掉落物上的旋转与位移还原成原版姿态
+     * 在 {@code GROUND} 渲染最前面调用，把 ItemPhysic 叠加在掉落物上的旋转与水平位移还原成原版姿态
+     * <ul>
+     *     <li>返回非 {@code null} 时，必须在同一帧应用完定位组与缩放变换之后调用 {@link #alignGroundNode}</li>
+     *     <li>竖直位置不在本方法确定：模型原点在定位组变换后的实际位置只有变换完才知道</li>
+     * </ul>
+     * @return 反推出的实体位置（y 为碰撞箱最低点）；未安装 ItemPhysic 或当前不是 ItemPhysic 的掉落物 pose 时为 {@code null}
      */
-    public static void normalizeGroundPose(PoseStack poseStack) {
-        if (!available) return;
+    public static @Nullable Vector3f normalizeGroundPose(PoseStack poseStack) {
+        if (!available) return null;
 
         // [1.20.1, 1.21.1)
-        normalizeGroundPose_1_20_x(poseStack);
+        return normalizeGroundPose_1_20_x(poseStack);
 
         // [1.21.1, 26.2)
-//        normalizeGroundPose_1_21_x(poseStack);
+//        return normalizeGroundPose_1_21_x(poseStack);
 
         // [26.2, )
-//        normalizeGroundPose_26_2(poseStack);
+//        return normalizeGroundPose_26_2(poseStack);
     }
+
+    /**
+     * 在定位组与缩放变换之后调用：把 Blockbench 的 {@code 0 0 0}（各枪包约定的 ground 位置）对齐到掉落物碰撞箱最低点
+     * <ul>
+     *     Blockbench 的 {@code 0 0 0} 在 CGC 的渲染模型空间里不是原点：
+     *     <li>{@link ClientModelUtils#pivot_BEtoJE} 给根骨骼补了 {@code 24/16} 的渲染原点</li>
+     *     <li>所以模型空间坐标是 {@code (x/16, 24/16 - y/16, z/16)}，Blockbench {@code 0 0 0} 落在 {@code (0, 1.5, 0)}</li>
+     *     <li>按 pose 原点对齐会整体下沉 1.5（再乘显示缩放）</li>
+     *     <li>枪/配件/弹药都按 pose 变换后的 {@code 0 0 0} 对齐，不区分配置节点</li>
+     *     <li>只改平移列（沿实体世界向上），不改姿态与法线</li>
+     * </ul>
+     */
+    public static void alignGroundNode(PoseStack poseStack, @Nullable Vector3f entityPosition) {
+        if (entityPosition == null) return;
+
+        // [1.20.1, 1.21.1) 摄像机空间：把实体世界向上换算到 pose 平移所在空间
+        Matrix3f cameraInverse = cameraRotationInverse();
+        Vector3f up = new Matrix3f(cameraInverse).invert().transform(new Vector3f(0.0F, 1.0F, 0.0F));
+
+        // [1.21.1, ) 世界空间
+//        Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F);
+
+        Matrix4f pose = poseStack.last().pose();
+        Vector3f blockbenchOrigin = pose.transformPosition(new Vector3f(0.0F, BEDROCK_RENDER_ORIGIN_Y, 0.0F));
+        float originY = blockbenchOrigin.x * up.x + blockbenchOrigin.y * up.y + blockbenchOrigin.z * up.z;
+        float delta = entityPosition.y - originY;
+        if (Math.abs(delta) < 1.0E-5F) return;
+
+        pose.m30(pose.m30() + up.x * delta)
+                .m31(pose.m31() + up.y * delta)
+                .m32(pose.m32() + up.z * delta);
+    }
+
+    /**
+     * CGC 渲染模型空间里的 Blockbench 原点高度
+     * <ul>
+     *     <li>{@link ClientModelUtils#pivot_BEtoJE}：根骨骼 y = {@code 24 - pivot.y}（1/16 单位），x/z 不变</li>
+     *     <li>所以 Blockbench 坐标 {@code (x, y, z)} 映射到渲染模型空间 {@code (x/16, 24/16 - y/16, z/16)}</li>
+     * </ul>
+     */
+    private static final float BEDROCK_RENDER_ORIGIN_Y = 1.5F;
 
     /**
      * ItemPhysic 的 {@code translate(0, 0, z)}，[1.20.1, 26.2)
@@ -87,6 +143,7 @@ public class ItemPhysicCompat {
      *     （builtin/entity 为 1）；{@code f1} 是 0~0.2 的浮动，取平均 0.1</li>
      *     <li>[1.21.6, ) 改为 {@code f1 - aabb.minY + 0.0625}，移植时按对应分支的
      *     {@code getModelBoundingBox()} 重算，不能沿用本常量</li>
+     *     <li>本常量只作姿态还原时的初始值，最终竖直位置由 {@link #alignGroundNode} 覆盖</li>
      * </ul>
      */
     private static final float VANILLA_GROUND_LIFT = 0.35F;
@@ -103,7 +160,7 @@ public class ItemPhysicCompat {
      * </ul>
      */
 //    @Deprecated(since = "1.21.1")
-    public static void normalizeGroundPose_1_20_x(PoseStack poseStack) {
+    public static @Nullable Vector3f normalizeGroundPose_1_20_x(PoseStack poseStack) {
         Matrix4f pose = poseStack.last().pose();
 
         // 摄像机空间
@@ -111,7 +168,7 @@ public class ItemPhysicCompat {
         Matrix3f localRotation = cameraInverse.mul(pose.get3x3(new Matrix3f()), new Matrix3f());
 
         // ItemPhysic 局部旋转 Rx(90°)·Rz(yaw)·Ry(xRot)：模型 +Y 轴像的 y 分量为 0；原版 Ry(spin) 为 1
-        if (Math.abs(localRotation.m11()) > 1.0E-4F) return;
+        if (Math.abs(localRotation.m11()) > 1.0E-4F) return null;
 
         // 从局部旋转的 +Y 轴像 (-sin yaw, 0, cos yaw) 还原掉落物朝向
         float yaw = (float) Math.atan2(-localRotation.m10(), localRotation.m12());
@@ -128,13 +185,17 @@ public class ItemPhysicCompat {
 
         // 原版姿态：抬升 + 保留掉落物朝向
         Matrix3f spin = new Matrix3f().rotationY(yaw);
-        Vector3f vanillaTranslation = entityPosition.add(0.0F, VANILLA_GROUND_LIFT, 0.0F).add(spin.transform(new Vector3f(centerOffset)));
+        Vector3f vanillaTranslation = new Vector3f(entityPosition)
+                .add(0.0F, VANILLA_GROUND_LIFT, 0.0F)
+                .add(spin.transform(new Vector3f(centerOffset)));
         new Matrix3f(cameraInverse).invert().transform(vanillaTranslation);
         pose.m30(vanillaTranslation.x).m31(vanillaTranslation.y).m32(vanillaTranslation.z);
 
         // 旋转：C·R_local·(R_local⁻¹·Ry(yaw)) = C·Ry(yaw)
         Matrix3f compensation = new Matrix3f(localRotation).invert().mul(spin, new Matrix3f());
         ClientRenderHelper.rotate(poseStack, compensation.getNormalizedRotation(new Quaternionf()));
+
+        return entityPosition;
     }
     /**
      * 摄像机旋转的逆，对应 {@code GameRenderer} 写入 pose 的 {@code Rz(roll)·Rx(pitch)·Ry(yaw+180)} 的逆
@@ -176,12 +237,12 @@ public class ItemPhysicCompat {
      */
 //    @Deprecated(since = "26.2")
     @ApiStatus.AvailableSince("1.21.1")
-    public static void normalizeGroundPose_1_21_x(PoseStack poseStack) {
+    public static @Nullable Vector3f normalizeGroundPose_1_21_x(PoseStack poseStack) {
         Matrix4f pose = poseStack.last().pose();
         Matrix3f localRotation = pose.get3x3(new Matrix3f());
 
         // ItemPhysic 局部旋转 Rx(90°)·Rz(yaw)·Ry(xRot)：模型 +Y 轴像的 y 分量为 0；原版 Ry(spin) 为 1
-        if (Math.abs(localRotation.m11()) > 1.0E-4F) return;
+        if (Math.abs(localRotation.m11()) > 1.0E-4F) return null;
 
         // 从局部旋转的 +Y 轴像 (-sin yaw, 0, cos yaw) 还原掉落物朝向
         float yaw = (float) Math.atan2(-localRotation.m10(), localRotation.m12());
@@ -196,12 +257,16 @@ public class ItemPhysicCompat {
 
         // 原版姿态：抬升 + 保留掉落物朝向
         Matrix3f spin = new Matrix3f().rotationY(yaw);
-        Vector3f vanillaTranslation = entityPosition.add(0.0F, VANILLA_GROUND_LIFT, 0.0F).add(spin.transform(new Vector3f(CENTER_OFFSET)));
+        Vector3f vanillaTranslation = new Vector3f(entityPosition)
+                .add(0.0F, VANILLA_GROUND_LIFT, 0.0F)
+                .add(spin.transform(new Vector3f(CENTER_OFFSET)));
         pose.m30(vanillaTranslation.x).m31(vanillaTranslation.y).m32(vanillaTranslation.z);
 
         // 旋转：R_local·(R_local⁻¹·Ry(yaw)) = Ry(yaw)
         Matrix3f compensation = new Matrix3f(localRotation).invert().mul(spin, new Matrix3f());
         ClientRenderHelper.rotate(poseStack, compensation.getNormalizedRotation(new Quaternionf()));
+
+        return entityPosition;
     }
 
     // --------26.2--------
@@ -212,11 +277,12 @@ public class ItemPhysicCompat {
      *     <li>延迟渲染仍保持世界空间</li>
      *     <li>ItemPhysic 改走 {@code ItemStackRenderState.submit}，局部位移已不含 {@code ItemRenderer} 的 {@code -0.5}</li>
      *     <li>原版抬升也改为 {@code -aabb.minY + 0.0625}</li>
-     *     <li>移植时去掉 {@link #CENTER_OFFSET} 并换抬升公式</li>
+     *     <li>移植时去掉 {@link #CENTER_OFFSET} 并换抬升公式，竖直方向同样交给 {@link #alignGroundNode}</li>
      * </ul>
      */
     @ApiStatus.AvailableSince("26.2")
-    public static void normalizeGroundPose_26_2(PoseStack poseStack) {
+    public static @Nullable Vector3f normalizeGroundPose_26_2(PoseStack poseStack) {
+        return null;
     }
 
 }

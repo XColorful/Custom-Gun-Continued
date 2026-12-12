@@ -1,8 +1,13 @@
 package dev.xcolorful.customgun.client.mixin.renderer;
 
 import dev.xcolorful.customgun.client.compat.itemphysic.ItemPhysicLegacyCompat;
+import net.minecraft.client.renderer.entity.ItemEntityRenderer;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.world.entity.item.ItemEntity;
 import org.jetbrains.annotations.ApiStatus;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /*
@@ -17,13 +22,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 //@Deprecated(since = "1.21.10")
 @ApiStatus.AvailableSince("1.21.4")
-//@Mixin(ItemEntityRenderer.class)
+@Mixin(ItemEntityRenderer.class)
 public class ItemEntityRendererMixin {
 
-//    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;F)V",
-//            at = @At("TAIL"))
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;F)V",
+            at = @At("TAIL"))
     private void cgc$captureItemEntity(ItemEntity entity,
-//                                       ItemEntityRenderState state,
+                                       ItemEntityRenderState state,
                                        float partialTick,
                                        CallbackInfo ci) {
         ItemPhysicLegacyCompat.captureItemEntity(entity);

@@ -32,6 +32,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 public class AttachmentItemRenderer extends BlockEntityWithoutLevelRenderer {
     public static final SlotModel SLOT_ATTACHMENT_MODEL = new SlotModel();
@@ -120,10 +121,6 @@ public class AttachmentItemRenderer extends BlockEntityWithoutLevelRenderer {
         @Nullable ClientAttachmentIndexInstance clientAttachmentIndexInstance = ClientResourceApi.getClientAttachmentIndexInstance(attachmentLocation);
         if (clientAttachmentIndexInstance != null) {
             poseStack.pushPose(); {
-                if (transformType == ItemDisplayContext.GROUND) {
-                    // ItemPhysic 会给掉落物叠加 XP(90°) 等旋转；CGC 的 GROUND 定位按原版姿态设计
-                    ItemPhysicCompat.normalizeGroundPose(poseStack);
-                }
                 // GUI 特殊渲染
                 if (transformType == ItemDisplayContext.GUI) {
                     poseStack.translate(0.5, 1.5, 0.5);
@@ -140,12 +137,24 @@ public class AttachmentItemRenderer extends BlockEntityWithoutLevelRenderer {
                     }
                     );
                 } else {
+                    @Nullable Vector3f itemPhysicEntityPosition = null; {
+                        if (transformType == ItemDisplayContext.GROUND) {
+                            // ItemPhysic 会给掉落物叠加 XP(90°) 等旋转；CGC 的 GROUND 定位按原版姿态设计
+                            itemPhysicEntityPosition = ItemPhysicCompat.normalizeGroundPose(poseStack);
+                        }
+                    }
+
                     poseStack.translate(0.5, 2, 0.5);
 
                     // 反转模型
                     poseStack.scale(-1, -1, 1);
                     if (transformType == ItemDisplayContext.FIXED) {
                         ClientRenderHelper.rotate(poseStack, Axis.YN.rotationDegrees(90f));
+                    }
+
+                    if (transformType == ItemDisplayContext.GROUND) {
+                        // Blockbench 0 0 0（ground 位置）对齐到掉落物碰撞箱最低点
+                        ItemPhysicCompat.alignGroundNode(poseStack, itemPhysicEntityPosition);
                     }
 
                     this._renderDefaultAttachment(poseStack, pBuffer, transformType, pPackedLight, pPackedOverlay, clientAttachmentIndexInstance);

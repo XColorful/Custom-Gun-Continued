@@ -32,9 +32,9 @@ public class ItemEntityRendererMixin {
                                        float partialTick,
                                        CallbackInfo ci) {
         // [1.21.4, 1.21.10)
-        ItemPhysicCompatAddon.captureItemEntity(entity);
+//        ItemPhysicCompatAddon.captureItemEntity(entity);
 
         // [1.21.10, )
-//        ItemPhysicCompatAddon.captureExtracted(state, entity);
+        ItemPhysicCompatAddon.captureExtracted(state, entity);
     }
 }

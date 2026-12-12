@@ -4,7 +4,7 @@
   <br>
   <a href="https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files">
     <img src="https://img.shields.io/badge/License-GPL--3.0--only%20AND%20CC--BY--SA--4.0-green" alt="License: GPL-3.0-only AND CC-BY-SA-4.0">
-    <img src="https://img.shields.io/modrinth/v/Ji6WRwM3?label=Latest" alt="Latest Version">
+    <img src="https://img.shields.io/modrinth/v/Ji6WRwM3?label=Latest&color=blue" alt="Latest Version">
     <br>
     <img src="https://cf.way2muchnoise.eu/versions/1653554.svg" alt="CurseForge Versions">
   </a>

@@ -170,6 +170,7 @@ t = C·(实体位置 + R1·(0,0,dz) + R_local·(-0.5,-0.5,-0.5))
 
 [fork1](#fork1)
 [fork2](#fork2)
+[fork3](#fork3)
 
 # fork1
 
@@ -235,3 +236,123 @@ if (Math.abs(localRotation.m11()) > 1.0E-4F) return;
 ## 验证
 
 `:core:compileJava`（JDK 21、Gradle 9.2.1）通过。需要你进游戏确认：1.21.1 下丢枪应贴地、枪口水平，不同方向丢出朝向不同；配件和弹药掉落物也一并生效。如果高度仍偏高/偏低，调 `VANILLA_GROUND_LIFT`（当前 `0.35`）即可。未提交，等 review。
+
+# fork3
+
+```
+现在1.20.1和1.21.1已经正常，需要进行一个修改，写在core1.20.1，ItemPhysicCompat javadoc如要变更也按已有模式调整
+1.20.1和1.21.1都已经从丢枪到落地时保持朝向一致，但是离地面还有点高度
+例如打开碰撞箱来看，一般物品和其碰撞箱一样贴地，但是枪械/配件/子弹会额外高一点
+需要`ground`节点的位置就是掉落物实体碰撞箱最低点的位置，不考虑模型其他部分
+需要在javadoc里说明是否有额外开销
+```
+
+# 
+
+要在 core1.20.1 上改。先把 ground 节点最终落点确认清楚：查看 `BedrockPart` 与定位组变换的实际作用顺序。
+
+现在把对齐接到弹药/配件渲染器上；先让 `alignGroundNode` 在模型没有 `ground` 节点时退回模型原点。
+
+配件没有 `ground` 节点（默认包 108 个配件模型全部没有），把模型原点对齐会把配件压进地里，先撤掉配件这条路径。
+
+已按“`ground` 节点 = 碰撞箱最低点”改好，枪械和弹药都接上了。
+
+## 实现
+
+**包围盒最低点**：`EntityDimensions.makeBoundingBox` 的 `minY` 就是实体 `pos.y`（0.25 高、向上延伸），所以目标是 `实体 pos.y`，不是 `pos.y - 0.125`。
+
+**节点位置实测**：`ground` 节点经过 `_applyPositioningNodeTransform` + `applyScaleTransform` 后不一定落在 pose 原点（节点 pivot、±1.5、缩放都参与），所以在变换完成后沿定位组路径对当前 pose 依次 `translate_rotate_scale`，读出的平移就是节点实际位置；再沿实体世界向上把节点平移到实体 y，只改平移列，不改姿态和法线。
+
+- [`ItemPhysicCompat`](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:80)：`normalizeGroundPose` 现在返回 `GroundAnchor`（`up` + `targetY`），新增 [`alignGroundNode`](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:111)；版本方法结构保持原样，1.20.x/1.21.x 各自返回自己空间的 `up`。
+- [`GunItemRenderer`](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/GunItemRenderer.java:481)：定位组与缩放之后、渲染之前对齐，路径取 LOD 替换后的模型。
+- [`AmmoItemRenderer`](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/AmmoItemRenderer.java:162)：同样处理（弹药模型 18/18 都有 `ground` 节点）。
+
+## 额外开销（已写进 javadoc）
+
+- `normalizeGroundPose`：仅 `GROUND` 且命中 ItemPhysic 时执行，只有少量 `Vector3f`/`Matrix3f` 临时对象。
+- `alignGroundNode`：一次 push/pop + 沿 ground 路径（通常 2~4 个节点）走 `translate_rotate_scale`，不遍历模型、不建缓存，相对枪模渲染可忽略。
+- 未安装 ItemPhysic 时两个方法都是空调用。
+
+## 配件
+
+配件走的是 `AttachmentItemRenderer`，**没有 `ground` 节点**：CGC 的配件渲染本身不做 ground 定位，默认包 108 个配件模型也都没有 `ground` 骨骼。直接把模型原点对到碰撞箱底部会把配件压进地里（配件渲染的 `+2`/翻转把可视几何放在原点下方），所以配件目前只保留姿态修正、没有高度对齐。下一步要不要按模型包围盒最低点来对齐配件，见下方选择。
+
+## 验证
+
+`:core:compileJava` 通过。请按 F3+B 再丢一次枪/弹药：`ground` 节点应落在碰撞箱底面上；枪身可能有一部分伸到地面以下，这是“不考虑模型其他部分”的预期结果。
+
+# 
+
+```
+枪的高度看着应该是正常了，配件还不对
+
+现在要改成这样：
+- 实际上几乎所有枪包/配件/子弹制作的时候就已经默认blockbench里的0 0 0是ground节点位置了
+- 枪也改成这个0 0 0的方案，如果可以的话就省掉新建GroundAnchor record
+```
+
+# 
+
+枪的落点已经对了；按你说的改成 blockbench 的 0 0 0 方案，并去掉 `GroundAnchor`。
+
+已改成 0 0 0 方案，`GroundAnchor` record 已删除。
+
+## 改动
+
+- [`ItemPhysicCompat`](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java)：
+    - `normalizeGroundPose` 改为返回 `@Nullable Vector3f`（反推出的实体位置），不再有 record。
+    - `alignGroundNode(PoseStack, @Nullable Vector3f)` 直接读 **pose 平移列**（即 model space 的 0 0 0 在当前帧的世界位置），沿实体世界向上对齐到 `entityPosition.y`（碰撞箱 minY = 实体 `pos.y`）。不再查 `ground` 节点、不遍历模型。
+    - 额外开销降到每次命中一次平移列读写 + 一次向上换算，javadoc 已更新。
+- 三个渲染器都接上了：
+    - [`GunItemRenderer`](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/GunItemRenderer.java:481)
+    - [`AmmoItemRenderer`](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/AmmoItemRenderer.java:162)
+    - [`AttachmentItemRenderer`](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/AttachmentItemRenderer.java:150)（在 `scale(-1,-1,1)` 之后、模型渲染之前）
+
+现在不管模型里有没有 `ground` 骨骼，都按 Blockbench 0 0 0 是 ground 位置的约定处理，所以配件也走同一套。
+
+## 验证
+
+`:core:compileJava` 通过。请复测：枪（应保持现在的正确高度）、配件（应落到碰撞箱底面上）、弹药。如果某个模型看起来偏上/偏下，基本就是那个包没有按 0 0 0 制作，告诉我模型名我再单独处理。
+
+# 
+
+```
+目前这个状态：
+- 枪下沉了约0.75~1格之间的一个值
+- 配件下沉了约1.5格
+- 子弹下沉了1~1.25格之间的一个值
+
+并且看我GunItemRenderer的修改，只在特定分支的就不要在以外的分支额外处理
+
+继续修复
+```
+
+# 
+
+模型原点在 CGC 的渲染模型空间里不是 Blockbench 的 0 0 0：`pivot_BEtoJE` 给根骨骼补了 24/16 的渲染原点，Blockbench 0 0 0 实际位于 `(0, 1.5, 0)`。这就是整体下沉的原因。
+
+下沉的原因找到了：**Blockbench 的 0 0 0 在 CGC 的渲染模型空间里不是 pose 原点**。
+
+## 根因
+
+`pivot_BEtoJE` 给根骨骼补了 `24/16` 的渲染原点：Bedrock 坐标 `(x,y,z)` 映射到渲染模型空间是
+
+```text
+(x/16, 24/16 - y/16, z/16)
+```
+
+所以 Blockbench `0 0 0` 实际在渲染模型空间的 **`(0, 1.5, 0)`**。之前按 pose 平移列（即模型空间 0）对齐，相当于把真正的 ground 点抬高 1.5 后再对齐，于是整体下沉 `1.5 × 显示缩放`：
+
+- 枪 ground 缩放 0.6 → 约 0.9 格 ✓（你看到 0.75~1）
+- 配件无缩放 → 1.5 格 ✓
+- 弹药缩放约 0.75 → 约 1.1 格 ✓
+
+这也解释了为什么上一版用 `ground` 节点路径探测时高度是对的：路径探测量到的正是 `P·(0,1.5,0)`。
+
+## 改动
+
+- [`ItemPhysicCompat.alignGroundNode`](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:111)：改为 `pose.transformPosition(0, 1.5, 0)` 取 Blockbench 0 0 0 的实际位置，再沿实体世界向上对齐到碰撞箱最低点；新增 `BEDROCK_RENDER_ORIGIN_Y = 1.5` 常量并在 javadoc 写明换算来源。
+- 三个渲染器的对齐调用都改成和 normalize 一样**只在 `GROUND` 分支执行**（[Gun](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/GunItemRenderer.java:483)、[Ammo](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/AmmoItemRenderer.java:164)、[Attachment](core/src/main/java/dev/xcolorful/customgun/client/renderer/item/AttachmentItemRenderer.java:153)），其它展示上下文不再进入这段逻辑。
+- 开销仍是一次 `transformPosition` + 一次平移列写入，无遍历、无缓存。
+
+`:core:compileJava` 通过。请复测枪/配件/弹药：枪应回到上一版的正确高度，配件和弹药会比现在抬高约 1.1~1.5 格。

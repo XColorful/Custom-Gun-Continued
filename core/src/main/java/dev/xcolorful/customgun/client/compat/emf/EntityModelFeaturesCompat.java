@@ -1,6 +1,7 @@
 package dev.xcolorful.customgun.client.compat.emf;
 
 import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.client.compat.ClientModCompat;
 
 import java.lang.reflect.Field;
 import java.util.List;
@@ -36,6 +37,7 @@ public class EntityModelFeaturesCompat {
             List<Function<Object, Boolean>> listeners = (List<Function<Object, Boolean>>) pauseListeners.get(null);
             listeners.add(entity -> renderingFirstPersonArm);
             available = true;
+            ClientModCompat.onBuiltinCompatLoaded(EntityModelFeaturesCompat.MOD_ID);
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException("Failed to initialize Entity Model Features compatibility", e);
         }

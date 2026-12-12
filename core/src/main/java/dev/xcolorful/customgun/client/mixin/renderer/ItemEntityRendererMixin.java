@@ -1,6 +1,8 @@
 package dev.xcolorful.customgun.client.mixin.renderer;
 
 import dev.xcolorful.customgun.client.compat.itemphysic.ItemPhysicCompatAddon;
+import net.minecraft.client.renderer.entity.ItemEntityRenderer;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.world.entity.item.ItemEntity;
 import org.jetbrains.annotations.ApiStatus;
 import org.spongepowered.asm.mixin.Mixin;

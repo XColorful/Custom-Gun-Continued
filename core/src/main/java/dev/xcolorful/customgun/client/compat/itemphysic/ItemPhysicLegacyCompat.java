@@ -30,7 +30,7 @@ public class ItemPhysicLegacyCompat {
      *     <li>漏掉这段位移会把反推出的实体位置沿水平方向偏 0.2 格（偏移方向随掉落物朝向变化）</li>
      * </ul>
      */
-//    @Deprecated(since = "1.21.6")
+    @Deprecated(since = "1.21.6")
     @ApiStatus.AvailableSince("1.21.4")
     static final Vector3f ITEM_PHYSIC_OFFSET = new Vector3f(0.0F, -0.2F, -0.08F);
 

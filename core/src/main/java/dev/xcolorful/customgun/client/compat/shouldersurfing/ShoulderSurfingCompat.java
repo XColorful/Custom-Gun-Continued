@@ -1,6 +1,7 @@
 package dev.xcolorful.customgun.client.compat.shouldersurfing;
 
 import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.client.compat.ClientModCompat;
 
 import java.lang.reflect.Method;
 
@@ -102,6 +103,7 @@ public class ShoulderSurfingCompat {
             camera = invoke(getCamera, shoulderSurfing);
 
             enableBuiltinCompat = true;
+            ClientModCompat.onBuiltinCompatLoaded(ShoulderSurfingCompat.MOD_ID);
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException("Failed to initialize Shoulder Surfing compatibility", e);
         }

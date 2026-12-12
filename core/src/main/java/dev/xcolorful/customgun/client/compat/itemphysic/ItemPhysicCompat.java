@@ -29,7 +29,7 @@ import org.joml.Vector3f;
  * <ul>
  *     <li>[1.20.1, 1.21.1) 实体 pose 是摄像机空间：先左乘摄像机旋转的逆得到局部旋转，再按原版姿态重建旋转与水平位置（枪口与地面平行、保留掉落物朝向），
  *     见 {@link #normalizeGroundPose_1_20_x}</li>
- *     <li>[1.21.1, 1.21.6) 实体 pose 已是世界空间，直接按原版姿态重建旋转与水平位置，
+ *     <li>[1.21.1, ) 实体 pose 已是世界空间，直接按原版姿态重建旋转与水平位置，
  *     见 {@link #normalizeGroundPose_1_21_x}</li>
  *     <li>[1.21.6, ) 原版抬升换成 {@code -aabb.minY + 0.0625}，移植时见常量注释</li>
  *     <li>竖直方向不沿用原版抬升：几乎所有枪包/配件/弹药在制作时就以 Blockbench 的 {@code 0 0 0} 作为 ground 位置</li>
@@ -128,12 +128,12 @@ public class ItemPhysicCompat {
     private static final float BEDROCK_RENDER_ORIGIN_Y = 1.5F;
 
     /**
-     * ItemPhysic 的 {@code translate(0, 0, z)}，[1.20.1, 26.2)
+     * ItemPhysic 的 {@code translate(0, 0, z)}，[1.20.1, 1.21.4) 与 [1.21.6, )
      * <ul>
      *     <li>源码为 {@code -0.04 - bobOffs·0.05/(2π)}，{@code bobOffs} 在 [0, 2π) 随机</li>
      *     <li>取中间值 {@code -0.065}，竖直误差不超过 ±0.025</li>
-     *     <li>[1.21.4, 1.21.6) 改用 {@link ItemPhysicLegacyCompat#ITEM_PHYSIC_OFFSET}</li>
-     *     <li>[26.2, ) 分支的 ItemPhysic 同样走 {@code isBlock}</li>
+     *     <li>[1.21.4, 1.21.6) 内只有 1.21.4 分支需要换：ItemPhysic 1.8.4 用 {@code isGui3d} 判定，改用 {@link ItemPhysicCompatAddon#ITEM_PHYSIC_OFFSET}</li>
+     *     <li>1.21.6 起判定改回 {@code usesBlockLight}（{@code isBlock}），CGC 物品不是方块；1.21.10/26.1.2/26.2 的 ItemPhysic 同样走 {@code isBlock}</li>
      * </ul>
      */
     static final float ITEM_PHYSIC_Z_OFFSET = -0.065F;
@@ -217,13 +217,17 @@ public class ItemPhysicCompat {
     // --------1.21.x--------
 
     /**
-     * ItemRenderer 的 {@code translate(-0.5,-0.5,-0.5)}，[1.20.1, 1.21.4)
+     * 物品渲染前的一次 {@code translate(-0.5,-0.5,-0.5)}，[1.21.1, )
+     * <ul>
+     *     <li>[1.21.1, 1.21.10) 位于 {@code ItemRenderer.render} / {@code ItemStackRenderState.LayerRenderState.render}</li>
+     *     <li>[1.21.10, ) 移入 {@code ItemTransform.apply}（{@code NO_TRANSFORM} 也会平移），位置不变；26.1.2/26.2 已确认</li>
+     * </ul>
      */
     @ApiStatus.AvailableSince("1.21.1")
     private static final Vector3f CENTER_OFFSET = new Vector3f(-0.5F, -0.5F, -0.5F);
 
     /**
-     * [1.21.1, 26.2)
+     * [1.21.1, )
      * <ul>
      *     <li>实体 {@link PoseStack} 是世界空间</li>
      *     <li>{@code LevelRenderer} 用矩阵传摄像机</li>
@@ -235,8 +239,13 @@ public class ItemPhysicCompat {
      *     <li>这里反推出实体位置，再套用原版的抬升与 {@code -0.5} 居中</li>
      *     <li>保留 ItemPhysic 的 {@code entity.getYRot()} 作为掉落物朝向，避免所有枪都朝同一个方向</li>
      * </ul>
+     * [1.21.4, )
+     * <ul>
+     *     <li>ItemPhysic 把 yRot 存进 render state</li>
+     *     <li>[1.21.4, 1.21.10) 抽取后立即渲染，可按实体冻结首次朝向</li>
+     *     <li>[1.21.10, ) 抽取与提交分离且状态每帧新建，冻结时必须在提交阶段取回实体 id（见 {@link ItemPhysicCompatAddon}）</li>
+     * </ul>
      */
-//    @Deprecated(since = "26.2")
     @ApiStatus.AvailableSince("1.21.1")
     public static @Nullable Vector3f normalizeGroundPose_1_21_x(PoseStack poseStack) {
         Matrix4f pose = poseStack.last().pose();
@@ -246,38 +255,37 @@ public class ItemPhysicCompat {
         if (Math.abs(localRotation.m11()) > 1.0E-4F) return null;
 
         float yaw;
-        float poseYaw; // [1.21.4, 1.21.10)
-        float headingYaw; // [1.21.4, 1.21.10)
+//        float poseYaw; // [1.21.4, )
+//        float headingYaw; // [1.21.4, )
         {
-            // [1.21.1, 1.21.4) [1.21.10, 26.2)
+            // [1.21.1, 1.21.4)
             // 从局部旋转的 +Y 轴像 (-sin yaw, 0, cos yaw) 还原掉落物朝向
             yaw = (float) Math.atan2(-localRotation.m10(), localRotation.m12());
 
-            // [1.21.4, 1.21.10)
-            // 最终朝向按实体冻结：落地后 ItemPhysic 的 pose yaw 可能变化，实体自身的 yRot 不会
-            poseYaw = (float) Math.atan2(-localRotation.m10(), localRotation.m12());
-            headingYaw = ItemPhysicLegacyCompat.headingFor(ItemPhysicLegacyCompat.renderedItemEntityId, poseYaw);
+            // [1.21.4, ) 最终朝向按实体冻结（1.21.10 起在提交阶段取回实体 id）；反推位置仍用 pose 自己的 yaw
+//            poseYaw = (float) Math.atan2(-localRotation.m10(), localRotation.m12());
+//            headingYaw = ItemPhysicCompatAddon.headingFor(ItemPhysicCompatAddon.renderedItemEntityId, poseYaw);
         }
 
         // ItemPhysic 的平移 = 实体位置 + R1·(0,0,dz) + R_local·centerOffset，先反推出实体位置
         Vector3f itemPhysicOffset = new Matrix3f()
                 .rotationX((float) (Math.PI / 2))
-                // [1.21.1, 1.21.4) [1.21.10, 26.2)
-//                .rotateZ(yaw)
-                // [1.21.4, 1.21.10)
-                .rotateZ(poseYaw)
+                // [1.21.1, 1.21.4)
+                .rotateZ(yaw)
+                // [1.21.4, )
+//                .rotateZ(poseYaw)
                 // [1.20.1, 1.21.4) 与 [1.21.6, ) 非方块物品：translate(0, 0, -0.04 - bobOffs·0.05/(2π))
                 .transform(new Vector3f(0.0F, 0.0F, ITEM_PHYSIC_Z_OFFSET));
                 // [1.21.4, 1.21.6) ItemPhysic 1.8.4 用 isGui3d：translate(0, -0.2, -0.08)
-//                .transform(new Vector3f(ItemPhysicLegacyCompat.ITEM_PHYSIC_OFFSET));
+//                .transform(new Vector3f(ItemPhysicCompatAddon.ITEM_PHYSIC_OFFSET));
         itemPhysicOffset.add(localRotation.transform(new Vector3f(CENTER_OFFSET)));
         Vector3f entityPosition = new Vector3f(pose.m30(), pose.m31(), pose.m32()).sub(itemPhysicOffset);
 
         // 原版姿态：抬升 + 保留掉落物朝向
         Matrix3f spin = new Matrix3f()
                 .rotationY(
-//                        yaw // [1.21.1, 1.21.4) [1.21.10, 26.2)
-                        headingYaw // [1.21.4, 1.21.10)
+                        yaw // [1.21.1, 1.21.4)
+//                        headingYaw // [1.21.4, )
                 );
         Vector3f vanillaTranslation = new Vector3f(entityPosition)
                 .add(0.0F, VANILLA_GROUND_LIFT, 0.0F)
@@ -297,9 +305,10 @@ public class ItemPhysicCompat {
      * [26.2, )
      * <ul>
      *     <li>延迟渲染仍保持世界空间</li>
-     *     <li>ItemPhysic 改走 {@code ItemStackRenderState.submit}，局部位移已不含 {@code ItemRenderer} 的 {@code -0.5}</li>
-     *     <li>原版抬升也改为 {@code -aabb.minY + 0.0625}</li>
-     *     <li>移植时去掉 {@link #CENTER_OFFSET} 并换抬升公式，竖直方向同样交给 {@link #alignGroundNode}</li>
+     *     <li>ItemPhysic 改走 {@code ItemStackRenderState.submit}</li>
+     *     <li>[1.21.10, ) {@code -0.5} 移入 {@code ItemTransform.apply}（{@code NO_TRANSFORM} 也会平移），26.1.2/26.2 已确认仍然存在，因此 {@link #CENTER_OFFSET} 继续有效</li>
+     *     <li>[1.21.6, ) 原版抬升变为 {@code -aabb.minY + 0.0625}</li>
+     *     <li>移植时换抬升公式，竖直方向同样交给 {@link #alignGroundNode}；更晚版本按 {@code ItemTransform.apply} 确认 {@code -0.5}</li>
      * </ul>
      */
     @ApiStatus.AvailableSince("26.2")

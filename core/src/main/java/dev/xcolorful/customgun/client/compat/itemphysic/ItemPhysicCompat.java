@@ -77,10 +77,10 @@ public class ItemPhysicCompat {
         if (!available) return null;
 
         // [1.20.1, 1.21.1)
-        return normalizeGroundPose_1_20_x(poseStack);
+//        return normalizeGroundPose_1_20_x(poseStack);
 
         // [1.21.1, 26.2)
-//        return normalizeGroundPose_1_21_x(poseStack);
+        return normalizeGroundPose_1_21_x(poseStack);
 
         // [26.2, )
 //        return normalizeGroundPose_26_2(poseStack);
@@ -101,11 +101,11 @@ public class ItemPhysicCompat {
         if (entityPosition == null) return;
 
         // [1.20.1, 1.21.1) 摄像机空间：把实体世界向上换算到 pose 平移所在空间
-        Matrix3f cameraInverse = cameraRotationInverse();
-        Vector3f up = new Matrix3f(cameraInverse).invert().transform(new Vector3f(0.0F, 1.0F, 0.0F));
+//        Matrix3f cameraInverse = cameraRotationInverse();
+//        Vector3f up = new Matrix3f(cameraInverse).invert().transform(new Vector3f(0.0F, 1.0F, 0.0F));
 
         // [1.21.1, ) 世界空间
-//        Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F);
+        Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F);
 
         Matrix4f pose = poseStack.last().pose();
         Vector3f blockbenchOrigin = pose.transformPosition(new Vector3f(0.0F, BEDROCK_RENDER_ORIGIN_Y, 0.0F));
@@ -159,7 +159,7 @@ public class ItemPhysicCompat {
      *     <li>先用摄像机旋转的逆还原出局部旋转 {@code R_local = C⁻¹·M}；直接对整条 pose 求逆会把摄像机旋转一起抹掉，且会让判据随视角变化偶发命中</li>
      * </ul>
      */
-//    @Deprecated(since = "1.21.1")
+    @Deprecated(since = "1.21.1")
     public static @Nullable Vector3f normalizeGroundPose_1_20_x(PoseStack poseStack) {
         Matrix4f pose = poseStack.last().pose();
 
@@ -203,7 +203,7 @@ public class ItemPhysicCompat {
      *     <li>roll 默认 0，只有第三方模组会设置；非 0 时判据不命中，只是不接管，不会画错</li>
      * </ul>
      */
-//    @Deprecated(since = "1.21.1")
+    @Deprecated(since = "1.21.1")
     private static Matrix3f cameraRotationInverse() {
         Camera camera = ClientRenderUtils.getMainCamera(Minecraft.getInstance());
         float pitch = ClientRenderUtils.getCameraXRot(camera) * Mth.DEG_TO_RAD;

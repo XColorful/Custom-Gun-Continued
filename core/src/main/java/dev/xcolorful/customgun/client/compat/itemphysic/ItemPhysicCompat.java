@@ -132,10 +132,11 @@ public class ItemPhysicCompat {
      * <ul>
      *     <li>源码为 {@code -0.04 - bobOffs·0.05/(2π)}，{@code bobOffs} 在 [0, 2π) 随机</li>
      *     <li>取中间值 {@code -0.065}，竖直误差不超过 ±0.025</li>
-     *     <li>[26.2, ) 分支的 ItemPhysic 写法相同，但需按对应源码确认</li>
+     *     <li>[1.21.4, 1.21.6) 改用 {@link ItemPhysicLegacyCompat#ITEM_PHYSIC_OFFSET}</li>
+     *     <li>[26.2, ) 分支的 ItemPhysic 同样走 {@code isBlock}</li>
      * </ul>
      */
-    private static final float ITEM_PHYSIC_Z_OFFSET = -0.065F;
+    static final float ITEM_PHYSIC_Z_OFFSET = -0.065F;
     /**
      * 原版 {@code ItemEntityRenderer} 的抬升
      * <ul>
@@ -244,19 +245,40 @@ public class ItemPhysicCompat {
         // ItemPhysic 局部旋转 Rx(90°)·Rz(yaw)·Ry(xRot)：模型 +Y 轴像的 y 分量为 0；原版 Ry(spin) 为 1
         if (Math.abs(localRotation.m11()) > 1.0E-4F) return null;
 
-        // 从局部旋转的 +Y 轴像 (-sin yaw, 0, cos yaw) 还原掉落物朝向
-        float yaw = (float) Math.atan2(-localRotation.m10(), localRotation.m12());
+        float yaw;
+//        float poseYaw; // 仅1.21.4
+//        float headingYaw; // 仅1.21.4
+        {
+            // [1.21.1, 1.21.4) [1.21.6, 26.2)
+            // 从局部旋转的 +Y 轴像 (-sin yaw, 0, cos yaw) 还原掉落物朝向
+            yaw = (float) Math.atan2(-localRotation.m10(), localRotation.m12());
+
+            // [1.21.4, 1.21.6)
+            // 最终朝向按实体冻结：落地后 ItemPhysic 的 pose yaw 可能变化，实体自身的 yRot 不会
+//            poseYaw = (float) Math.atan2(-localRotation.m10(), localRotation.m12());
+//            headingYaw = ItemPhysicLegacyCompat.headingFor(ItemPhysicLegacyCompat.renderedItemEntityId, poseYaw);
+        }
 
         // ItemPhysic 的平移 = 实体位置 + R1·(0,0,dz) + R_local·centerOffset，先反推出实体位置
         Vector3f itemPhysicOffset = new Matrix3f()
                 .rotationX((float) (Math.PI / 2))
+                // [1.21.1, 1.21.4) [1.21.6, 26.2)
                 .rotateZ(yaw)
+                // [1.21.4, 1.21.6)
+//                .rotateZ(poseYaw)
+                // [1.20.1, 1.21.4) 与 [1.21.6, ) 非方块物品：translate(0, 0, -0.04 - bobOffs·0.05/(2π))
                 .transform(new Vector3f(0.0F, 0.0F, ITEM_PHYSIC_Z_OFFSET));
+                // [1.21.4, 1.21.6) ItemPhysic 1.8.4 用 isGui3d：translate(0, -0.2, -0.08)
+//                .transform(new Vector3f(ItemPhysicLegacyCompat.ITEM_PHYSIC_OFFSET));
         itemPhysicOffset.add(localRotation.transform(new Vector3f(CENTER_OFFSET)));
         Vector3f entityPosition = new Vector3f(pose.m30(), pose.m31(), pose.m32()).sub(itemPhysicOffset);
 
         // 原版姿态：抬升 + 保留掉落物朝向
-        Matrix3f spin = new Matrix3f().rotationY(yaw);
+        Matrix3f spin = new Matrix3f()
+                .rotationY(
+                        yaw // [1.21.1, 1.21.4) [1.21.6, 26.2)
+//                        headingYaw // [1.21.4, 1.21.6)
+                );
         Vector3f vanillaTranslation = new Vector3f(entityPosition)
                 .add(0.0F, VANILLA_GROUND_LIFT, 0.0F)
                 .add(spin.transform(new Vector3f(CENTER_OFFSET)));

@@ -1,6 +1,7 @@
 package dev.xcolorful.customgun.core.compat.playerrevive;
 
 import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.core.compat.ModCompat;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
@@ -89,6 +90,7 @@ public class PlayerReviveCompat {
             revivingPlayers = iBleedingClass.getMethod("revivingPlayers");
 
             enableBuiltinCompat = true;
+            ModCompat.onBuiltinCompatLoaded(PlayerReviveCompat.MOD_ID);
         } catch (ReflectiveOperationException e) {
             CustomGun.LOGGER.debug("Failed to initialize PlayerRevive compatibility", e);
         }

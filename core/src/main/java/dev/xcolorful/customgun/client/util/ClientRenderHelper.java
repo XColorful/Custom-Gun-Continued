@@ -231,6 +231,7 @@ public class ClientRenderHelper {
                         buffer.getBuffer(ClientRenderUtils.RenderType_.entityTranslucent(skinLocation)),
                         combinedLight,
                         OverlayTexture.NO_OVERLAY);
+                // [1.21.4, 1.21.10)
                 if (RenderConfig.RENDER_FIRST_PERSON_ARMOR.get()) {
                     FirstPersonArmorHelper.renderFirstPersonArmArmor(matrixStack, buffer, player, hand, combinedLight);
                 }
@@ -263,10 +264,15 @@ public class ClientRenderHelper {
             ARCompat.resetRenderingLevel();
         }
 
-        // [26.2, ) 26.2 为提交阶段调用，位于 submitCustomGeometry 之外
-//        if (RenderConfig.RENDER_FIRST_PERSON_ARMOR.get()) {
-//            FirstPersonArmorHelper.renderFirstPersonArmArmor26_2(collector, matrixStack, combinedLight, player, hand);
-//        }
+        { // [1.21.10, )
+            if (RenderConfig.RENDER_FIRST_PERSON_ARMOR.get()) {
+                // [1.21.10, 26.2) 1.21.10 起盔甲经 SubmitNodeCollector 提交，位于即时手臂渲染之外
+                FirstPersonArmorHelper.renderFirstPersonArmArmor1_21_10(collector, matrixStack, combinedLight, player, hand);
+
+                // [26.2, ) 26.2 为提交阶段调用，位于 submitCustomGeometry 之外
+                FirstPersonArmorHelper.renderFirstPersonArmArmor26_2(collector, matrixStack, combinedLight, player, hand);
+            }
+        }
 
         // RenderSystem.setShaderTexture(0, oldId);
     }
@@ -594,11 +600,16 @@ public class ClientRenderHelper {
          *     <li>染色、纹饰、附魔光效按原版 HumanoidArmorLayer#renderArmorPiece 的顺序补齐</li>
          *     <li>1.20.2/1.20.4 和 1.21.1 适配仍归到该区间</li>
          * </ul>
-         * [1.21.4, 26.2) 第一人称手臂盔甲
+         * [1.21.4, 1.21.10) 第一人称手臂盔甲（即时渲染）
          * <ul>
          *     <li>装备贴图 / 染色 / 盔甲纹饰都由装备资产（{@code EquipmentAsset}）描述，直接复用原版 {@code EquipmentLayerRenderer}</li>
          *     <li>只画胸甲对应的那只手臂：把烘出来的手臂 {@link ModelPart} 包成 {@code Model.Simple}，
          *     避免原版 {@code PlayerModel#setupAnim} 在绘制阶段重新打开身体和另一只手臂</li>
+         * </ul>
+         * [1.21.10, 26.2) 第一人称手臂盔甲（提交 + 延迟渲染）
+         * <ul>
+         *     <li>装备层改经 {@code SubmitNodeCollector} 提交；1.21.10 的模板测试无需烘焙进 {@code RenderType}（{@code bakePipelineState} 在该区间原样返回）</li>
+         *     <li>手臂几何烘在私有模型里并包成 {@code Model.Simple}（状态用 {@link Unit}），避免绘制阶段 {@code PlayerModel#setupAnim} 重开身体和另一只手臂</li>
          * </ul>
          * [26.2, ) 第一人称手臂盔甲（提交 + 延迟渲染）
          * <ul>
@@ -606,7 +617,7 @@ public class ClientRenderHelper {
          *     <li>只画胸甲对应的那只手臂：把烘出来的手臂 {@link ModelPart} 包成 {@code Model.Simple}（状态用 {@link Unit}），
          *     否则绘制阶段 {@code PlayerModel#setupAnim} 会把身体和另一只手臂重新设为可见</li>
          *     <li>手臂几何烘在私有模型里：共享的原版盔甲模型会在提交与绘制之间被其它玩家改写可见性 / 姿态</li>
-         *     <li>盔甲层的 RenderType 由 {@code EquipmentLayerRenderer} 自己构造，没有烘焙入口；
+         *     <li>盔甲层的 {@code RenderType} 由 {@code EquipmentLayerRenderer} 自己构造，没有烘焙入口；
          *     经 {@link BakedSubmitNodeCollector} 在提交时把模板等管线状态烘焙进去，否则开镜时盔甲会穿过镜片</li>
          * </ul>
          */
@@ -617,7 +628,7 @@ public class ClientRenderHelper {
         @ApiStatus.AvailableSince("1.21.4")
         private static EquipmentLayerRenderer firstPersonArmorEquipmentRenderer;
 
-//        @Deprecated(since = "26.2")
+//        @Deprecated(since = "1.21.10")
         private static void renderFirstPersonArmArmor(PoseStack poseStack,
                                                       MultiBufferSource buffer,
 //                                                      PlayerRenderer renderer, // 1.21.1移除
@@ -689,7 +700,7 @@ public class ClientRenderHelper {
             }
              */
 
-//            /* [1.21.4, 26.2)
+//            /* [1.21.4, 1.21.10)
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
             if (!HumanoidArmorLayer.shouldRender(chest, EquipmentSlot.CHEST)) return;
 
@@ -703,7 +714,7 @@ public class ClientRenderHelper {
 //             */
         }
 
-//        @Deprecated(since = "26.2")
+//        @Deprecated(since = "1.21.10")
         private static void ensureFirstPersonArmorModel() {
             /* [1.20.1, 1.21.4)
             EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
@@ -715,7 +726,7 @@ public class ClientRenderHelper {
             firstPersonArmorModelSet = modelSet;
              */
 
-//            /* [1.21.4, 26.2)
+//            /* [1.21.4, 1.21.10)
             EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
             if (modelSet == firstPersonArmorModelSet) return;
 
@@ -748,6 +759,44 @@ public class ClientRenderHelper {
 //                    red, green, blue, 1.0F
                     argb32
             );
+        }
+
+        // --------1.21.10--------
+
+        @ApiStatus.AvailableSince("1.21.10")
+        private static void renderFirstPersonArmArmor1_21_10(Object collector,
+                                                             PoseStack poseStack, int combinedLight,
+                                                             LocalPlayer player, HumanoidArm hand) {
+            /* [1.21.10, 26.2)
+            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+            if (!HumanoidArmorLayer.shouldRender(chest, EquipmentSlot.CHEST)) return;
+
+            ensureFirstPersonArmorModel1_21_10();
+            ResourceKey<EquipmentAsset> assetId = chest.get(DataComponents.EQUIPPABLE).assetId().orElseThrow();
+            firstPersonArmorEquipmentRenderer.renderLayers(
+                    EquipmentClientInfo.LayerType.HUMANOID,
+                    assetId,
+                    hand == HumanoidArm.RIGHT ? firstPersonArmorRightArm : firstPersonArmorLeftArm,
+                    Unit.INSTANCE,
+                    chest, poseStack, collector, combinedLight, 0);
+             */
+        }
+
+        @ApiStatus.AvailableSince("1.21.10")
+        private static void ensureFirstPersonArmorModel1_21_10() {
+            /* [1.21.10, 26.2)
+            EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
+            if (modelSet == firstPersonArmorModelSet) return;
+
+            // 窄臂与宽臂的玩家盔甲共用同一份手臂几何（LayerDefinitions 里 PLAYER_SLIM_ARMOR 与 PLAYER_ARMOR 是同一组定义）
+            PlayerModel armorModel = new PlayerModel(modelSet.bakeLayer(ModelLayers.PLAYER_ARMOR.chest()), false);
+            firstPersonArmorRightArm = new Model.Simple(armorModel.rightArm, RenderType::entityTranslucent);
+            firstPersonArmorLeftArm = new Model.Simple(armorModel.leftArm, RenderType::entityTranslucent);
+            firstPersonArmorEquipmentRenderer = new EquipmentLayerRenderer(
+                    ((EntityRenderDispatcherAccessor) Minecraft.getInstance().getEntityRenderDispatcher()).cgc$getEquipmentAssets(),
+                    Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.ARMOR_TRIMS));
+            firstPersonArmorModelSet = modelSet;
+             */
         }
 
         // --------26.2--------

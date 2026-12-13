@@ -7,8 +7,6 @@
 
 package dev.xcolorful.customgun.client.model;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.compat.ar.GunModelAR;
@@ -20,7 +18,6 @@ import dev.xcolorful.customgun.client.resource.assets.display.AttachmentDisplay;
 import dev.xcolorful.customgun.client.resource.instance.data.ClientAttachmentIndexInstance;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
 import dev.xcolorful.customgun.client.util.ClientRenderProfiler;
-import dev.xcolorful.customgun.client.util.ClientRenderUtils;
 import dev.xcolorful.customgun.core.api.item.IAttachment;
 import dev.xcolorful.customgun.core.api.item.IGun;
 import dev.xcolorful.customgun.core.api.item.attachment.AttachmentCategory;
@@ -30,7 +27,6 @@ import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
 import dev.xcolorful.customgun.core.developer.PlannedRefactor;
 import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
 import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -279,11 +275,15 @@ public class _GunModelRender {
         // [1.20.1, 1.21.6)
 //        ClientRenderHelper.GL._clear(GL11.GL_STENCIL_BUFFER_BIT);
 
-        // [1.21.6, 26.2)
-        RenderTarget target = ClientRenderUtils.getMainRenderTarget(Minecraft.getInstance());
-        if (target.useStencil && target.getDepthTexture() != null) {
-            RenderSystem.getDevice().createCommandEncoder().clearStencilTexture(target.getDepthTexture(), 0);
-        }
+        // [1.21.6, 1.21.10)
+//        RenderTarget target = ClientRenderUtils.getMainRenderTarget(Minecraft.getInstance());
+//        if (target.useStencil && target.getDepthTexture() != null) {
+//            RenderSystem.getDevice().createCommandEncoder().clearStencilTexture(target.getDepthTexture(), 0);
+//        }
+
+        // [1.21.10, )
+        // 第一人称手臂盔甲经 SubmitNodeCollector 延迟绘制，模板值必须保留到 flush 之后
+        // 模板测试只按当前窗口烘焙进 RenderType，窗口外的残留值没有读取者
 
         // [26.2, )
     }

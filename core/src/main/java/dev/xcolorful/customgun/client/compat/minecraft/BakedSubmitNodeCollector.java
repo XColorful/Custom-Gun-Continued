@@ -6,13 +6,13 @@ import org.jetbrains.annotations.ApiStatus;
 /**
  * 提交时把当前管线状态（模板测试、颜色/深度写入等）烘焙进 {@link RenderType} 的提交器包装。
  * <ul>
- *     <li>26.2 的模板测试随 {@link RenderType} 的管线生效，延迟绘制阶段不会再读取提交时的状态</li>
+ *     <li>[1.21.10, ) 模板测试随 {@link RenderType} 的管线生效，延迟绘制阶段不会再读取提交时的状态</li>
  *     <li>原版 {@code EquipmentLayerRenderer} 自己构造 RenderType，没有烘焙入口；这里包住它用到的
  *     {@code order(...).submitModel(...)}，其余提交接口只做转发</li>
- *     <li>仅用于第一人称手臂盔甲这一次提交；NeoForge 的两个扩展方法保持接口默认空实现</li>
+ *     <li>仅用于第一人称手臂盔甲这一次提交；接口新增方法按版本区间分别实现</li>
  * </ul>
  */
-@ApiStatus.AvailableSince("26.2")
+@ApiStatus.AvailableSince("1.21.10")
 public final class BakedSubmitNodeCollector {
 
     private BakedSubmitNodeCollector() {
@@ -29,8 +29,162 @@ public final class BakedSubmitNodeCollector {
         private Baked(Object delegate) {
             this.delegate = delegate;
         }
+    }
 
-        /* [26.2, )
+    private static final class BakedOuter extends Baked {
+
+        private final Object submitDelegate;
+
+        private BakedOuter(Object delegate) {
+            super(delegate);
+            this.submitDelegate = delegate;
+        }
+    }
+
+    private static final class BakedOrdered extends Baked {
+
+        private BakedOrdered(Object delegate) {
+            super(delegate);
+        }
+    }
+
+    /* [1.21.10, 26.2) SubmitNodeCollector / OrderedSubmitNodeCollector
+    public static SubmitNodeCollector wrap(SubmitNodeCollector delegate) {
+        return new BakedOuter(delegate);
+    }
+
+    private abstract static class Baked implements OrderedSubmitNodeCollector {
+        protected final OrderedSubmitNodeCollector delegate;
+
+        private Baked(OrderedSubmitNodeCollector delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public void submitHitbox(PoseStack poseStack, EntityRenderState entityRenderState, HitboxesRenderState hitboxesRenderState) {
+            this.delegate.submitHitbox(poseStack, entityRenderState, hitboxesRenderState);
+        }
+
+        @Override
+        public void submitShadow(PoseStack poseStack, float radius, List<EntityRenderState.ShadowPiece> pieces) {
+            this.delegate.submitShadow(poseStack, radius, pieces);
+        }
+
+        @Override
+        public void submitNameTag(PoseStack poseStack, Vec3 pos, int yOffset, Component text, boolean seethrough,
+                                  int packedLight, double distanceToCameraSq, CameraRenderState cameraRenderState) {
+            this.delegate.submitNameTag(poseStack, pos, yOffset, text, seethrough, packedLight, distanceToCameraSq, cameraRenderState);
+        }
+
+        @Override
+        public void submitText(PoseStack poseStack, float x, float y, FormattedCharSequence string, boolean dropShadow,
+                               Font.DisplayMode displayMode, int packedLight, int color, int backgroundColor, int outlineColor) {
+            this.delegate.submitText(poseStack, x, y, string, dropShadow, displayMode, packedLight, color, backgroundColor, outlineColor);
+        }
+
+        @Override
+        public void submitFlame(PoseStack poseStack, EntityRenderState renderState, Quaternionf rotation) {
+            this.delegate.submitFlame(poseStack, renderState, rotation);
+        }
+
+        @Override
+        public void submitLeash(PoseStack poseStack, EntityRenderState.LeashState leashState) {
+            this.delegate.submitLeash(poseStack, leashState);
+        }
+
+        @Override
+        public <S> void submitModel(Model<? super S> model, S renderState, PoseStack poseStack, RenderType renderType,
+                                    int packedLight, int packedOverlay, int tintColor, TextureAtlasSprite sprite,
+                                    int outlineColor, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
+            this.delegate.submitModel(model, renderState, poseStack, renderType, packedLight, packedOverlay, tintColor,
+                    sprite, outlineColor, crumblingOverlay);
+        }
+
+        @Override
+        public void submitModelPart(ModelPart modelPart, PoseStack poseStack, RenderType renderType, int packedLight,
+                                    int packedOverlay, TextureAtlasSprite sprite, boolean sheeted, boolean hasFoil,
+                                    int tintColor, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay, int outlineColor) {
+            this.delegate.submitModelPart(modelPart, poseStack, renderType, packedLight, packedOverlay, sprite, sheeted, hasFoil,
+                    tintColor, crumblingOverlay, outlineColor);
+        }
+
+        @Override
+        public void submitBlock(PoseStack poseStack, BlockState blockState, int packedLight, int packedOverlay, int outlineColor) {
+            this.delegate.submitBlock(poseStack, blockState, packedLight, packedOverlay, outlineColor);
+        }
+
+        @Override
+        public void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState renderState) {
+            this.delegate.submitMovingBlock(poseStack, renderState);
+        }
+
+        @Override
+        public void submitBlockModel(PoseStack poseStack, RenderType renderType, BlockStateModel model, float r, float g,
+                                     float b, int packedLight, int packedOverlay, int outlineColor) {
+            this.delegate.submitBlockModel(poseStack, renderType, model, r, g, b, packedLight, packedOverlay, outlineColor);
+        }
+
+        @Override
+        public void submitItem(PoseStack poseStack, ItemDisplayContext displayContext, int packedLight, int packedOverlay,
+                               int outlineColor, int[] tintLayers, List<BakedQuad> quads, RenderType renderType,
+                               ItemStackRenderState.FoilType foilType) {
+            this.delegate.submitItem(poseStack, displayContext, packedLight, packedOverlay, outlineColor, tintLayers, quads,
+                    renderType, foilType);
+        }
+
+        @Override
+        public void submitCustomGeometry(PoseStack poseStack, RenderType renderType,
+                                         SubmitNodeCollector.CustomGeometryRenderer renderer) {
+            this.delegate.submitCustomGeometry(poseStack, renderType, renderer);
+        }
+
+        @Override
+        public void submitParticleGroup(SubmitNodeCollector.ParticleGroupRenderer renderer) {
+            this.delegate.submitParticleGroup(renderer);
+        }
+    }
+
+    private static final class BakedOuter extends Baked implements SubmitNodeCollector {
+        private final SubmitNodeCollector submitDelegate;
+
+        private BakedOuter(SubmitNodeCollector delegate) {
+            super(delegate);
+            this.submitDelegate = delegate;
+        }
+
+        @Override
+        public OrderedSubmitNodeCollector order(int index) {
+            return new BakedOrdered(this.submitDelegate.order(index));
+        }
+    }
+
+    private static final class BakedOrdered extends Baked {
+        private BakedOrdered(OrderedSubmitNodeCollector delegate) {
+            super(delegate);
+        }
+
+        @Override
+        public <S> void submitModel(Model<? super S> model, S renderState, PoseStack poseStack, RenderType renderType,
+                                    int packedLight, int packedOverlay, int tintColor, TextureAtlasSprite sprite,
+                                    int outlineColor, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
+            this.delegate.submitModel(model, renderState, poseStack, ClientRenderHelper.bakePipelineState(renderType),
+                    packedLight, packedOverlay, tintColor, sprite, outlineColor, crumblingOverlay);
+        }
+    }
+     */
+
+    /* [26.2, )
+    public static SubmitNodeCollector wrap(SubmitNodeCollector delegate) {
+        return new BakedOuter(delegate);
+    }
+
+    private abstract static class Baked implements OrderedSubmitNodeCollector {
+        protected final OrderedSubmitNodeCollector delegate;
+
+        private Baked(OrderedSubmitNodeCollector delegate) {
+            this.delegate = delegate;
+        }
+
         @Override
         public void submitShadow(PoseStack poseStack, float radius, List<EntityRenderState.ShadowPiece> pieces) {
             this.delegate.submitShadow(poseStack, radius, pieces);
@@ -109,33 +263,27 @@ public final class BakedSubmitNodeCollector {
         public void submitGizmoPrimitives(DrawableGizmoPrimitives.Group group, CameraRenderState camera, boolean onTop) {
             this.delegate.submitGizmoPrimitives(group, camera, onTop);
         }
-         */
     }
 
-    private static final class BakedOuter extends Baked {
+    private static final class BakedOuter extends Baked implements SubmitNodeCollector {
+        private final SubmitNodeCollector submitDelegate;
 
-        private final Object submitDelegate;
-
-        private BakedOuter(Object delegate) {
+        private BakedOuter(SubmitNodeCollector delegate) {
             super(delegate);
             this.submitDelegate = delegate;
         }
 
-        /* [26.2, )
         @Override
         public OrderedSubmitNodeCollector order(int order) {
             return new BakedOrdered(this.submitDelegate.order(order));
         }
-         */
     }
 
     private static final class BakedOrdered extends Baked {
-
-        private BakedOrdered(Object delegate) {
+        private BakedOrdered(OrderedSubmitNodeCollector delegate) {
             super(delegate);
         }
 
-        /* [26.2, )
         @Override
         public <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType,
                                     int lightCoords, int overlayCoords, int tintedColor, TextureAtlasSprite sprite,
@@ -143,6 +291,6 @@ public final class BakedSubmitNodeCollector {
             this.delegate.submitModel(model, state, poseStack, ClientRenderHelper.bakePipelineState(renderType),
                     lightCoords, overlayCoords, tintedColor, sprite, outlineColor, crumblingOverlay);
         }
-         */
     }
+     */
 }

@@ -677,7 +677,7 @@ public class ClientRenderHelper {
             @Nullable ArmorTrim trim =
                     ArmorTrim.getTrim(player.level().registryAccess(),
                             chest
-//                            , true
+                            , true
                     ).orElse(null);
 //                    chest.get(DataComponents.TRIM); // 1.21.1
             if (trim != null) {
@@ -685,7 +685,7 @@ public class ClientRenderHelper {
                         .getAtlas(Sheets.ARMOR_TRIMS_SHEET)
                         .getSprite(trim.outerTexture(armorItem.getMaterial()))
                         .wrap(buffer.getBuffer(Sheets.armorTrimsSheet(
-//                                        trim.pattern().value().decal()
+                                        trim.pattern().value().decal()
                         )));
                 arm.render(poseStack, vertexConsumer, combinedLight, OverlayTexture.NO_OVERLAY
                         , 1.0F, 1.0F, 1.0F, 1.0F // 1.21.1移除

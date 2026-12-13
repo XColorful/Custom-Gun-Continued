@@ -81,7 +81,6 @@ public class ForgeClientAccessTransformer implements IClientAccessTransformer {
 //        return net.minecraftforge.client.ForgeHooksClient.getArmorTexture(entity, armor, slot, layer, inner);
     }
 
-
     @Override public @Nullable Object
     getOutputState(
             RenderType renderType

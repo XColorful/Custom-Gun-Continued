@@ -1,6 +1,26 @@
 package dev.xcolorful.customgun.client.compat.minecraft;
 
-import net.minecraft.client.renderer.RenderType;
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.xcolorful.customgun.client.util.ClientRenderHelper;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.MovingBlockRenderState;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -60,10 +80,10 @@ public final class BakedSubmitNodeCollector {
             this.delegate = delegate;
         }
 
-//        @Deprecated(since = "1.21.11")
-        @Override
-        public void submitHitbox(PoseStack poseStack, EntityRenderState entityRenderState, HitboxesRenderState hitboxesRenderState) {
-            this.delegate.submitHitbox(poseStack, entityRenderState, hitboxesRenderState);
+        @Deprecated(since = "1.21.11")
+//        @Override
+        public void submitHitbox(PoseStack poseStack, EntityRenderState entityRenderState, Object hitboxesRenderState) {
+//            this.delegate.submitHitbox(poseStack, entityRenderState, hitboxesRenderState);
         }
 
         @Override

@@ -134,12 +134,23 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
         return renderType.state.layeringTransform.getModifier();
     }
 
-    @Override public Object
+    @Override public RenderSetup
     new_RenderSetup(
             RenderPipeline renderPipeline,
-            Object renderSetup
+            RenderSetup renderSetup
     ) {
-        return null;
+        return new RenderSetup(renderPipeline,
+                renderSetup.textures,
+                renderSetup.useLightmap,
+                renderSetup.useOverlay,
+                renderSetup.layeringTransform,
+                renderSetup.outputTarget,
+                renderSetup.textureTransform,
+                renderSetup.outlineProperty,
+                renderSetup.affectsCrumbling,
+                renderSetup.sortOnUpload
+                , renderSetup.bufferSize // [26.2, ) 移除
+        );
     }
 
     @Override public RenderPipeline

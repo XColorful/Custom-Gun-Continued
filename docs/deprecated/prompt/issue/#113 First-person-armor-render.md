@@ -116,6 +116,7 @@ Let me document the known 26.2 pipeline-state caveat and add the accessor import
 # 
 
 [fork1](#fork1)
+[fork2](#fork2)
 
 # fork1
 
@@ -208,3 +209,57 @@ Let me document the known 26.2 pipeline-state caveat and add the accessor import
 - 这次改动给 `IClientAccessTransformer` 加了抽象方法；合并回 core1.20.1 及其它分支时，各 loader 的 `*ClientAccessTransformer` 都要补实现（1.20.x 可以返回 `layer.texture(inner)` 或 `null`）。
 - NeoForge 21.1 的 hook 参数顺序不同：`ClientHooks.getArmorTexture(entity, armor, layer, inner, slot)`，Neo 分支只需转调时换序。
 - 未进游戏实测；`FirstPersonArmorHelper` 里原有的 1.21.4 / 26.2 注释实现未改动。未提交。
+
+# fork2
+
+```
+现在完成1.21.10的适配改动
+- 不要动1.21.4以前的
+- 原地修改，我需要参考修改量后决定怎么合并
+- javadoc更新同步到core1.20.1
+```
+
+# 
+
+我先看 1.21.10 当前的 `ClientRenderHelper`、mixin 配置与相关 API，再决定结构。
+
+仓库已经被另一次重构推进过了（`FirstPersonArmorHelper` 嵌套类 + 配置项）。我先读清四个 worktree 的现状再动手。
+
+1.21.10 的代码已被重构进 `FirstPersonArmorHelper`。我先编译看当前缺口，同时核对 1.21.10 的原版 API。
+
+1.21.10 的 API 已确认（`EquipmentLayerRenderer` 在 1.21.10 已是提交式、`HumanoidArmorModel` 已移除、改用 `PlayerModel`+`ArmorModelSet`）。开始原地修改。
+
+1.21.10 编译通过。最后确认 core 的 javadoc 改动不破坏编译。
+
+1.21.10 适配完成，原地修改，1.21.4 以前未动。
+
+## 1.21.10 缺什么
+
+1.21.10 的原版 API 已经变了，旧代码实际不可用：
+
+- `EquipmentLayerRenderer#renderLayers` 在 1.21.10 已是 `SubmitNodeCollector` 式（多 `renderState`、`outlineColor` 参数），不再是 `MultiBufferSource`。
+- `HumanoidArmorModel`、`ModelLayers.PLAYER_OUTER_ARMOR` 已被移除；玩家盔甲改成 `PlayerModel` + `ArmorModelSet`（`PLAYER_ARMOR.chest()`）。
+- `PlayerModel#setupAnim` 仍在绘制阶段重设 `body/双臂` 可见性，所以仍需 `Model.Simple` + `Unit` 只画单臂。
+- 1.21.10 的 `bakePipelineState` 原样返回（烘焙只在 `[26.2, )` 生效），因此这里不需要 `BakedSubmitNodeCollector`。
+
+## 改动
+
+[ClientRenderHelper.java](../Custom-Gun-Continued-1.21.10neoforge/core/src/main/java/dev/xcolorful/customgun/client/util/ClientRenderHelper.java)（+56/−10）
+
+- 把盔甲调用从即时手臂块里移出，放到 `ARCompat` 块之后：
+    - `[1.21.10, 26.2)` 活代码：`FirstPersonArmorHelper.renderFirstPersonArmArmor1_21_10(collector, ...)`。
+    - 旧 `[1.21.4, 1.21.10)` 即时调用与实现改为注释。
+- 新增 `renderFirstPersonArmArmor1_21_10` / `ensureFirstPersonArmorModel1_21_10`：
+    - `PlayerModel(modelSet.bakeLayer(ModelLayers.PLAYER_ARMOR.chest()), false)`
+    - `Model.Simple(armorModel.rightArm/leftArm, RenderType::entityTranslucent)`
+    - `AtlasIds.ARMOR_TRIMS` + `getAtlasManager().getAtlasOrThrow(...)`
+- javadoc 拆成 `[1.21.4, 1.21.10)` 与 `[1.21.10, 26.2)` 两段。
+
+core1.20.1 只同步了同一段 javadoc（+9/−2），代码未动。
+
+## 验证
+
+- 1.21.10 `:core:compileJava`：BUILD SUCCESSFUL。
+- core1.20.1 `:core:compileJava`：BUILD SUCCESSFUL（纯注释改动）。
+- 未进游戏实测。建议重点看 1.21.10 开镜时盔甲是否被模板挡住、以及手臂位置是否对齐；如果 1.21.10 也出现穿镜片，需要把 `BakedSubmitNodeCollector` 的实现区间前移到 1.21.10。
+- 未提交，按你的要求留给合并时参考。

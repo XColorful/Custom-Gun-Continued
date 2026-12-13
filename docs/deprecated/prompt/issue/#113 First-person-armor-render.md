@@ -112,3 +112,99 @@ Let me document the known 26.2 pipeline-state caveat and add the accessor import
 - `core1.20.1`、`26.2`：`:core:compileJava` 通过（1.21.4 无改动，UP-TO-DATE）。
 - 1.20.1 实现与 26.2 模板修复都还没进游戏实测，麻烦你分别开镜看一下；另外 1.20.1 暂未走 Forge 的自定义盔甲模型 hook（`getArmorModel`），模组的 3D 盔甲在第一人称会按原版人形盔甲形状显示。
 - 未提交。
+
+# 
+
+[fork1](#fork1)
+
+# fork1
+
+```
+现在完成1.20.2ClientRenderHelper的适配改动
+```
+
+# 
+
+我先看 1.20.2 的现况和 1.20.1 的最终实现，确认版本 API 后照搬。
+
+1.20.2 已合入 #113 的实现。我先看 `FirstPersonArmorHelper` 与当前编译状态。
+
+1.20.2 已经合入了占位式实现，先编译看 1.20.2 的 API 差异。
+
+1.20.2 的差异找到了：`ArmorTrim.getTrim` 多一个 boolean，`Sheets.armorTrimsSheet` 需要 boolean。我确认下原版用法。
+
+根因是 1.20.2 的原版 API 有两处变化，按现有版本区间写法适配。
+
+1.20.2 的适配已完成，编译通过。
+
+## 差异与修改
+
+[ClientRenderHelper.java](core/src/main/java/dev/xcolorful/customgun/client/util/ClientRenderHelper.java)（`FirstPersonArmorHelper`）里只有两处 1.20.2 原版 API 变化：
+
+1. `ArmorTrim.getTrim(RegistryAccess, ItemStack)` → 1.20.2 多一个 `boolean`：
+   ```java
+   ArmorTrim.getTrim(player.level().registryAccess(), chest, true)
+   ```
+   `true` 与原版 `HumanoidArmorLayer#renderArmorPiece` 一致，表示解析失败时不打警告。
+2. `Sheets.armorTrimsSheet()` → 1.20.2 需要 decal 参数：
+   ```java
+   Sheets.armorTrimsSheet(trim.pattern().value().decal())
+   ```
+
+按仓库的版本区间写法保留了两份：
+
+- `// [1.20.1, 1.20.2)`：旧的 `getTrim(ra, stack)` / `armorTrimsSheet()`，整段注释；
+- `// [1.20.2, 1.21.4)`：当前 1.20.2 的实机代码。
+
+同时在 `FirstPersonArmorHelper` 的 javadoc 里补了一行说明这两处 1.20.2 变化，方便后续 1.20.3/1.20.4 分支对照。
+
+## 验证
+
+- `1.20.2`：`:core:compileJava` 通过（只剩一个与本次无关的 `SyncConfig.ENABLE_TABLE_FILTER` 弃用警告）。
+- 其余带版本区间的代码（1.21.4 / 26.2 的注释实现、占位 mixin）保持不变。
+- 没有提交；core1.20.1（canonical 分支）本次没有改动，它目前仍是单个 `[1.20.1, 1.21.4)` 区间。如果希望把这条 1.20.2 差异也作为注释补回 core1.20.1，告诉我即可。
+
+# 
+
+```
+在1.21.1forge适配，直接修改而不加版本区间，我需要参考修改量
+```
+
+# 
+
+我先看 1.21.1forge 的现状与 1.21.1 的原版盔甲 API。
+
+1.21.1forge 也已合入 #113。先编译定位 1.21.1 的 API 差异。
+
+1.21.1 的原版盔甲层 API 变化较大（ArmorMaterial.Layer、DyedItemColor、平台贴图 hook）。我先确认文件里其余引用，再直接改。
+
+开始直接适配 1.21.1：改贴图解析、染色/纹饰 API，并给兼容层加一个平台贴图 hook。
+
+1.21.1 编译通过。我把这版 API 差异记入长期记忆，便于后续分支移植。
+
+1.21.1forge 已直接适配，没有加版本区间注释。`core` 与 `forge-compat` 均编译通过。
+
+## 修改量
+
+| 文件 | +/− |
+|---|---|
+| [ClientRenderHelper.java](core/src/main/java/dev/xcolorful/customgun/client/util/ClientRenderHelper.java) | +23 / −40 |
+| [IClientAccessTransformer.java](core/src/main/java/dev/xcolorful/customgun/client/api/minecraft/access/IClientAccessTransformer.java) | +21 / −0 |
+| [ForgeClientAccessTransformer.java](forge-compat/src/main/java/dev/xcolorful/customgun/forgeclient/minecraft/access/ForgeClientAccessTransformer.java) | +17 / −0 |
+| **合计** | **+61 / −40**（3 个文件，净 +21） |
+
+## 适配内容
+
+1. **贴图**：1.21.1 的 `ArmorMaterial` 变成 `Holder<ArmorMaterial>`，贴图按 `layers()` 逐层解析。原 `HumanoidArmorLayer#getArmorResource` 已不存在，改为：
+  - 兼容层新增 `IClientAccessTransformer#getArmorTexture(Entity, ItemStack, EquipmentSlot, Object layer, boolean inner)`（`layer` 用 `Object` 占位，保证该接口仍能在 1.20.1 编译）；
+  - Forge 实现转调 `ForgeHooksClient.getArmorTexture(...)`，保留模组对贴图的覆盖。
+2. **染色**：`DyeableLeatherItem` 已在 1.20.5 删除，改为原版写法 `ItemTags.DYEABLE` + `DyedItemColor.getOrDefault(chest, -6265536)` + `FastColor.ARGB32.opaque(...)`，再按 `layer.dyeable()` 决定每层 tint。
+3. **纹饰**：`ArmorTrim.getTrim(...)` → `chest.get(DataComponents.TRIM)`；`armorTrimsSheet()` → `armorTrimsSheet(trim.pattern().value().decal())`；`outerTexture` 接收 `Holder<ArmorMaterial>`。
+4. **颜色参数**：1.21.1 的 `ModelPart.render` / `renderToBuffer` 用单个 int 颜色，`renderArmorModel` 相应改成 int。
+5. **删减**：1.21.1 不再需要从 `LivingEntityRenderer` 的 `layers` 里找 `HumanoidArmorLayer`，因此删除了 `findFirstPersonArmorLayer`、`renderer` 参数和相关 import。`LivingEntityRendererAccessor` 的 mixin 文件与注册保留未动（仍被注释里的 1.20.x 区间引用）。
+
+## 移植时要注意
+
+- 这次改动给 `IClientAccessTransformer` 加了抽象方法；合并回 core1.20.1 及其它分支时，各 loader 的 `*ClientAccessTransformer` 都要补实现（1.20.x 可以返回 `layer.texture(inner)` 或 `null`）。
+- NeoForge 21.1 的 hook 参数顺序不同：`ClientHooks.getArmorTexture(entity, armor, layer, inner, slot)`，Neo 分支只需转调时换序。
+- 未进游戏实测；`FirstPersonArmorHelper` 里原有的 1.21.4 / 26.2 注释实现未改动。未提交。

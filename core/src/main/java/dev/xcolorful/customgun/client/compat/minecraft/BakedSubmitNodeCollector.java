@@ -6,16 +6,17 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -135,9 +136,9 @@ public final class BakedSubmitNodeCollector {
         }
 
         @Deprecated(since = "26.1.x")
-        @Override
+//        @Override
         public void submitBlock(PoseStack poseStack, BlockState blockState, int packedLight, int packedOverlay, int outlineColor) {
-            this.delegate.submitBlock(poseStack, blockState, packedLight, packedOverlay, outlineColor);
+//            this.delegate.submitBlock(poseStack, blockState, packedLight, packedOverlay, outlineColor);
         }
 
         @Override
@@ -147,33 +148,31 @@ public final class BakedSubmitNodeCollector {
 
         @Override
         public void submitBlockModel(PoseStack poseStack, RenderType renderType,
-                                     BlockStateModel model,
-                                     float r, float g, float b,
+                                     List<BlockStateModelPart> parts,
+                                     int[] tintLayers,
                                      int packedLight, int packedOverlay, int outlineColor) {
             this.delegate.submitBlockModel(poseStack, renderType,
-                    model,
-                    r, g, b,
+                    parts,
+                    tintLayers,
                     packedLight, packedOverlay, outlineColor);
         }
 
-//        @ApiStatus.AvailableSince("26.1.x")
-//        @Override
-//        public void submitBreakingBlockModel(PoseStack poseStack, BlockStateModel model, long seed, int progress) {
-//            this.delegate.submitBreakingBlockModel(poseStack, model, seed, progress);
-//        }
+        @ApiStatus.AvailableSince("26.1.x")
+        @Override
+        public void submitBreakingBlockModel(PoseStack poseStack, BlockStateModel model, long seed, int progress) {
+            this.delegate.submitBreakingBlockModel(poseStack, model, seed, progress);
+        }
 
         @Override
         public void submitItem(PoseStack poseStack, ItemDisplayContext displayContext,
                                int packedLight, int packedOverlay,
                                int outlineColor, int[] tintLayers,
                                List<BakedQuad> quads,
-                               RenderType renderType,
                                ItemStackRenderState.FoilType foilType) {
             this.delegate.submitItem(poseStack, displayContext,
                     packedLight, packedOverlay,
                     outlineColor, tintLayers,
                     quads,
-                    renderType,
                     foilType);
         }
 

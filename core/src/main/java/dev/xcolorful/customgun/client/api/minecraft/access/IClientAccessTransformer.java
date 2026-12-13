@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
@@ -48,7 +49,7 @@ public interface IClientAccessTransformer {
     getArmorTexture(
             Entity entity,
             ItemStack armor,
-            Object layer, // ArmorMaterial.Layer
+            ArmorMaterial.Layer layer,
             boolean inner,
             EquipmentSlot slot
     );

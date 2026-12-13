@@ -761,7 +761,9 @@ public class ClientRenderHelper {
             return null;
         }
         @Deprecated(since = "1.21.4")
-        private static void renderArmorModel(ModelPart arm, PoseStack poseStack, MultiBufferSource buffer,
+        private static void renderArmorModel(ModelPart arm,
+                                             PoseStack poseStack,
+                                             MultiBufferSource buffer,
                                              int combinedLight,
                                              int argb32,
                                              ResourceLocation texture) {

@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
@@ -44,13 +43,13 @@ public interface IClientAccessTransformer {
      *     <li>Forge / NeoForge 的 hook 参数顺序不同，统一成这个签名</li>
      * </ul>
      */
-//    @Deprecated(since = "1.21.4")
+    @Deprecated(since = "1.21.4")
     @ApiStatus.AvailableSince("1.21.1")
     ResourceLocation
     getArmorTexture(
             Entity entity,
             ItemStack armor,
-            ArmorMaterial.Layer layer,
+            Object layer,
             boolean inner,
             EquipmentSlot slot
     );

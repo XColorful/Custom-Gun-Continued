@@ -19,32 +19,33 @@ import dev.xcolorful.customgun.client.compat.emf.EntityModelFeaturesCompat;
 import dev.xcolorful.customgun.client.compat.minecraft.BakedSubmitNodeCollector;
 import dev.xcolorful.customgun.client.compat.optifine.OptifineCompat;
 import dev.xcolorful.customgun.client.config.RenderConfig;
+import dev.xcolorful.customgun.client.mixin.renderer.EntityRenderDispatcherAccessor;
 import dev.xcolorful.customgun.client.mixin.renderer.LivingEntityRendererAccessor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidArmorModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.util.FastColor;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.PlayerModelPart;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.armortrim.ArmorTrim;
-import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.equipment.EquipmentAsset;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -616,11 +617,11 @@ public class ClientRenderHelper {
          * </ul>
          */
         private static EntityModelSet firstPersonArmorModelSet;
-        private static ModelPart firstPersonArmorRightArm;
-        private static ModelPart firstPersonArmorLeftArm;
+        private static Model.Simple firstPersonArmorRightArm;
+        private static Model.Simple firstPersonArmorLeftArm;
 
         @ApiStatus.AvailableSince("1.21.4")
-        private static Object firstPersonArmorEquipmentRenderer;
+        private static EquipmentLayerRenderer firstPersonArmorEquipmentRenderer;
 
 //        @Deprecated(since = "26.2")
         private static void renderFirstPersonArmArmor(PoseStack poseStack,
@@ -628,7 +629,7 @@ public class ClientRenderHelper {
 //                                                      PlayerRenderer renderer, // 1.21.1移除
                                                       LocalPlayer player, HumanoidArm hand,
                                                       int combinedLight) {
-//            /* [1.20.1, 1.21.4)
+            /* [1.20.1, 1.21.4)
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
             if (!(chest.getItem() instanceof ArmorItem armorItem)) return;
             if (armorItem.getEquipmentSlot() != EquipmentSlot.CHEST) return;
@@ -640,7 +641,7 @@ public class ClientRenderHelper {
 
             ensureFirstPersonArmorModel();
             ModelPart arm = hand == HumanoidArm.RIGHT ? firstPersonArmorRightArm : firstPersonArmorLeftArm;
-//            */
+            */
 
             /* [1.20.1, 1.21.1)
             if (armorItem instanceof DyeableLeatherItem dyeable) {
@@ -655,7 +656,7 @@ public class ClientRenderHelper {
                         armorLayer.getArmorResource(player, chest, EquipmentSlot.CHEST, null));
             }
             */
-//            /* [1.21.1, 1.21.4)
+            /* [1.21.1, 1.21.4)
             int dyeColor = chest.is(ItemTags.DYEABLE)
                     ? FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(chest, DyedItemColor.LEATHER_COLOR))
                     : -1;
@@ -665,9 +666,9 @@ public class ClientRenderHelper {
                         CustomGunClient.getAccessTransformer().getArmorTexture(
                                 player, chest, layer, false, EquipmentSlot.CHEST));
             }
-//            */
+            */
 
-//            /* [1.20.1, 1.21.4)
+            /* [1.20.1, 1.21.4)
             @Nullable ArmorTrim trim =
 //                    ArmorTrim.getTrim(player.level().registryAccess(),
 //                            chest
@@ -692,9 +693,9 @@ public class ClientRenderHelper {
 //                        , 1.0F, 1.0F, 1.0F, 1.0F // 1.21.1移除
                 );
             }
-//             */
+             */
 
-            /* [1.21.4, 26.2)
+//            /* [1.21.4, 26.2)
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
             if (!HumanoidArmorLayer.shouldRender(chest, EquipmentSlot.CHEST)) return;
 
@@ -705,12 +706,12 @@ public class ClientRenderHelper {
                     assetId,
                     hand == HumanoidArm.RIGHT ? firstPersonArmorRightArm : firstPersonArmorLeftArm,
                     chest, poseStack, buffer, combinedLight);
-             */
+//             */
         }
 
 //        @Deprecated(since = "26.2")
         private static void ensureFirstPersonArmorModel() {
-//            /* [1.20.1, 1.21.4)
+            /* [1.20.1, 1.21.4)
             EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
             if (modelSet == firstPersonArmorModelSet) return;
 
@@ -718,9 +719,9 @@ public class ClientRenderHelper {
             firstPersonArmorRightArm = root.getChild("right_arm");
             firstPersonArmorLeftArm = root.getChild("left_arm");
             firstPersonArmorModelSet = modelSet;
-//             */
+             */
 
-            /* [1.21.4, 26.2)
+//            /* [1.21.4, 26.2)
             EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
             if (modelSet == firstPersonArmorModelSet) return;
 
@@ -733,7 +734,7 @@ public class ClientRenderHelper {
                     ((EntityRenderDispatcherAccessor) Minecraft.getInstance().getEntityRenderDispatcher()).cgc$getEquipmentAssets(),
                     Minecraft.getInstance().getModelManager().getAtlas(Sheets.ARMOR_TRIMS_SHEET));
             firstPersonArmorModelSet = modelSet;
-             */
+//             */
         }
 
         @Deprecated(since = "1.21.1")
@@ -743,7 +744,7 @@ public class ClientRenderHelper {
             }
             return null;
         }
-//        @Deprecated(since = "1.21.4")
+        @Deprecated(since = "1.21.4")
         private static void renderArmorModel(ModelPart arm, PoseStack poseStack, MultiBufferSource buffer,
                                              int combinedLight,
                                              int argb32,

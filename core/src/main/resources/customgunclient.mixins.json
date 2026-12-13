@@ -14,6 +14,7 @@
     "pack.PackMixin",
     "renderer.CameraMixin",
     "renderer.EntityHitboxDebugRendererMixin",
+    "renderer.EntityRenderDispatcherAccessor",
     "renderer.EntityRenderDispatcherItemPhysicMixin",
     "renderer.GameRendererMixin",
     "renderer.GunItemPoseCorrection",

@@ -1,5 +1,27 @@
 ### 26.12
 
+#### 26.12.42
+- 修复模组加载时异常或进行资源包兼容性检查时的提前崩溃
+- 添加渲染配置`RenderFirstPersonArmor`
+- 默认渲染第一人称手臂盔甲
+
+添加内置 [ItemPhysic](https://github.com/CreativeMD/ItemPhysic) 兼容：
+- 枪械、配件、子弹物品掉落物实体始终修正为正常平放姿态
+
+添加非内置 [First-person Model](https://github.com/tr7zw/FirstPersonModel) 兼容：
+- 需单独安装 [CGC Compat: FpModel](https://github.com/XColorful/CGC-Compat-FpModel) 或自行实现
+
+26.4neoforge：
+- 更新至 NeoForge 26.4.0.25-beta
+- 修复在 OpenGL/Vulkan 下瞄具渲染异常
+
+美术：
+- 模组内置 ItemPhysic 兼容统一取模型`0 0 0`为原点，不使用模型`ground`组定位
+
+开发者：
+- 添加内置兼容成功加载的日志
+- 可以通过`ItemPhysicCompat#setAvailable`关闭内置 ItemPhysic 兼容并自行实现，注意源码中对各版本实现差异的 Javadoc
+
 #### 26.12.41.3
 - 将许可证文件一并打包到构建生成的 JAR 文件中
 

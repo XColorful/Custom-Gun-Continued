@@ -633,6 +633,7 @@ public class ClientRenderHelper {
 
             ensureFirstPersonArmorModel();
             ModelPart arm = hand == HumanoidArm.RIGHT ? firstPersonArmorRightArm : firstPersonArmorLeftArm;
+//            */
 
             /* [1.20.1, 1.21.1)
             if (armorItem instanceof DyeableLeatherItem dyeable) {
@@ -659,6 +660,7 @@ public class ClientRenderHelper {
             }
 //            */
 
+//            /* [1.20.1, 1.21.4)
             @Nullable ArmorTrim trim =
 //                    ArmorTrim.getTrim(player.level().registryAccess(),
 //                            chest

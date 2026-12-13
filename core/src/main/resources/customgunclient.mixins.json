@@ -12,6 +12,7 @@
     "model.PlayerModelMixin",
     "model.RenderLayerAccessor",
     "pack.PackMixin",
+    "renderer.EntityRenderDispatcherAccessor",
     "renderer.EntityRendererMixin",
     "renderer.GameRendererMixin",
     "renderer.GunItemPoseCorrection",

@@ -1,6 +1,10 @@
 package dev.xcolorful.customgun.client.mixin.renderer;
 
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.resources.model.EquipmentAssetManager;
 import org.jetbrains.annotations.ApiStatus;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
 
 /*
 为了跨版本提前知道1.21.4的移植方式，添加此类作为占位符
@@ -12,9 +16,9 @@ import org.jetbrains.annotations.ApiStatus;
  * </ul>
  */
 @ApiStatus.AvailableSince("1.21.4")
-//@Mixin(EntityRenderDispatcher.class)
+@Mixin(EntityRenderDispatcher.class)
 public interface EntityRenderDispatcherAccessor {
 
-//    @Accessor("equipmentAssets")
-//    EquipmentAssetManager cgc$getEquipmentAssets();
+    @Accessor("equipmentAssets")
+    EquipmentAssetManager cgc$getEquipmentAssets();
 }

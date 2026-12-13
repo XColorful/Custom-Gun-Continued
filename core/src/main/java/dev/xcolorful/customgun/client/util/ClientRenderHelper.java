@@ -217,7 +217,9 @@ public class ClientRenderHelper {
 //                        combinedLight,
 //                        OverlayTexture.NO_OVERLAY);
 //                if (RenderConfig.RENDER_FIRST_PERSON_ARMOR.get()) {
-//                    FirstPersonArmorHelper.renderFirstPersonArmArmor(player, hand, matrixStack, combinedLight, buffer, renderer);
+//                    FirstPersonArmorHelper.renderFirstPersonArmArmor(matrixStack, buffer,
+//                            renderer, // 1.21.1移除
+//                            player, hand, combinedLight);
 //                }
 
                 /**
@@ -234,7 +236,7 @@ public class ClientRenderHelper {
                         combinedLight,
                         OverlayTexture.NO_OVERLAY);
                 if (RenderConfig.RENDER_FIRST_PERSON_ARMOR.get()) {
-                    FirstPersonArmorHelper.renderFirstPersonArmArmor(player, hand, matrixStack, combinedLight, buffer);
+                    FirstPersonArmorHelper.renderFirstPersonArmArmor(matrixStack, buffer, player, hand, combinedLight);
                 }
 
                 // [26.2, )
@@ -604,6 +606,7 @@ public class ClientRenderHelper {
          *     <li>复用原版 {@code HumanoidArmorLayer#getArmorResource}（含 Forge 纹理 hook）</li>
          *     <li>自己只渲染手臂对应的 ModelPart</li>
          *     <li>染色、纹饰、附魔光效按原版 HumanoidArmorLayer#renderArmorPiece 的顺序补齐</li>
+         *     <li>1.20.2/1.20.4 和 1.21.1 适配仍归到该区间</li>
          * </ul>
          * [1.21.4, 26.2) 第一人称手臂盔甲
          * <ul>
@@ -629,20 +632,25 @@ public class ClientRenderHelper {
         private static Object firstPersonArmorEquipmentRenderer;
 
 //        @Deprecated(since = "26.2")
-        private static void renderFirstPersonArmArmor(LocalPlayer player, HumanoidArm hand,
-                                                      PoseStack poseStack, int combinedLight,
-                                                      MultiBufferSource buffer, PlayerRenderer renderer) {
+        private static void renderFirstPersonArmArmor(PoseStack poseStack,
+                                                      MultiBufferSource buffer,
+                                                      PlayerRenderer renderer, // 1.21.1移除
+                                                      LocalPlayer player, HumanoidArm hand,
+                                                      int combinedLight) {
 //            /* [1.20.1, 1.21.4)
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
             if (!(chest.getItem() instanceof ArmorItem armorItem)) return;
             if (armorItem.getEquipmentSlot() != EquipmentSlot.CHEST) return;
 
-            HumanoidArmorLayer<?, ?, ?> armorLayer = findFirstPersonArmorLayer(renderer);
-            if (armorLayer == null) return;
+            HumanoidArmorLayer<?, ?, ?> armorLayer; { // 1.21.1移除
+                armorLayer = findFirstPersonArmorLayer(renderer);
+                if (armorLayer == null) return;
+            }
 
             ensureFirstPersonArmorModel();
             ModelPart arm = hand == HumanoidArm.RIGHT ? firstPersonArmorRightArm : firstPersonArmorLeftArm;
 
+//            /* [1.20.1, 1.21.1)
             if (armorItem instanceof DyeableLeatherItem dyeable) {
                 int color = dyeable.getColor(chest);
                 renderArmorModel(arm, poseStack, buffer, combinedLight,
@@ -654,18 +662,42 @@ public class ClientRenderHelper {
                 renderArmorModel(arm, poseStack, buffer, combinedLight, 1.0F, 1.0F, 1.0F,
                         armorLayer.getArmorResource(player, chest, EquipmentSlot.CHEST, null));
             }
+//            */
+            /* [1.21.1, 1.21.4)
+            int dyeColor = chest.is(ItemTags.DYEABLE)
+                    ? FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(chest, DyedItemColor.LEATHER_COLOR))
+                    : -1;
+            for (ArmorMaterial.Layer layer : armorItem.getMaterial().value().layers()) {
+                int tint = layer.dyeable() ? dyeColor : -1;
+                renderArmorModel(arm, poseStack, buffer, combinedLight, tint,
+                        CustomGunClient.getAccessTransformer().getArmorTexture(
+                                player, chest, EquipmentSlot.CHEST, layer, false));
+            }
+            */
 
-            ArmorTrim.getTrim(player.level().registryAccess(), chest).ifPresent(trim -> {
+            @Nullable ArmorTrim trim =
+                    ArmorTrim.getTrim(player.level().registryAccess(),
+                            chest
+//                            , true
+                    ).orElse(null);
+//                    chest.get(DataComponents.TRIM); // 1.21.1
+            if (trim != null) {
                 VertexConsumer vertexConsumer = Minecraft.getInstance().getModelManager()
                         .getAtlas(Sheets.ARMOR_TRIMS_SHEET)
                         .getSprite(trim.outerTexture(armorItem.getMaterial()))
-                        .wrap(buffer.getBuffer(Sheets.armorTrimsSheet()));
-                arm.render(poseStack, vertexConsumer, combinedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
-            });
+                        .wrap(buffer.getBuffer(Sheets.armorTrimsSheet(
+//                                        trim.pattern().value().decal()
+                        )));
+                arm.render(poseStack, vertexConsumer, combinedLight, OverlayTexture.NO_OVERLAY
+                        , 1.0F, 1.0F, 1.0F, 1.0F // 1.21.1移除
+                );
+            }
 
             if (chest.hasFoil()) {
                 arm.render(poseStack, buffer.getBuffer(RenderType.armorEntityGlint()),
-                        combinedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                        combinedLight, OverlayTexture.NO_OVERLAY
+                        , 1.0F, 1.0F, 1.0F, 1.0F // 1.21.1移除
+                );
             }
 //             */
 
@@ -711,7 +743,7 @@ public class ClientRenderHelper {
              */
         }
 
-//        @Deprecated(since = "1.21.4")
+//        @Deprecated(since = "1.21.1")
         private static HumanoidArmorLayer<?, ?, ?> findFirstPersonArmorLayer(PlayerRenderer renderer) {
             for (RenderLayer<?, ?> layer : ((LivingEntityRendererAccessor) renderer).cgc$getLayers()) {
                 if (layer instanceof HumanoidArmorLayer<?, ?, ?> armorLayer) return armorLayer;
@@ -720,10 +752,12 @@ public class ClientRenderHelper {
         }
 //        @Deprecated(since = "1.21.4")
         private static void renderArmorModel(ModelPart arm, PoseStack poseStack, MultiBufferSource buffer,
-                                             int combinedLight, float red, float green, float blue,
+                                             int combinedLight,
+                                             float red, float green, float blue, // int argb32
                                              ResourceLocation texture) {
             arm.render(poseStack, buffer.getBuffer(RenderType.armorCutoutNoCull(texture)),
-                    combinedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1.0F);
+                    combinedLight, OverlayTexture.NO_OVERLAY,
+                    red, green, blue, 1.0F);
         }
 
         // --------26.2--------

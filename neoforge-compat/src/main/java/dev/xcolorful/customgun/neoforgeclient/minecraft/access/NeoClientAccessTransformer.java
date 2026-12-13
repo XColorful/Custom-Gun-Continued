@@ -105,6 +105,13 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
         return renderType.state.pipelineProvider.apply(null);
     }
 
+    @Override public Object
+    getState(
+            RenderType renderType
+    ) {
+        return null; // renderType.state;
+    }
+
     @Override public @NotNull Map<String, Object>
     getRenderSetupTextures(
             RenderType renderType
@@ -130,13 +137,6 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
             RenderType renderType
     ) {
         return renderType.state.layeringTransform.getModifier();
-    }
-
-    @Override public RenderSetup
-    getState(
-            RenderType renderType
-    ) {
-        return renderType.state;
     }
 
     @Override public RenderSetup

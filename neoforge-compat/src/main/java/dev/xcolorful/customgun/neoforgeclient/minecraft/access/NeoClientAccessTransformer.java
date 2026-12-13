@@ -10,6 +10,10 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -52,6 +56,19 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
             MultiPlayerGameMode gameMode
     ) {
         gameMode.ensureHasSentCarriedItem();
+    }
+
+    @Override public ResourceLocation
+    getArmorTexture(
+            Entity entity,
+            ItemStack armor,
+            Object layer, // ArmorMaterial.Layer
+            boolean inner,
+            EquipmentSlot slot
+    ) {
+        return null;
+        // [1.21.1, )
+//        return net.neoforged.neoforge.client.ClientHooks.getArmorTexture(entity, armor, layer, inner, slot);
     }
 
     @Override public @Nullable Object

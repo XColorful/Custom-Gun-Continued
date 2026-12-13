@@ -1,5 +1,27 @@
 ### 26.12
 
+#### 26.12.42
+- Fix early crashes during mod loading failed or resource pack compatibility checks
+- Add render config `RenderFirstPersonArmor`
+- Render first-person arm armor by default
+
+Add built-in ItemPhysic compatibility:
+- Dropped item entities for guns, attachments, and bullets are always corrected to the normal flat resting pose
+
+Add non-built-in First-person Model compatibility:
+- Requires separately installing CGC Compat: FpModel or implementing it yourself
+
+26.4neoforge：
+- Update to NeoForge 26.4.0.25-beta
+- Fix abnormal scope rendering under OpenGL/Vulkan
+
+For Artist:
+- The mod's built-in ItemPhysic compatibility uniformly uses the model's `0 0 0` as the origin, and does not use the model's `ground` group for positioning
+
+For Developer:
+- Add a log entry for successful loading of built-in compatibility
+- The built-in ItemPhysic compatibility can be disabled via `ItemPhysicCompat#setAvailable` and implemented manually; note the source code's Javadoc on implementation differences between versions
+
 #### 26.12.41.3
 - Include license files in the built JAR
 

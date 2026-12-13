@@ -69,7 +69,7 @@ public class RenderTypePipelineBake {
         if (baked == null) {
             // [1.21.10, 26.2)
 //            baked = RenderType.create(RENDER_TYPE_NAME, base.bufferSize(), base.affectsCrumbling(), base.sortOnUpload(),
-//                    modified, (RenderType.CompositeState) accessTransformer.getState(base));
+//                    modified, accessTransformer.getState(base));
 
             // [26.2, )
             RenderSetup state = accessTransformer.getState(base);

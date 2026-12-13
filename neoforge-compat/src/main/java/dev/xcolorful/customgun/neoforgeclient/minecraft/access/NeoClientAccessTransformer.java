@@ -148,7 +148,9 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
                 renderSetup.textureTransform,
                 renderSetup.outlineProperty,
                 renderSetup.affectsCrumbling,
-                renderSetup.sortOnUpload);
+                renderSetup.sortOnUpload
+//                , renderSetup.bufferSize // [26.2, ) 移除
+        );
     }
 
     @Override public RenderPipeline

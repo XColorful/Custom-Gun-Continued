@@ -277,10 +277,10 @@ public class ClientRenderHelper {
         { // [1.21.10, )
             if (RenderConfig.RENDER_FIRST_PERSON_ARMOR.get()) {
                 // [1.21.10, 26.2) 1.21.10 起盔甲经 SubmitNodeCollector 提交，位于即时手臂渲染之外
-                FirstPersonArmorHelper.renderFirstPersonArmArmor1_21_10(collector, matrixStack, combinedLight, player, hand);
+//                FirstPersonArmorHelper.renderFirstPersonArmArmor1_21_10(collector, matrixStack, combinedLight, player, hand);
 
                 // [26.2, ) 26.2 为提交阶段调用，位于 submitCustomGeometry 之外
-                FirstPersonArmorHelper.renderFirstPersonArmArmor26_2(collector, matrixStack, combinedLight, player, hand);
+//                FirstPersonArmorHelper.renderFirstPersonArmArmor26_2(collector, matrixStack, combinedLight, player, hand);
             }
         }
 

@@ -23,7 +23,7 @@ import dev.xcolorful.customgun.client.mixin.renderer.EntityRenderDispatcherAcces
 import dev.xcolorful.customgun.client.mixin.renderer.LivingEntityRendererAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
@@ -34,6 +34,8 @@ import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
@@ -769,11 +771,11 @@ public class ClientRenderHelper {
                                              int combinedLight,
                                              int argb32,
                                              Identifier texture) {
-            arm.render(poseStack, buffer.getBuffer(RenderType.armorCutoutNoCull(texture)),
-                    combinedLight, OverlayTexture.NO_OVERLAY,
+//            arm.render(poseStack, buffer.getBuffer(RenderType.armorCutoutNoCull(texture)),
+//                    combinedLight, OverlayTexture.NO_OVERLAY,
 //                    red, green, blue, 1.0F
-                    argb32
-            );
+//                    argb32
+//            );
         }
 
         // --------1.21.10--------

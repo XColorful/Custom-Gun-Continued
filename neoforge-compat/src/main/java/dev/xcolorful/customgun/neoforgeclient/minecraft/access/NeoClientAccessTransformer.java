@@ -100,7 +100,7 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
 //        return renderType.pipeline();
     }
 
-    @Override public Object
+    @Override public RenderType.CompositeState
     getState(
             RenderType renderType
     ) {

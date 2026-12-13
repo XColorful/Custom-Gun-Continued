@@ -82,7 +82,7 @@ public interface IClientAccessTransformer {
      * </ul>
      */
     @ApiStatus.AvailableSince("1.21.10")
-    Object // CompositeState / RenderSetup
+    RenderType.CompositeState // CompositeState / RenderSetup
     getState(
             RenderType renderType
     );

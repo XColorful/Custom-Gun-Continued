@@ -16,26 +16,18 @@ import dev.xcolorful.customgun.client.compat.emf.EntityModelFeaturesCompat;
 import dev.xcolorful.customgun.client.compat.minecraft.BakedSubmitNodeCollector;
 import dev.xcolorful.customgun.client.compat.optifine.OptifineCompat;
 import dev.xcolorful.customgun.client.config.RenderConfig;
-import dev.xcolorful.customgun.client.mixin.renderer.EntityRenderDispatcherAccessor;
 import dev.xcolorful.customgun.client.mixin.renderer.LivingEntityRendererAccessor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.HumanoidArmorModel;
-import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -51,8 +43,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.lwjgl.opengl.GL11;
-
-import java.util.List;
 
 public class ClientRenderHelper {
 
@@ -672,7 +662,7 @@ public class ClientRenderHelper {
                 int tint = layer.dyeable() ? dyeColor : -1;
                 renderArmorModel(arm, poseStack, buffer, combinedLight, tint,
                         CustomGunClient.getAccessTransformer().getArmorTexture(
-                                player, chest, EquipmentSlot.CHEST, layer, false));
+                                player, chest, layer, false, EquipmentSlot.CHEST));
             }
             */
 
@@ -754,11 +744,13 @@ public class ClientRenderHelper {
 //        @Deprecated(since = "1.21.4")
         private static void renderArmorModel(ModelPart arm, PoseStack poseStack, MultiBufferSource buffer,
                                              int combinedLight,
-                                             float red, float green, float blue, // int argb32
+                                             float red, float green, float blue, // int argb32,
                                              ResourceLocation texture) {
             arm.render(poseStack, buffer.getBuffer(RenderType.armorCutoutNoCull(texture)),
                     combinedLight, OverlayTexture.NO_OVERLAY,
-                    red, green, blue, 1.0F);
+                    red, green, blue, 1.0F
+//                    argb32
+            );
         }
 
         // --------26.2--------

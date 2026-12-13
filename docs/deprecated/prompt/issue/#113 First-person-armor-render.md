@@ -263,3 +263,91 @@ core1.20.1 只同步了同一段 javadoc（+9/−2），代码未动。
 - core1.20.1 `:core:compileJava`：BUILD SUCCESSFUL（纯注释改动）。
 - 未进游戏实测。建议重点看 1.21.10 开镜时盔甲是否被模板挡住、以及手臂位置是否对齐；如果 1.21.10 也出现穿镜片，需要把 `BakedSubmitNodeCollector` 的实现区间前移到 1.21.10。
 - 未提交，按你的要求留给合并时参考。
+
+# 
+
+```
+之前实现26.2时发现盔甲需要专门走模板测试，现在测试下来1.21.10就开始需要了
+把26.2工作区里的dev.xcolorful.customgun.client.util.BakedSubmitNodeCollector移到1.21.10的dev.xcolorful.customgun.client.compat.minecraft.BakedSubmitNodeCollector框架下实现
+同时core1.20.1和1.21.10的ClientRenderHelper 1_21_10方法也需要改，参照26.2写法就行
+并更正版本区间注释，以及同步到core1.20.1的注释
+```
+
+# 
+
+我先确认 1.21.10 的 RenderType/管线与提交接口，再实现 compat 版包装器和烘焙。
+
+现在开始实现。先让 1.21.10 的 `bakePipelineState` 真正生效，再填 compat 包装器。
+
+1.21.10 通过。现在验证 26.2 的移动结果。
+
+已完成。核心变化：**1.21.10 起盔甲也需要模板烘焙**，现在 `bakePipelineState` 在 1.21.10 真正生效，包装器统一到 `compat/minecraft`。
+
+## 1.21.10
+
+- [RenderTypePipelineBake.java](../Custom-Gun-Continued-1.21.10neoforge/core/src/main/java/dev/xcolorful/customgun/client/api/minecraft/pipeline/RenderTypePipelineBake.java)：新增 `[1.21.10, 26.2)` 实现。
+    - 管线：`RenderSystem.applyPipelineModifiers(accessTransformer.getRenderPipeline(base))`
+    - 重建：`RenderType.create(name, bufferSize, affectsCrumbling, sortOnUpload, modified, (CompositeState) getState(base))`
+    - 缓存仍按「基础 RenderType × 修饰后管线」身份复用。
+- [IClientAccessTransformer.java](../Custom-Gun-Continued-1.21.10neoforge/core/src/main/java/dev/xcolorful/customgun/client/api/minecraft/access/IClientAccessTransformer.java)：`getState` 区间改为 `[1.21.10, )`（1.21.10 返回 `CompositeState`，1.21.11+ 返回 `RenderSetup`）；Neo/Forge 实现同步。
+- [BakedSubmitNodeCollector.java](../Custom-Gun-Continued-1.21.10neoforge/core/src/main/java/dev/xcolorful/customgun/client/compat/minecraft/BakedSubmitNodeCollector.java)：按 1.21.10 的提交接口全量实现（`[1.21.10, 26.2)` 活代码，26.2 版本保留为注释）。
+- [ClientRenderHelper.java](../Custom-Gun-Continued-1.21.10neoforge/core/src/main/java/dev/xcolorful/customgun/client/util/ClientRenderHelper.java)：`renderFirstPersonArmArmor1_21_10` 改为 `BakedSubmitNodeCollector.wrap(collector)`；`bakePipelineState` 标注改 `1.21.10`；相关 javadoc 也已更正。
+
+## 26.2
+
+- 把 `util.BakedSubmitNodeCollector` 移入 [compat/minecraft/BakedSubmitNodeCollector.java](../Custom-Gun-Continued-26.2neoforge/core/src/main/java/dev/xcolorful/customgun/client/compat/minecraft/BakedSubmitNodeCollector.java)（`[26.2, )` 活代码，1.21.10 版本保留为注释），并删除了 util 下的旧文件。
+- 该 worktree 里 live 的 `renderFirstPersonArmArmor1_21_10` 调用也补上了 `wrap`；javadoc 中「1.21.10 无需烘焙」已更正。
+- 注意：util 文件是已 staged 的新文件，现在状态是 `AD`（索引里仍为 added），合并时需要 `git add`/`git restore --staged` 收尾。
+
+## core1.20.1
+
+同步了注释：1.21.10 注释实现改为 `wrap` 写法、javadoc 改为「需要烘焙」、`RenderTypePipelineBake` 增加 1.21.10 区间、`getState`/`bakePipelineState` 的版本标注更正。
+
+## 验证
+
+- 1.21.10 `:core:compileJava :neoforge-compat:compileJava`：**BUILD SUCCESSFUL**。
+- core1.20.1 `:core:compileJava`：**BUILD SUCCESSFUL**。
+- 26.2 `:core:compileJava`：**失败**，但原因是该 worktree 当前处于合并中间态（`ClientRenderHelper`/`IClientAccessTransformer` 还引用了 `PlayerModel`、`ResourceLocation`、`MultiBufferSource` 等其它版本的类），与本轮移动无关；import 理顺后 compat 类即可编译。
+- 未进游戏实测，未提交。
+
+# 
+
+```
+1.21.10模板没生效，继续修复
+```
+
+# 
+
+我先确认 1.21.10 里模板窗口和盔甲提交的时序，看看烘焙时 `CURRENT_STENCIL` 是否还在。
+
+我先核对 1.21.10 的绘制/模板注入路径和 delegate 执行时机。
+
+1.21.10 的症状更像是模板缓冲在延迟绘制前被清掉了（`_GunModelRender` 收尾的 `_clearStencilBuffer`）。我确认一下 core 与 1.21.10 的当前写法。
+
+找到第二个原因了：只烘焙管线还不够，**模板缓冲在盔甲绘制前就被清掉了**。
+
+## 原因
+
+1.21.10 的手部/盔甲走 `SubmitNodeCollector`，盔甲的绘制被推迟到枪械渲染结束之后。
+但 `_GunModelRender.render` 在关闭模板窗口后立刻调用了 `_clearStencilBuffer()`：
+
+```
+super_render(...)              // 盔甲在这里提交
+disableItemEntityStencilTest()
+_clearStencilBuffer()          // ← 模板值在这里被清成 0
+... 帧末 flush                 // 盔甲这时才真正绘制，读到的全是 0
+```
+
+长筒镜用的是 `GL_EQUAL 0`，缓冲全 0 时测试处处通过，所以盔甲不会被挡住。26.2 能正常工作，正是因为它的 `_clearStencilBuffer` 已经是空实现。
+
+## 修改
+
+- [\_GunModelRender.java](../Custom-Gun-Continued-1.21.10neoforge/core/src/main/java/dev/xcolorful/customgun/client/model/_GunModelRender.java)：`_clearStencilBuffer` 的区间改为
+    - `[1.21.6, 1.21.10)`：保留原来的 `clearStencilTexture`（注释掉，供低版本 uncomment）
+    - `[1.21.10, )`：改为空实现，模板值保留到 flush 之后
+    - 窗口外的残留值没有读取者：模板测试只在窗口内被 `bakePipelineState` 烘焙进 RenderType，这一点与 26.2 的结论一致。
+- core1.20.1 的 `_GunModelRender` 注释同步了同样的区间。
+
+编译：1.21.10 `:core:compileJava` 与 core1.20.1 `:core:compileJava` 均通过。未提交。
+
+麻烦再进游戏测一次开镜。如果仍不生效，下一个怀疑点就是**提交盔甲时 `CURRENT_STENCIL` 是否还在**（例如被嵌套的瞄具窗口提前清掉）；那种情况需要在 `_renderScope` 开窗时把模板状态快照下来、供盔甲烘焙使用，我可以接着做。

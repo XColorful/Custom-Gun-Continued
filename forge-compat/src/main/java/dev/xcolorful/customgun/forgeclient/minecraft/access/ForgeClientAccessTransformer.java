@@ -8,8 +8,12 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackCompatibility;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -63,6 +67,20 @@ public class ForgeClientAccessTransformer implements IClientAccessTransformer {
     ) {
         gameMode.ensureHasSentCarriedItem();
     }
+
+    @Override public ResourceLocation
+    getArmorTexture(
+            Entity entity,
+            ItemStack armor,
+            Object layer, // ArmorMaterial.Layer
+            boolean inner,
+            EquipmentSlot slot
+    ) {
+        return null;
+        // [1.21.1, )
+//        return net.minecraftforge.client.ForgeHooksClient.getArmorTexture(entity, armor, slot, layer, inner);
+    }
+
 
     @Override public @Nullable Object
     getOutputState(

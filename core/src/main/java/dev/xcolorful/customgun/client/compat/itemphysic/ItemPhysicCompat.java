@@ -20,7 +20,8 @@ import org.joml.Vector3f;
  * ItemPhysic 掉落物渲染兼容
  * <ul>
  *     <li>ItemPhysic 渲染掉落物前会把 pose 旋转 {@code XP(90°)}，再叠加 {@code ZP(yaw)}</li>
- *     <li>被判为 {@code isGui3d} 的物品还会追加 {@code YP(xRot)} 翻滚，让平铺模型贴地</li>
+ *     <li>掉落物还会追加 {@code YP(xRot)} 翻滚：{@code [1.20.1, 1.21.4)} 判定 {@code entity.getAge() != 0}；
+ *     {@code [1.21.4, )} 判定 render state 的 {@code ageInTicks != 0}（入口在 {@code ageInTicks < 1} 时仍走原版）</li>
  *     <li>CGC 的 {@code GROUND} 定位变换（ground_origin）是按原版姿态编写的，叠加这层旋转后枪械/配件/弹药会立起来或翻倒</li>
  *     <li>最终导致模型下半截在地里，这个视觉效果是没有必要提供“取消内置兼容”的</li>
  *     <li>如刚需强行接管，则自行 {@link #setAvailable} 或 Mixin</li>
@@ -29,8 +30,10 @@ import org.joml.Vector3f;
  * <ul>
  *     <li>[1.20.1, 1.21.1) 实体 pose 是摄像机空间：先左乘摄像机旋转的逆得到局部旋转，再按原版姿态重建旋转与水平位置（枪口与地面平行、保留掉落物朝向），
  *     见 {@link #normalizeGroundPose_1_20_x}</li>
- *     <li>[1.21.1, ) 实体 pose 已是世界空间，直接按原版姿态重建旋转与水平位置，
+ *     <li>[1.21.1, 26.2) 实体 pose 已是世界空间，直接按原版姿态重建旋转与水平位置，
  *     见 {@link #normalizeGroundPose_1_21_x}</li>
+ *     <li>[26.2, ) 改为延迟渲染，先抽取全部 render state 再统一提交，提交期 pose 仍是世界空间，
+ *     见 {@link #normalizeGroundPose_26_2}</li>
  *     <li>[1.21.6, ) 原版抬升换成 {@code -aabb.minY + 0.0625}，移植时见常量注释</li>
  *     <li>竖直方向不沿用原版抬升：几乎所有枪包/配件/弹药在制作时就以 Blockbench 的 {@code 0 0 0} 作为 ground 位置</li>
  *     <li>所以在定位组/缩放变换之后由 {@link #alignGroundNode} 把模型原点（pose 平移）对齐到掉落物实体碰撞箱最低点（{@code ItemEntity} 的实体 y，即包围盒 minY），不考虑模型其他部分</li>
@@ -142,8 +145,8 @@ public class ItemPhysicCompat {
      * <ul>
      *     <li>[1.20.1, 1.21.6) {@code f1 + 0.25·f2}，{@code f2} 是 ground display 的 scale.y
      *     （builtin/entity 为 1）；{@code f1} 是 0~0.2 的浮动，取平均 0.1</li>
-     *     <li>[1.21.6, ) 改为 {@code f1 - aabb.minY + 0.0625}，移植时按对应分支的
-     *     {@code getModelBoundingBox()} 重算，不能沿用本常量</li>
+     *     <li>[1.21.6, ) 改为 {@code f1 - aabb.minY + 0.0625}；本方法拿不到模型包围盒，
+     *     且该抬升只影响中间姿态，最终竖直位置由 {@link #alignGroundNode} 完全覆盖，因此继续沿用本常量</li>
      *     <li>本常量只作姿态还原时的初始值，最终竖直位置由 {@link #alignGroundNode} 覆盖</li>
      * </ul>
      */
@@ -304,16 +307,49 @@ public class ItemPhysicCompat {
     /**
      * [26.2, )
      * <ul>
-     *     <li>延迟渲染仍保持世界空间</li>
-     *     <li>ItemPhysic 改走 {@code ItemStackRenderState.submit}</li>
-     *     <li>[1.21.10, ) {@code -0.5} 移入 {@code ItemTransform.apply}（{@code NO_TRANSFORM} 也会平移），26.1.2/26.2 已确认仍然存在，因此 {@link #CENTER_OFFSET} 继续有效</li>
-     *     <li>[1.21.6, ) 原版抬升变为 {@code -aabb.minY + 0.0625}</li>
-     *     <li>移植时换抬升公式，竖直方向同样交给 {@link #alignGroundNode}；更晚版本按 {@code ItemTransform.apply} 确认 {@code -0.5}</li>
+     *     <li>延迟渲染：{@code LevelExtractor} 先抽取全部 {@code EntityRenderState}，{@code LevelRenderer.submitEntities} 随后统一提交</li>
+     *     <li>提交时 {@code EntityRenderDispatcher.submit} 仍以「实体位置 - 摄像机位置」给纯平移，pose 线性部分是世界空间</li>
+     *     <li>26.2 ItemPhysic 1.8.15 在 {@code ItemPhysicClient.submit} 里按与 1.21.x 相同的顺序
+     *     {@code XP(90°)·ZP(rotY)·translate(0,0,dz)·YP(xRot)} 修改 pose，再调用 {@code ItemStackRenderState.submit}</li>
+     *     <li>局部旋转仍为 {@code Rx(90°)·Rz(yaw)·Ry(xRot)}，模型 +Y 轴像的 y 分量恒为 0；原版只有 {@code Ry(spin)}，该分量为 1</li>
+     *     <li>{@code -0.5} 由 {@code ItemTransform.apply} 的 {@code NO_TRANSFORM} 分支写入，仍在本次 pose 内，{@link #CENTER_OFFSET} 继续有效</li>
+     *     <li>位移判定取 {@code usesBlockLight()}，CGC 物品 {@code gui_light: front} 为 false，走 {@link #ITEM_PHYSIC_Z_OFFSET}</li>
+     *     <li>抽取与提交分离、每次抽取都新建 render state，朝向冻结必须在提交阶段按 state 取回实体 id，见 {@link ItemPhysicCompatAddon}</li>
+     *     <li>竖直位置最终由 {@link #alignGroundNode} 决定，原版抬升公式的变化不影响结果</li>
      * </ul>
      */
     @ApiStatus.AvailableSince("26.2")
     public static @Nullable Vector3f normalizeGroundPose_26_2(PoseStack poseStack) {
-        return null;
+        Matrix4f pose = poseStack.last().pose();
+        Matrix3f localRotation = pose.get3x3(new Matrix3f());
+
+        // ItemPhysic 局部旋转 Rx(90°)·Rz(yaw)·Ry(xRot)：模型 +Y 轴像的 y 分量为 0；原版 Ry(spin) 为 1
+        if (Math.abs(localRotation.m11()) > 1.0E-4F) return null;
+
+        // 反推实体位置仍用 pose 自己的 yaw；最终朝向按实体冻结（提交阶段取回实体 id）
+        float poseYaw = (float) Math.atan2(-localRotation.m10(), localRotation.m12());
+        float headingYaw = ItemPhysicCompatAddon.headingFor(ItemPhysicCompatAddon.renderedItemEntityId, poseYaw);
+
+        // ItemPhysic 的平移 = 实体位置 + R1·(0,0,dz) + R_local·centerOffset，先反推出实体位置
+        Vector3f itemPhysicOffset = new Matrix3f()
+                .rotationX((float) (Math.PI / 2))
+                .rotateZ(poseYaw)
+                .transform(new Vector3f(0.0F, 0.0F, ITEM_PHYSIC_Z_OFFSET));
+        itemPhysicOffset.add(localRotation.transform(new Vector3f(CENTER_OFFSET)));
+        Vector3f entityPosition = new Vector3f(pose.m30(), pose.m31(), pose.m32()).sub(itemPhysicOffset);
+
+        // 原版姿态：抬升 + 保留掉落物朝向
+        Matrix3f spin = new Matrix3f().rotationY(headingYaw);
+        Vector3f vanillaTranslation = new Vector3f(entityPosition)
+                .add(0.0F, VANILLA_GROUND_LIFT, 0.0F)
+                .add(spin.transform(new Vector3f(CENTER_OFFSET)));
+        pose.m30(vanillaTranslation.x).m31(vanillaTranslation.y).m32(vanillaTranslation.z);
+
+        // 旋转：R_local·(R_local⁻¹·Ry(yaw)) = Ry(yaw)
+        Matrix3f compensation = new Matrix3f(localRotation).invert().mul(spin, new Matrix3f());
+        ClientRenderHelper.rotate(poseStack, compensation.getNormalizedRotation(new Quaternionf()));
+
+        return entityPosition;
     }
 
 }

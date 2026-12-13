@@ -122,10 +122,10 @@ public interface IClientAccessTransformer {
     );
 
     @ApiStatus.AvailableSince("1.21.11")
-    Object // RenderSetup
+    RenderSetup
     new_RenderSetup(
             RenderPipeline renderPipeline,
-            Object renderSetup
+            RenderSetup renderSetup
     );
 
     @ApiStatus.AvailableSince("26.3")

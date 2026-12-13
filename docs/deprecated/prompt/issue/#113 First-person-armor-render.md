@@ -117,6 +117,7 @@ Let me document the known 26.2 pipeline-state caveat and add the accessor import
 
 [fork1](#fork1)
 [fork2](#fork2)
+[fork3](#fork3)
 
 # fork1
 
@@ -351,3 +352,67 @@ _clearStencilBuffer()          // ← 模板值在这里被清成 0
 编译：1.21.10 `:core:compileJava` 与 core1.20.1 `:core:compileJava` 均通过。未提交。
 
 麻烦再进游戏测一次开镜。如果仍不生效，下一个怀疑点就是**提交盔甲时 `CURRENT_STENCIL` 是否还在**（例如被嵌套的瞄具窗口提前清掉）；那种情况需要在 `_renderScope` 开窗时把模板状态快照下来、供盔甲烘焙使用，我可以接着做。
+
+# fork3
+
+```
+现在完成1.21.11 ClientRenderHelper.FirstPersonArmorHelper#ensureFirstPersonArmorModel1_21_10的适配改动
+- 不要动1.21.10以前的
+- 原地修改，我需要参考修改量后决定怎么合并
+- javadoc更新同步到core1.20.1
+```
+
+# 
+
+我先查看当前三处的 `FirstPersonArmorHelper` 状态，确认 1.21.11 的落点。
+
+1.21.11 的 `ClientRenderHelper` 已无编译错误；同时发现兼容类的 `RenderType` 包名和 `submitHitbox` 是 1.21.10 残留，一并原地修掉。
+
+1.21.11 的适配已改完（`PlayerModel` 包名、`RenderTypes`，以及 1.21.11 已删除的 `submitHitbox`），IDEA 检查两个文件均无错误。Gradle 首次在 1.21.11 上跑冷编译，目前仍在 `neoFormTransformSource` 阶段；编译结果一出我就把修改量和结论汇总给你。
+
+1.21.11 只剩一处 1.21.10 残留：`RenderTypePipelineBake` 里对 `RenderType.CompositeState` 的强转。我先确认 1.21.11 的 `RenderType.create` 签名。
+
+1.21.11 的 `RenderSetup` 是包可见构造器 + 11 个参数。我按 26.2 的思路补上 AT 和 `new_RenderSetup`，并原地更新烘焙调用。
+
+AT 校验要求同时放开 `TextureBinding` 的构造器，补上再跑。
+
+适配改动已经落地，1.21.11 的 Gradle 冷编译还在跑 `neoforge-compat` 的 neoForm 转换。上一轮已确认 `core` 编译通过；AT 校验刚刚提示需要同时放开 `TextureBinding` 构造器，我已补上，等这轮任务结束后会用新 AT 再跑一遍并汇总修改量。
+
+最后一轮校验编译（含刚补的 `TextureBinding` 构造器 AT）正在跑；完成后我会把 1.21.11 的修改清单、修改量和 core 的同步项一次汇总给你。
+
+1.21.11 适配完成，`:core:compileJava` 和 `:neoforge-compat:compileJava` 都通过。
+
+## 1.21.11 修改量（6 个文件，+48 / −23）
+
+`core/src/main/java/dev/xcolorful/customgun/client/util/ClientRenderHelper.java`（+12 / −6）
+- `PlayerModel` 改用 `net.minecraft.client.model.player`。
+- `ensureFirstPersonArmorModel1_21_10`：`RenderType::entityTranslucent` → `RenderTypes::entityTranslucent`。
+- 补 1.21.11 迁移说明的 javadoc。
+- 你本地已有的 `renderArmorModel` 注释改动未碰。
+
+`core/.../client/compat/minecraft/BakedSubmitNodeCollector.java`（−8）
+- `RenderType` import 改到 `rendertype` 包。
+- 删除 `submitHitbox` 与 `HitboxesRenderState`：1.21.11 的 `OrderedSubmitNodeCollector` 已没有这个方法。
+
+`core/.../client/api/minecraft/pipeline/RenderTypePipelineBake.java`（+9 / −6）
+- 旧 1.21.10 的 6 参 `RenderType.create(..., CompositeState)` 标为 `[1.21.10, 1.21.11)`。
+- 1.21.11 起改为 `getState(base)` → `new_RenderSetup(modified, state)` → `RenderType.create(name, setup)`。
+
+`neoforge-compat/.../NeoClientAccessTransformer.java`（+17 / −1）
+- 实现 `new_RenderSetup`：用 1.21.11 的 11 参 `RenderSetup` 构造器换管线（比 26.2 多一个末尾 `bufferSize`）。
+
+`neoforge-compat/.../META-INF/accesstransformer.cfg`（+11）
+- 放开 `RenderSetup` 构造器、`textures/useLightmap/useOverlay/outlineProperty/affectsCrumbling/sortOnUpload/bufferSize`，以及 `TextureBinding` 及其构造器（AT 校验要求）。
+
+`core/.../IClientAccessTransformer.java`（1 行）
+- `new_RenderSetup` 的 `@ApiStatus.AvailableSince` 从 26.2 改为 1.21.11。
+
+`settings.gradle` 对 1.21.11 只 include `core` + `neoforge-compat`，所以 forge-compat 未动。之前那条 `TextureBinding` record 的 AT 告警已随构造器条目消失。
+
+## core1.20.1 同步（+10 / −8，仅注释/元数据）
+
+- [ClientRenderHelper.java](core/src/main/java/dev/xcolorful/customgun/client/util/ClientRenderHelper.java)：`FirstPersonArmorHelper` javadoc 增加同一条 1.21.11 迁移说明。
+- [IClientAccessTransformer.java](core/src/main/java/dev/xcolorful/customgun/client/api/minecraft/access/IClientAccessTransformer.java)：`new_RenderSetup` 的 AvailableSince 同步为 1.21.11。
+- [RenderTypePipelineBake.java](core/src/main/java/dev/xcolorful/customgun/client/api/minecraft/pipeline/RenderTypePipelineBake.java)：注释块同步为 1.21.11 的两步写法（1.20.1 实机仍是原样返回）。
+
+1.21.10 以前的代码和注释没有改动；未提交，开镜模板遮挡还没在 1.21.11 里实测。

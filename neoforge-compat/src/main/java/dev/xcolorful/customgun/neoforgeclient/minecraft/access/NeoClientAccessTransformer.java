@@ -9,7 +9,7 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -57,7 +57,7 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
         gameMode.ensureHasSentCarriedItem();
     }
 
-    @Override public ResourceLocation
+    @Override public Identifier
     getArmorTexture(
             Entity entity,
             ItemStack armor,

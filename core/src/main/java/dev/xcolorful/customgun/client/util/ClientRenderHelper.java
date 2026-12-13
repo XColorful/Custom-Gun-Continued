@@ -619,6 +619,8 @@ public class ClientRenderHelper {
          *     <li>装备层改经 {@code SubmitNodeCollector} 提交；模板测试随 {@code RenderType} 的管线生效，
          *     需要经 {@link BakedSubmitNodeCollector} 在提交时把管线状态烘焙进去</li>
          *     <li>手臂几何烘在私有模型里并包成 {@code Model.Simple}（状态用 {@link Unit}），避免绘制阶段 {@code PlayerModel#setupAnim} 重开身体和另一只手臂</li>
+         *     <li>1.21.11 起 {@code PlayerModel} 移到 {@code net.minecraft.client.model.player}，
+         *     RenderType 工厂方法移到 {@code net.minecraft.client.renderer.rendertype.RenderTypes}</li>
          * </ul>
          * [26.2, ) 第一人称手臂盔甲（提交 + 延迟渲染）
          * <ul>
@@ -801,8 +803,12 @@ public class ClientRenderHelper {
 
             // 窄臂与宽臂的玩家盔甲共用同一份手臂几何（LayerDefinitions 里 PLAYER_SLIM_ARMOR 与 PLAYER_ARMOR 是同一组定义）
             PlayerModel armorModel = new PlayerModel(modelSet.bakeLayer(ModelLayers.PLAYER_ARMOR.chest()), false);
-            firstPersonArmorRightArm = new Model.Simple(armorModel.rightArm, RenderType::entityTranslucent);
-            firstPersonArmorLeftArm = new Model.Simple(armorModel.leftArm, RenderType::entityTranslucent);
+            firstPersonArmorRightArm = new Model.Simple(armorModel.rightArm,
+                    ClientRenderUtils.RenderType_::entityTranslucent
+            );
+            firstPersonArmorLeftArm = new Model.Simple(armorModel.leftArm,
+                    ClientRenderUtils.RenderType_::entityTranslucent
+            );
             firstPersonArmorEquipmentRenderer = new EquipmentLayerRenderer(
                     ((EntityRenderDispatcherAccessor) Minecraft.getInstance().getEntityRenderDispatcher()).cgc$getEquipmentAssets(),
                     Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.ARMOR_TRIMS));

@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -62,13 +61,14 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
     getArmorTexture(
             Entity entity,
             ItemStack armor,
-            ArmorMaterial.Layer layer,
+            Object layer,
             boolean inner,
             EquipmentSlot slot
     ) {
 //        return null;
         // [1.21.1, )
-        return net.neoforged.neoforge.client.ClientHooks.getArmorTexture(entity, armor, layer, inner, slot);
+//        return net.neoforged.neoforge.client.ClientHooks.getArmorTexture(entity, armor, layer, inner, slot);
+        return null;
     }
 
     @Override public @Nullable Object

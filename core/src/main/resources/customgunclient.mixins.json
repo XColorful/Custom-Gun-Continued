@@ -28,6 +28,7 @@
     "renderer.FirstPersonHandsAndItemsMixin",
     "renderer.FirstPersonHandsAndItemsRendererMixin",
     "renderer.ItemStackRenderStateMixin",
+    "renderer.LivingEntityRendererAccessor",
     "sound.SoundManagerMixin"
   ],
   "injectors": {

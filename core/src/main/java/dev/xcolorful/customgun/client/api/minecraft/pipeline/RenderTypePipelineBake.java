@@ -2,7 +2,6 @@ package dev.xcolorful.customgun.client.api.minecraft.pipeline;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.CustomGunClient;
 import dev.xcolorful.customgun.client.api.minecraft.access.IClientAccessTransformer;
 import dev.xcolorful.customgun.client.model.bake.StaticBakeCache;
@@ -125,7 +124,6 @@ public class RenderTypePipelineBake {
                 // 保留其余状态，只去掉混合；遮罩几何永远不写颜色
                 builder.withColorTargetState(i, new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_NONE));
             }
-            CustomGun.LOGGER.info("CGC stencil mask pipeline: depth={}", p.getDepthStencilState());
             return builder.withLocation(p.getLocation().withSuffix("/cgc_stencil_mask")).build();
         });
     }

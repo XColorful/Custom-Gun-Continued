@@ -4,7 +4,6 @@ import com.mojang.blaze3d.pipeline.PipelineCache;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
-import dev.xcolorful.customgun.CustomGun;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPassLayouts;
 import org.jetbrains.annotations.ApiStatus;
@@ -102,11 +101,7 @@ public final class StencilRenderPassLayouts {
     private static RenderPassLayout variant(RenderPassLayout base, List<GpuFormat> formats) {
         return VARIANTS.computeIfAbsent(
                 new VariantKey(base, List.copyOf(formats)),
-                key -> {
-                    RenderPassLayout rebuilt = rebuild(key.base(), key.formats());
-                    CustomGun.LOGGER.info("CGC stencil: {} -> {}", key.base().name(), key.formats());
-                    return rebuilt;
-                }
+                key -> rebuild(key.base(), key.formats())
         );
     }
 

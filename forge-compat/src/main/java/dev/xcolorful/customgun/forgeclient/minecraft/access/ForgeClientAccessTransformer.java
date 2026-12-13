@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -61,13 +62,13 @@ public class ForgeClientAccessTransformer implements IClientAccessTransformer {
     getArmorTexture(
             Entity entity,
             ItemStack armor,
-            Object layer, // ArmorMaterial.Layer
+            ArmorMaterial.Layer layer,
             boolean inner,
             EquipmentSlot slot
     ) {
-        return null;
+//        return null;
         // [1.21.1, )
-//        return net.minecraftforge.client.ForgeHooksClient.getArmorTexture(entity, armor, slot, layer, inner);
+        return net.minecraftforge.client.ForgeHooksClient.getArmorTexture(entity, armor, slot, layer, inner);
     }
 
     @Override public @Nullable Object

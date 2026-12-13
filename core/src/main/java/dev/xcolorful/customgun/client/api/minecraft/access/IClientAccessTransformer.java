@@ -8,7 +8,7 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -45,7 +45,7 @@ public interface IClientAccessTransformer {
      */
     @Deprecated(since = "1.21.4")
     @ApiStatus.AvailableSince("1.21.1")
-    ResourceLocation
+    Identifier
     getArmorTexture(
             Entity entity,
             ItemStack armor,

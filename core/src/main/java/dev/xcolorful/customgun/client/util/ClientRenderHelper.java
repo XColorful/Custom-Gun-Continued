@@ -38,8 +38,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.AtlasIds;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
@@ -766,7 +766,7 @@ public class ClientRenderHelper {
                                              MultiBufferSource buffer,
                                              int combinedLight,
                                              int argb32,
-                                             ResourceLocation texture) {
+                                             Identifier texture) {
             arm.render(poseStack, buffer.getBuffer(RenderType.armorCutoutNoCull(texture)),
                     combinedLight, OverlayTexture.NO_OVERLAY,
 //                    red, green, blue, 1.0F

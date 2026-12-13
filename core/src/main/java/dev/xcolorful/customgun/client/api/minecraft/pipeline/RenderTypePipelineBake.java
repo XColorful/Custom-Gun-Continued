@@ -46,8 +46,7 @@ public class RenderTypePipelineBake {
         // [1.20.1, 1.21.10)
         return base;
 
-        // [1.21.10, )
-        /*
+        /* [1.21.10, )
         // [1.21.10, 26.2)
         RenderPipeline modified = RenderSystem.applyPipelineModifiers(accessTransformer.getRenderPipeline(base));
 
@@ -76,6 +75,7 @@ public class RenderTypePipelineBake {
             perBase.put(modified, baked);
         }
         return baked;
+
          */
     }
 }

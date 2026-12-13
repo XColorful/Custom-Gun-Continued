@@ -154,8 +154,10 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
                 renderSetup.outlineProperty,
                 renderSetup.outlineTextureName,
                 renderSetup.affectsCrumbling,
-                renderSetup.sortOnUpload,
-                renderSetup.forceSolidModelPhase);
+                renderSetup.sortOnUpload
+//                , renderSetup.bufferSize // [26.2, ) 移除
+                , renderSetup.forceSolidModelPhase
+        );
     }
 
     @Override public RenderPipeline

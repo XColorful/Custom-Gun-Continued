@@ -134,6 +134,7 @@ public final class BakedSubmitNodeCollector {
                     tintColor, crumblingOverlay, outlineColor);
         }
 
+        @Deprecated(since = "26.1.x")
         @Override
         public void submitBlock(PoseStack poseStack, BlockState blockState, int packedLight, int packedOverlay, int outlineColor) {
             this.delegate.submitBlock(poseStack, blockState, packedLight, packedOverlay, outlineColor);
@@ -145,17 +146,35 @@ public final class BakedSubmitNodeCollector {
         }
 
         @Override
-        public void submitBlockModel(PoseStack poseStack, RenderType renderType, BlockStateModel model, float r, float g,
-                                     float b, int packedLight, int packedOverlay, int outlineColor) {
-            this.delegate.submitBlockModel(poseStack, renderType, model, r, g, b, packedLight, packedOverlay, outlineColor);
+        public void submitBlockModel(PoseStack poseStack, RenderType renderType,
+                                     BlockStateModel model,
+                                     float r, float g, float b,
+                                     int packedLight, int packedOverlay, int outlineColor) {
+            this.delegate.submitBlockModel(poseStack, renderType,
+                    model,
+                    r, g, b,
+                    packedLight, packedOverlay, outlineColor);
         }
 
+//        @ApiStatus.AvailableSince("26.1.x")
+//        @Override
+//        public void submitBreakingBlockModel(PoseStack poseStack, BlockStateModel model, long seed, int progress) {
+//            this.delegate.submitBreakingBlockModel(poseStack, model, seed, progress);
+//        }
+
         @Override
-        public void submitItem(PoseStack poseStack, ItemDisplayContext displayContext, int packedLight, int packedOverlay,
-                               int outlineColor, int[] tintLayers, List<BakedQuad> quads, RenderType renderType,
+        public void submitItem(PoseStack poseStack, ItemDisplayContext displayContext,
+                               int packedLight, int packedOverlay,
+                               int outlineColor, int[] tintLayers,
+                               List<BakedQuad> quads,
+                               RenderType renderType,
                                ItemStackRenderState.FoilType foilType) {
-            this.delegate.submitItem(poseStack, displayContext, packedLight, packedOverlay, outlineColor, tintLayers, quads,
-                    renderType, foilType);
+            this.delegate.submitItem(poseStack, displayContext,
+                    packedLight, packedOverlay,
+                    outlineColor, tintLayers,
+                    quads,
+                    renderType,
+                    foilType);
         }
 
         @Override

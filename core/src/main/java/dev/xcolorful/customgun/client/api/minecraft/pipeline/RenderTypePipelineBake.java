@@ -11,7 +11,7 @@ import org.jetbrains.annotations.ApiStatus;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-@ApiStatus.AvailableSince("26.2")
+@ApiStatus.AvailableSince("1.21.10")
 public class RenderTypePipelineBake {
 
     @ApiStatus.Internal
@@ -20,7 +20,7 @@ public class RenderTypePipelineBake {
     /**
      * 包装后的 RenderType 缓存：基础 RenderType → 修饰后管线 → 包装
      * <ul>
-     *     26.2 提交 + 延迟渲染
+     *     [1.21.10, ) 提交 + 延迟渲染
      *     <li>缓存键以 RenderType 实例为身份，烘焙缓存（{@link StaticBakeCache}）同样按实例建键</li>
      *     <li>每次调用都新建包装会让烘焙键每帧翻新，把共享缓存撑满并触发淘汰，静态几何整片消失</li>
      *     <li>管线修饰器本身已按「基础管线 + 模板状态」缓存，这里只需保证包装实例稳定</li>
@@ -35,7 +35,7 @@ public class RenderTypePipelineBake {
 
     /**
      * <ul>
-     *     26.2 提交 + 延迟渲染
+     *     [1.21.10, ) 提交 + 延迟渲染
      *     <li>把当前累积的模板测试与管线修饰器（颜色/深度写入等）烘焙进 {@link RenderType}</li>
      *     <li>使几何体在 flush 阶段绘制时仍使用正确的管线</li>
      *     <li>无任何状态时原样返回</li>
@@ -44,8 +44,12 @@ public class RenderTypePipelineBake {
     public static RenderType bakePipelineState(RenderType base) {
         IClientAccessTransformer accessTransformer = CustomGunClient.getAccessTransformer();
 
-        // [1.20.1, 26.2)
+        // [1.20.1, 1.21.10)
 //        return base;
+
+//        /* [1.21.10, )
+        // [1.21.10, 26.2)
+//        RenderPipeline modified = RenderSystem.applyPipelineModifiers(accessTransformer.getRenderPipeline(base));
 
         // [26.2, 26.3)
 //        RenderPipeline modified = RenderSystem.applyPipelineModifiers(base.pipeline());
@@ -61,11 +65,18 @@ public class RenderTypePipelineBake {
         }
         RenderType baked = perBase.get(modified);
         if (baked == null) {
+            // [1.21.10, 26.2)
+//            baked = RenderType.create(RENDER_TYPE_NAME, base.bufferSize(), base.affectsCrumbling(), base.sortOnUpload(),
+//                    modified, (RenderType.CompositeState) accessTransformer.getState(base));
+
+            // [26.2, )
             RenderSetup state = accessTransformer.getState(base);
             RenderSetup newState = accessTransformer.new_RenderSetup(modified, state);
             baked = RenderType.create(RENDER_TYPE_NAME, newState);
             perBase.put(modified, baked);
         }
         return baked;
+
+//         */
     }
 }

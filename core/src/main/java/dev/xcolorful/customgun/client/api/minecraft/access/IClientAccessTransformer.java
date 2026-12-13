@@ -133,7 +133,7 @@ public interface IClientAccessTransformer {
             RenderType renderType
     );
 
-    @ApiStatus.AvailableSince("26.2")
+    @ApiStatus.AvailableSince("1.21.11")
     Object // RenderSetup
     new_RenderSetup(
             RenderPipeline renderPipeline,

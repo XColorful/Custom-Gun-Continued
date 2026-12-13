@@ -8,6 +8,10 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -31,6 +35,22 @@ public interface IClientAccessTransformer {
     void
     ensureHasSentCarriedItem(
             MultiPlayerGameMode gameMode
+    );
+
+    /**
+     * [1.21.1, ) 第一人称手臂盔甲：解析玩家物品自定义的盔甲贴图
+     * <ul>
+     *     <li>Forge / NeoForge 的 hook 参数顺序不同，统一成这个签名</li>
+     * </ul>
+     */
+    @ApiStatus.AvailableSince("1.21.1")
+    ResourceLocation
+    getArmorTexture(
+            Entity entity,
+            ItemStack armor,
+            Object layer, // ArmorMaterial.Layer
+            boolean inner,
+            EquipmentSlot slot
     );
 
     /**

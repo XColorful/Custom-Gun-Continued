@@ -9,7 +9,11 @@
     "item.AmmoItemMixin",
     "item.AttachmentItemMixin",
     "item.GunItemMixin",
-    "pipeline.PipelineModifierStackMixin"
+    "pipeline.PipelineModifierStackMixin",
+    "pipeline.RenderPassDescriptorBuilderMixin",
+    "pipeline.RenderPipelinesMixin",
+    "renderer.GlRenderPipelineMixin",
+    "renderer.VulkanRenderPipelineMixin"
   ],
   "injectors": {
     "defaultRequire": 1

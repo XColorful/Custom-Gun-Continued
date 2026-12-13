@@ -35,14 +35,8 @@ public class NeoStencilOperator implements IStencilOperator {
 
     @Override
     public void applyStencil(StencilState state) {
-        /*
-        [26.4, ) TODO: 主目标没有模板附件（见 ClientSetup#onConfigureMainRenderTarget），
-        若继续把 StencilTest 注入管线，主通道里带模板状态的管线与无模板附件的 pass 组合行为未定义。
-        这里先不累积模板状态，等同于“没有模板缓冲时模板测试恒过”。
-        */
-        if (true) return;
-
         // [26.4, ) StencilTest 改由 vanilla 的 renderpearl 提供，读写掩码与参考值挪进每个面
+        // 主通道的 RenderPassLayout 由 StencilRenderPassLayouts 按主目标实际格式适配
         StencilTest.PerFace front = new StencilTest.PerFace(
             StencilOperationHelper.convert(state.sFrontFail),
             StencilOperationHelper.convert(state.sFrontPass),

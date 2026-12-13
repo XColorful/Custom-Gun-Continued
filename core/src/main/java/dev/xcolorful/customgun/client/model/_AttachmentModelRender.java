@@ -10,6 +10,7 @@ package dev.xcolorful.customgun.client.model;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.api.entity.shooter.ILocalShooterGetter;
 import dev.xcolorful.customgun.client.compat.ar.AttachmentModelAR;
 import dev.xcolorful.customgun.client.model.bake.DiscardVertexConsumer;
@@ -36,11 +37,15 @@ import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 专门把{@link AttachmentModelObject}渲染实现抽到单独的类，避免影响阅读视野
  */
 public class _AttachmentModelRender {
+
+    private static final AtomicBoolean SCOPE_FAN_LOGGED = new AtomicBoolean();
+    private static final AtomicBoolean SCOPE_FAN_POSITIVE_LOGGED = new AtomicBoolean();
 
     protected static void render(AttachmentModelObject _this,
                                  PoseStack matrixStack,
@@ -344,11 +349,14 @@ public class _AttachmentModelRender {
         ClientRenderHelper.GL._stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_INVERT);
         ClientRenderHelper.GL._colorMask(false, false, false, false);
         ClientRenderHelper.GL._depthMask(false);
-        float rad = 80 * _this.getScopeViewRadiusModifier(); // 80是一个随便找的大小合适的数值
+        float radiusModifier = _this.getScopeViewRadiusModifier(); // 80是一个随便找的大小合适的数值
+        float aimingProgress = 1.0f;
+        float rad = 80 * radiusModifier;
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             float partialTick = ClientRenderUtils.getRenderFrameTime();
-            rad *= ILocalShooterGetter.fromLocalPlayer(player).cgc$getRenderAimingProgress(partialTick);
+            aimingProgress = ILocalShooterGetter.fromLocalPlayer(player).cgc$getRenderAimingProgress(partialTick);
+            rad *= aimingProgress;
         }
         final float finalRad = rad;
 
@@ -367,7 +375,12 @@ public class _AttachmentModelRender {
             float centerX = ocularCenter.x() * 16 * 90;
             float centerY = ocularCenter.y() * 16 * 90;
 
-            RenderType bakedRenderType = ClientRenderHelper.bakePipelineState(RenderTypes.debugTriangleFan());
+            RenderType bakedRenderType = ClientRenderHelper.bakeStencilMaskState(RenderTypes.debugTriangleFan());
+            if (SCOPE_FAN_LOGGED.compareAndSet(false, true)
+                    || (finalRad > 0 && SCOPE_FAN_POSITIVE_LOGGED.compareAndSet(false, true))) {
+                CustomGun.LOGGER.info("CGC scope fan: blending={}, rad={}, modifier={}, aiming={}, center=({}, {})",
+                        bakedRenderType.hasBlending(), finalRad, radiusModifier, aimingProgress, centerX, centerY);
+            }
 
             collector.submitCustomGeometry(matrixStack, bakedRenderType, (pose, builder) -> {
                 builder.addVertex(pose,

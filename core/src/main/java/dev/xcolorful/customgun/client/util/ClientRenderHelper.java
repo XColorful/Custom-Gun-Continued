@@ -139,6 +139,14 @@ public class ClientRenderHelper {
         return RenderTypePipelineBake.bakePipelineState(renderType);
     }
 
+    /**
+     * 只服务于目镜模板的 INVERT 三角扇：强制去掉混合，使其留在 solid 阶段
+     */
+    @ApiStatus.AvailableSince("26.4")
+    public static RenderType bakeStencilMaskState(RenderType renderType) {
+        return RenderTypePipelineBake.bakeStencilMaskState(renderType);
+    }
+
     public static void renderFirstPersonArm(LocalPlayer player, HumanoidArm hand, PoseStack matrixStack, int combinedLight) {
         @Nullable SubmitNodeCollector collector = FirstPersonArmHelper.FIRST_PERSON_ARM_COLLECTOR.get();
         if (collector == null) return;

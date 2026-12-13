@@ -131,9 +131,9 @@ public class ClientRenderHelper {
     }
 
     /**
-     * 26.2 提交 + 延迟渲染：把当前模板/颜色写入等管线状态烘焙进 RenderType，使 flush 阶段绘制仍用正确管线
+     * 提交 + 延迟渲染：把当前模板/颜色写入等管线状态烘焙进 RenderType，使 flush 阶段绘制仍用正确管线
      */
-    @ApiStatus.AvailableSince("26.2")
+    @ApiStatus.AvailableSince("1.21.10")
     public static RenderType bakePipelineState(RenderType renderType) {
         return RenderTypePipelineBake.bakePipelineState(renderType);
     }
@@ -614,7 +614,8 @@ public class ClientRenderHelper {
          * </ul>
          * [1.21.10, 26.2) 第一人称手臂盔甲（提交 + 延迟渲染）
          * <ul>
-         *     <li>装备层改经 {@code SubmitNodeCollector} 提交；1.21.10 的模板测试无需烘焙进 {@code RenderType}（{@code bakePipelineState} 在该区间原样返回）</li>
+         *     <li>装备层改经 {@code SubmitNodeCollector} 提交；模板测试随 {@code RenderType} 的管线生效，
+         *     需要经 {@link BakedSubmitNodeCollector} 在提交时把管线状态烘焙进去</li>
          *     <li>手臂几何烘在私有模型里并包成 {@code Model.Simple}（状态用 {@link Unit}），避免绘制阶段 {@code PlayerModel#setupAnim} 重开身体和另一只手臂</li>
          * </ul>
          * [26.2, ) 第一人称手臂盔甲（提交 + 延迟渲染）
@@ -784,7 +785,7 @@ public class ClientRenderHelper {
                     assetId,
                     hand == HumanoidArm.RIGHT ? firstPersonArmorRightArm : firstPersonArmorLeftArm,
                     Unit.INSTANCE,
-                    chest, poseStack, collector, combinedLight, 0);
+                    chest, poseStack, BakedSubmitNodeCollector.wrap(collector), combinedLight, 0);
 //             */
         }
 

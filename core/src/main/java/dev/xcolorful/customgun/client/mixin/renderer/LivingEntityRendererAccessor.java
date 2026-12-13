@@ -14,7 +14,7 @@ import java.util.List;
  *     <li>[1.21.4, ) 起改用 {@link EntityRenderDispatcherAccessor}</li>
  * </ul>
  */
-//@Deprecated(since = "1.21.4")
+@Deprecated(since = "1.21.4")
 @Mixin(LivingEntityRenderer.class)
 public interface LivingEntityRendererAccessor {
 

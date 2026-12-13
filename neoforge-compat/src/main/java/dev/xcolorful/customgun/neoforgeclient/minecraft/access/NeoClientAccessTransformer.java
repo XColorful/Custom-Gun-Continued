@@ -100,11 +100,11 @@ public class NeoClientAccessTransformer implements IClientAccessTransformer {
         return renderType.pipeline();
     }
 
-    @Override public Object
+    @Override public RenderSetup
     getState(
             RenderType renderType
     ) {
-        return ((RenderType.CompositeRenderType) renderType).state; // renderType.state;
+        return renderType.state;
     }
 
     @Override public @NotNull Map<String, RenderSetup.TextureAndSampler>

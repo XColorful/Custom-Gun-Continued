@@ -3,14 +3,15 @@ package dev.xcolorful.customgun.neoforgeclient.minecraft.stencil;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.StencilTest;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.xcolorful.customgun.client.CustomGunClient;
 import dev.xcolorful.customgun.client.api.minecraft.pipeline.PipelineModifier;
 import dev.xcolorful.customgun.client.api.minecraft.stencil.IStencilOperator;
 import dev.xcolorful.customgun.client.api.minecraft.stencil.StencilState;
 import dev.xcolorful.customgun.neoforgeclient.minecraft.pipeline.NeoPipelineModifier;
+import net.neoforged.neoforge.client.stencil.StencilPerFaceTest;
+import net.neoforged.neoforge.client.stencil.StencilTest;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.HashMap;
@@ -35,34 +36,26 @@ public class NeoStencilOperator implements IStencilOperator {
 
     @Override
     public void applyStencil(StencilState state) {
-        /*
-        [26.4, ) TODO: 主目标没有模板附件（见 ClientSetup#onConfigureMainRenderTarget），
-        若继续把 StencilTest 注入管线，主通道里带模板状态的管线与无模板附件的 pass 组合行为未定义。
-        这里先不累积模板状态，等同于“没有模板缓冲时模板测试恒过”。
-        */
-        if (true) return;
-
-        // [26.4, ) StencilTest 改由 vanilla 的 renderpearl 提供，读写掩码与参考值挪进每个面
-        StencilTest.PerFace front = new StencilTest.PerFace(
+        StencilPerFaceTest front = new StencilPerFaceTest(
             StencilOperationHelper.convert(state.sFrontFail),
-            StencilOperationHelper.convert(state.sFrontPass),
             StencilOperationHelper.convert(state.sFrontDepthFail),
-            StencilFunctionHelper.convert(state.sFrontFunc),
-            (byte) state.sReadMask,
-            (byte) state.sWriteMask,
-            (byte) state.sRef
+            StencilOperationHelper.convert(state.sFrontPass),
+            StencilFunctionHelper.convert(state.sFrontFunc)
         );
-        StencilTest.PerFace back = new StencilTest.PerFace(
+        StencilPerFaceTest back = new StencilPerFaceTest(
                 StencilOperationHelper.convert(state.sBackFail),
-                StencilOperationHelper.convert(state.sBackPass),
                 StencilOperationHelper.convert(state.sBackDepthFail),
-                StencilFunctionHelper.convert(state.sBackFunc),
-                (byte) state.sReadMask,
-                (byte) state.sWriteMask,
-                (byte) state.sRef
+                StencilOperationHelper.convert(state.sBackPass),
+                StencilFunctionHelper.convert(state.sBackFunc)
         );
 
-        CURRENT_STENCIL.set(new StencilTest(front, back));
+        CURRENT_STENCIL.set(new StencilTest(
+                front,
+                back,
+                state.sReadMask,
+                state.sWriteMask,
+                state.sRef
+        ));
     }
 
     @Override

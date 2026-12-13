@@ -39,7 +39,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Unit;
@@ -857,7 +856,7 @@ public class ClientRenderHelper {
             firstPersonArmorLeftArm = new Model.Simple(armorModel.leftArm, RenderTypes::entityTranslucent);
             firstPersonArmorEquipmentRenderer = new EquipmentLayerRenderer(
                     ((EntityRenderDispatcherAccessor) Minecraft.getInstance().getEntityRenderDispatcher()).cgc$getEquipmentAssets(),
-                    Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.ARMOR_TRIMS));
+                    Minecraft.getInstance().getPalettedTextureManager());
             firstPersonArmorModelSet = modelSet;
 //             */
         }

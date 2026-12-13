@@ -1,6 +1,7 @@
 package dev.xcolorful.customgun.client.api.minecraft.pipeline;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.xcolorful.customgun.client.CustomGunClient;
 import dev.xcolorful.customgun.client.api.minecraft.access.IClientAccessTransformer;
 import dev.xcolorful.customgun.client.model.bake.StaticBakeCache;
@@ -45,9 +46,9 @@ public class RenderTypePipelineBake {
         IClientAccessTransformer accessTransformer = CustomGunClient.getAccessTransformer();
 
         // [1.20.1, 1.21.10)
-        return base;
+//        return base;
 
-        /* [1.21.10, )
+//        /* [1.21.10, )
         // [1.21.10, 26.2)
         RenderPipeline modified = RenderSystem.applyPipelineModifiers(accessTransformer.getRenderPipeline(base));
 
@@ -77,6 +78,6 @@ public class RenderTypePipelineBake {
         }
         return baked;
 
-         */
+//         */
     }
 }

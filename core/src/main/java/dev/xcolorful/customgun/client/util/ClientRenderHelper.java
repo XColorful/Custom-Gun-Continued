@@ -212,7 +212,7 @@ public class ClientRenderHelper {
                         OverlayTexture.NO_OVERLAY);
                 if (RenderConfig.RENDER_FIRST_PERSON_ARMOR.get()) {
                     FirstPersonArmorHelper.renderFirstPersonArmArmor(matrixStack, buffer,
-                            renderer, // 1.21.1移除
+//                            renderer, // 1.21.1移除
                             player, hand, combinedLight);
                 }
 
@@ -628,7 +628,7 @@ public class ClientRenderHelper {
 //        @Deprecated(since = "26.2")
         private static void renderFirstPersonArmArmor(PoseStack poseStack,
                                                       MultiBufferSource buffer,
-                                                      PlayerRenderer renderer, // 1.21.1移除
+//                                                      PlayerRenderer renderer, // 1.21.1移除
                                                       LocalPlayer player, HumanoidArm hand,
                                                       int combinedLight) {
 //            /* [1.20.1, 1.21.4)

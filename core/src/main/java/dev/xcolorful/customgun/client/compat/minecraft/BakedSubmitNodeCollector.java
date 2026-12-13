@@ -15,8 +15,8 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.texture.UvMapping;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -247,6 +247,12 @@ public final class BakedSubmitNodeCollector {
         }
 
         @Override
+        public void submitTextBackground(PoseStack poseStack, float x0, float y0, float x1, float y1, int color,
+                                         Font.DisplayMode displayMode, int lightCoords) {
+            this.delegate.submitTextBackground(poseStack, x0, y0, x1, y1, color, displayMode, lightCoords);
+        }
+
+        @Override
         public void submitFlame(PoseStack poseStack, EntityRenderState renderState, Quaternionf rotation) {
             this.delegate.submitFlame(poseStack, renderState, rotation);
         }
@@ -258,10 +264,18 @@ public final class BakedSubmitNodeCollector {
 
         @Override
         public <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType,
-                                    int lightCoords, int overlayCoords, int tintedColor, TextureAtlasSprite sprite,
-                                    int outlineColor, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
+                                    int lightCoords, int overlayCoords, int tintedColor, UvMapping uvMapping,
+                                    int outlineColor) {
             this.delegate.submitModel(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor,
-                    sprite, outlineColor, crumblingOverlay);
+                    uvMapping, outlineColor);
+        }
+
+        @Override
+        public <S> void submitCrumblingOverlay(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType,
+                                               int lightCoords, int overlayCoords, int tintedColor,
+                                               ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
+            this.delegate.submitCrumblingOverlay(model, state, poseStack, renderType, lightCoords, overlayCoords,
+                    tintedColor, crumblingOverlay);
         }
 
         @Override
@@ -276,8 +290,9 @@ public final class BakedSubmitNodeCollector {
         }
 
         @Override
-        public void submitBreakingBlockModel(PoseStack poseStack, List<BlockStateModelPart> parts, int progress) {
-            this.delegate.submitBreakingBlockModel(poseStack, parts, progress);
+        public void submitBreakingBlockModel(PoseStack poseStack, List<BlockStateModelPart> parts, int progress,
+                                             boolean isBlockTranslucent) {
+            this.delegate.submitBreakingBlockModel(poseStack, parts, progress, isBlockTranslucent);
         }
 
         @Override
@@ -288,7 +303,7 @@ public final class BakedSubmitNodeCollector {
 
         @Override
         public void submitItem(PoseStack poseStack, ItemDisplayContext displayContext, int lightCoords, int overlayCoords,
-                               int outlineColor, int[] tintLayers, List<BakedQuad> quads, ItemStackRenderState.FoilType foilType) {
+                               int outlineColor, int[] tintLayers, ItemQuads quads, ItemStackRenderState.FoilType foilType) {
             this.delegate.submitItem(poseStack, displayContext, lightCoords, overlayCoords, outlineColor, tintLayers, quads, foilType);
         }
 
@@ -330,10 +345,10 @@ public final class BakedSubmitNodeCollector {
 
         @Override
         public <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType,
-                                    int lightCoords, int overlayCoords, int tintedColor, TextureAtlasSprite sprite,
-                                    int outlineColor, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
+                                    int lightCoords, int overlayCoords, int tintedColor, UvMapping uvMapping,
+                                    int outlineColor) {
             this.delegate.submitModel(model, state, poseStack, ClientRenderHelper.bakePipelineState(renderType),
-                    lightCoords, overlayCoords, tintedColor, sprite, outlineColor, crumblingOverlay);
+                    lightCoords, overlayCoords, tintedColor, uvMapping, outlineColor);
         }
     }
 //     */

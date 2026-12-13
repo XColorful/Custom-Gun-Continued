@@ -13,26 +13,46 @@ import dev.xcolorful.customgun.client.api.minecraft.stencil.StencilOperation;
 import dev.xcolorful.customgun.client.api.minecraft.stencil.StencilState;
 import dev.xcolorful.customgun.client.compat.ar.ARCompat;
 import dev.xcolorful.customgun.client.compat.emf.EntityModelFeaturesCompat;
+import dev.xcolorful.customgun.client.compat.minecraft.BakedSubmitNodeCollector;
 import dev.xcolorful.customgun.client.compat.optifine.OptifineCompat;
 import dev.xcolorful.customgun.client.config.RenderConfig;
+import dev.xcolorful.customgun.client.mixin.renderer.EntityRenderDispatcherAccessor;
+import dev.xcolorful.customgun.client.mixin.renderer.LivingEntityRendererAccessor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidArmorModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Unit;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.PlayerModelPart;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.DyeableLeatherItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.armortrim.ArmorTrim;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.lwjgl.opengl.GL11;
+
+import java.util.List;
 
 public class ClientRenderHelper {
 
@@ -197,6 +217,9 @@ public class ClientRenderHelper {
                         buffer.getBuffer(ClientRenderUtils.RenderType_.entityTranslucent(skinLocation)),
                         combinedLight,
                         OverlayTexture.NO_OVERLAY);
+                if (RenderConfig.RENDER_FIRST_PERSON_ARMOR.get()) {
+                    FirstPersonArmorHelper.renderFirstPersonArmArmor(player, hand, matrixStack, combinedLight, buffer, renderer);
+                }
 
                 /**
                  * <ul>
@@ -211,6 +234,9 @@ public class ClientRenderHelper {
 //                        buffer.getBuffer(ClientRenderUtils.RenderType_.entityTranslucent(skinLocation)),
 //                        combinedLight,
 //                        OverlayTexture.NO_OVERLAY);
+//                if (RenderConfig.RENDER_FIRST_PERSON_ARMOR.get()) {
+//                    FirstPersonArmorHelper.renderFirstPersonArmArmor(player, hand, matrixStack, combinedLight, buffer);
+//                }
 
                 // [26.2, )
 //                arm.render(_poseStack,
@@ -239,6 +265,11 @@ public class ClientRenderHelper {
 
             ARCompat.resetRenderingLevel();
         }
+
+        // [26.2, ) 26.2 为提交阶段调用，位于 submitCustomGeometry 之外
+//        if (RenderConfig.RENDER_FIRST_PERSON_ARMOR.get()) {
+//            FirstPersonArmorHelper.renderFirstPersonArmArmor26_2(collector, matrixStack, combinedLight, player, hand);
+//        }
 
         // RenderSystem.setShaderTexture(0, oldId);
     }
@@ -559,6 +590,179 @@ public class ClientRenderHelper {
         @ApiStatus.Internal
         public static Matrix4f _getModelViewMatrix() {
             return RenderSystem.getModelViewMatrix();
+        }
+    }
+
+    /**
+     * 第一人称盔甲渲染辅助
+     */
+    public static class FirstPersonArmorHelper {
+
+        /**
+         * [1.20.1, 1.21.4) 第一人称手臂盔甲
+         * <ul>
+         *     <li>1.20.1 没有装备资产：纹理由 ArmorItem/ArmorMaterial 决定</li>
+         *     <li>复用原版 {@code HumanoidArmorLayer#getArmorResource}（含 Forge 纹理 hook）</li>
+         *     <li>自己只渲染手臂对应的 ModelPart</li>
+         *     <li>染色、纹饰、附魔光效按原版 HumanoidArmorLayer#renderArmorPiece 的顺序补齐</li>
+         * </ul>
+         * [1.21.4, 26.2) 第一人称手臂盔甲
+         * <ul>
+         *     <li>装备贴图 / 染色 / 盔甲纹饰都由装备资产（{@code EquipmentAsset}）描述，直接复用原版 {@code EquipmentLayerRenderer}</li>
+         *     <li>只画胸甲对应的那只手臂：把烘出来的手臂 {@link ModelPart} 包成 {@code Model.Simple}，
+         *     避免原版 {@code PlayerModel#setupAnim} 在绘制阶段重新打开身体和另一只手臂</li>
+         * </ul>
+         * [26.2, ) 第一人称手臂盔甲（提交 + 延迟渲染）
+         * <ul>
+         *     <li>装备贴图 / 染色 / 盔甲纹饰都由装备资产（{@code EquipmentAsset}）描述，直接复用原版 {@code EquipmentLayerRenderer}</li>
+         *     <li>只画胸甲对应的那只手臂：把烘出来的手臂 {@link ModelPart} 包成 {@code Model.Simple}（状态用 {@link Unit}），
+         *     否则绘制阶段 {@code PlayerModel#setupAnim} 会把身体和另一只手臂重新设为可见</li>
+         *     <li>手臂几何烘在私有模型里：共享的原版盔甲模型会在提交与绘制之间被其它玩家改写可见性 / 姿态</li>
+         *     <li>盔甲层的 RenderType 由 {@code EquipmentLayerRenderer} 自己构造，没有烘焙入口；
+         *     经 {@link BakedSubmitNodeCollector} 在提交时把模板等管线状态烘焙进去，否则开镜时盔甲会穿过镜片</li>
+         * </ul>
+         */
+        private static EntityModelSet firstPersonArmorModelSet;
+        private static ModelPart firstPersonArmorRightArm;
+        private static ModelPart firstPersonArmorLeftArm;
+
+        @ApiStatus.AvailableSince("1.21.4")
+        private static Object firstPersonArmorEquipmentRenderer;
+
+//        @Deprecated(since = "26.2")
+        private static void renderFirstPersonArmArmor(LocalPlayer player, HumanoidArm hand,
+                                                      PoseStack poseStack, int combinedLight,
+                                                      MultiBufferSource buffer, PlayerRenderer renderer) {
+//            /* [1.20.1, 1.21.4)
+            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+            if (!(chest.getItem() instanceof ArmorItem armorItem)) return;
+            if (armorItem.getEquipmentSlot() != EquipmentSlot.CHEST) return;
+
+            HumanoidArmorLayer<?, ?, ?> armorLayer = findFirstPersonArmorLayer(renderer);
+            if (armorLayer == null) return;
+
+            ensureFirstPersonArmorModel();
+            ModelPart arm = hand == HumanoidArm.RIGHT ? firstPersonArmorRightArm : firstPersonArmorLeftArm;
+
+            if (armorItem instanceof DyeableLeatherItem dyeable) {
+                int color = dyeable.getColor(chest);
+                renderArmorModel(arm, poseStack, buffer, combinedLight,
+                        (color >> 16 & 255) / 255.0F, (color >> 8 & 255) / 255.0F, (color & 255) / 255.0F,
+                        armorLayer.getArmorResource(player, chest, EquipmentSlot.CHEST, null));
+                renderArmorModel(arm, poseStack, buffer, combinedLight, 1.0F, 1.0F, 1.0F,
+                        armorLayer.getArmorResource(player, chest, EquipmentSlot.CHEST, "overlay"));
+            } else {
+                renderArmorModel(arm, poseStack, buffer, combinedLight, 1.0F, 1.0F, 1.0F,
+                        armorLayer.getArmorResource(player, chest, EquipmentSlot.CHEST, null));
+            }
+
+            ArmorTrim.getTrim(player.level().registryAccess(), chest).ifPresent(trim -> {
+                VertexConsumer vertexConsumer = Minecraft.getInstance().getModelManager()
+                        .getAtlas(Sheets.ARMOR_TRIMS_SHEET)
+                        .getSprite(trim.outerTexture(armorItem.getMaterial()))
+                        .wrap(buffer.getBuffer(Sheets.armorTrimsSheet()));
+                arm.render(poseStack, vertexConsumer, combinedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            });
+
+            if (chest.hasFoil()) {
+                arm.render(poseStack, buffer.getBuffer(RenderType.armorEntityGlint()),
+                        combinedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            }
+//             */
+
+            /* [1.21.4, 26.2)
+            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+            if (!HumanoidArmorLayer.shouldRender(chest, EquipmentSlot.CHEST)) return;
+
+            ensureFirstPersonArmorModel();
+            ResourceKey<EquipmentAsset> assetId = chest.get(DataComponents.EQUIPPABLE).assetId().orElseThrow();
+            firstPersonArmorEquipmentRenderer.renderLayers(
+                    EquipmentClientInfo.LayerType.HUMANOID,
+                    assetId,
+                    hand == HumanoidArm.RIGHT ? firstPersonArmorRightArm : firstPersonArmorLeftArm,
+                    chest, poseStack, buffer, combinedLight);
+             */
+        }
+
+//        @Deprecated(since = "26.2")
+        private static void ensureFirstPersonArmorModel() {
+//            /* [1.20.1, 1.21.4)
+            EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
+            if (modelSet == firstPersonArmorModelSet) return;
+
+            ModelPart root = modelSet.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR);
+            firstPersonArmorRightArm = root.getChild("right_arm");
+            firstPersonArmorLeftArm = root.getChild("left_arm");
+            firstPersonArmorModelSet = modelSet;
+//             */
+
+            /* [1.21.4, 26.2)
+            EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
+            if (modelSet == firstPersonArmorModelSet) return;
+
+            // 窄臂与宽臂的玩家盔甲共用同一份手臂几何（LayerDefinitions 里 PLAYER_SLIM_OUTER_ARMOR 与 PLAYER_OUTER_ARMOR 是同一个定义）
+            HumanoidArmorModel<HumanoidRenderState> armorModel = new HumanoidArmorModel<>(
+                    modelSet.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR));
+            firstPersonArmorRightArm = new Model.Simple(armorModel.rightArm, RenderType::entityTranslucent);
+            firstPersonArmorLeftArm = new Model.Simple(armorModel.leftArm, RenderType::entityTranslucent);
+            firstPersonArmorEquipmentRenderer = new EquipmentLayerRenderer(
+                    ((EntityRenderDispatcherAccessor) Minecraft.getInstance().getEntityRenderDispatcher()).cgc$getEquipmentAssets(),
+                    Minecraft.getInstance().getModelManager().getAtlas(Sheets.ARMOR_TRIMS_SHEET));
+            firstPersonArmorModelSet = modelSet;
+             */
+        }
+
+//        @Deprecated(since = "1.21.4")
+        private static HumanoidArmorLayer<?, ?, ?> findFirstPersonArmorLayer(PlayerRenderer renderer) {
+            for (RenderLayer<?, ?> layer : ((LivingEntityRendererAccessor) renderer).cgc$getLayers()) {
+                if (layer instanceof HumanoidArmorLayer<?, ?, ?> armorLayer) return armorLayer;
+            }
+            return null;
+        }
+//        @Deprecated(since = "1.21.4")
+        private static void renderArmorModel(ModelPart arm, PoseStack poseStack, MultiBufferSource buffer,
+                                             int combinedLight, float red, float green, float blue,
+                                             ResourceLocation texture) {
+            arm.render(poseStack, buffer.getBuffer(RenderType.armorCutoutNoCull(texture)),
+                    combinedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1.0F);
+        }
+
+        // --------26.2--------
+
+        @ApiStatus.AvailableSince("26.2")
+        private static void renderFirstPersonArmArmor26_2(Object collector,
+                                                          PoseStack poseStack, int combinedLight,
+                                                          LocalPlayer player, HumanoidArm hand) {
+            /* [26.2, )
+            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+            if (!HumanoidArmorLayer.shouldRender(chest, EquipmentSlot.CHEST)) return;
+
+            ensureFirstPersonArmorModel26_2();
+            ResourceKey<EquipmentAsset> assetId = chest.get(DataComponents.EQUIPPABLE).assetId().orElseThrow();
+            firstPersonArmorEquipmentRenderer.renderLayers(
+                    EquipmentClientInfo.LayerType.HUMANOID,
+                    assetId,
+                    hand == HumanoidArm.RIGHT ? firstPersonArmorRightArm : firstPersonArmorLeftArm,
+                    Unit.INSTANCE,
+                    chest, poseStack, BakedSubmitNodeCollector.wrap(collector), combinedLight, 0);
+             */
+        }
+
+        @ApiStatus.AvailableSince("26.2")
+        private static void ensureFirstPersonArmorModel26_2() {
+            /* [26.2, )
+            EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
+            if (modelSet == firstPersonArmorModelSet) return;
+
+            // 窄臂与宽臂的玩家盔甲共用同一份手臂几何（LayerDefinitions 里 PLAYER_SLIM_ARMOR 与 PLAYER_ARMOR 是同一组定义）
+            PlayerModel armorModel = new PlayerModel(modelSet.bakeLayer(ModelLayers.PLAYER_ARMOR.chest()), false);
+            firstPersonArmorRightArm = new Model.Simple(armorModel.rightArm, RenderTypes::entityTranslucent);
+            firstPersonArmorLeftArm = new Model.Simple(armorModel.leftArm, RenderTypes::entityTranslucent);
+            firstPersonArmorEquipmentRenderer = new EquipmentLayerRenderer(
+                    ((EntityRenderDispatcherAccessor) Minecraft.getInstance().getEntityRenderDispatcher()).cgc$getEquipmentAssets(),
+                    Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.ARMOR_TRIMS));
+            firstPersonArmorModelSet = modelSet;
+             */
         }
     }
 

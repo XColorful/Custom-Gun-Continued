@@ -22,6 +22,9 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
+import org.joml.Quaternionf;
+
+import java.util.List;
 
 /**
  * 提交时把当前管线状态（模板测试、颜色/深度写入等）烘焙进 {@link RenderType} 的提交器包装。
@@ -38,6 +41,7 @@ public final class BakedSubmitNodeCollector {
     private BakedSubmitNodeCollector() {
     }
 
+    /*
     public static Object wrap(Object delegate) {
         return new BakedOuter(delegate);
     }
@@ -67,8 +71,9 @@ public final class BakedSubmitNodeCollector {
             super(delegate);
         }
     }
+     */
 
-    /* [1.21.10, 26.2) SubmitNodeCollector / OrderedSubmitNodeCollector
+//    /* [1.21.10, 26.2) SubmitNodeCollector / OrderedSubmitNodeCollector
     public static SubmitNodeCollector wrap(SubmitNodeCollector delegate) {
         return new BakedOuter(delegate);
     }
@@ -192,7 +197,7 @@ public final class BakedSubmitNodeCollector {
                     packedLight, packedOverlay, tintColor, sprite, outlineColor, crumblingOverlay);
         }
     }
-     */
+//     */
 
     /* [26.2, )
     public static SubmitNodeCollector wrap(SubmitNodeCollector delegate) {

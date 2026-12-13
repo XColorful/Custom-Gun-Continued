@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.xcolorful.customgun.client.CustomGunClient;
 import dev.xcolorful.customgun.client.api.minecraft.access.IClientAccessTransformer;
 import dev.xcolorful.customgun.client.model.bake.StaticBakeCache;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -65,13 +66,13 @@ public class RenderTypePipelineBake {
         RenderType baked = perBase.get(modified);
         if (baked == null) {
             // [1.21.10, 1.21.11)
-            baked = RenderType.create(RENDER_TYPE_NAME, base.bufferSize(), base.affectsCrumbling(), base.sortOnUpload(),
-                    modified, accessTransformer.getState(base));
+//            baked = RenderType.create(RENDER_TYPE_NAME, base.bufferSize(), base.affectsCrumbling(), base.sortOnUpload(),
+//                    modified, accessTransformer.getState(base));
 
             // [1.21.11, )
-//            RenderSetup state = accessTransformer.getState(base);
-//            RenderSetup newState = accessTransformer.new_RenderSetup(modified, state);
-//            baked = RenderType.create(RENDER_TYPE_NAME, newState);
+            RenderSetup state = accessTransformer.getState(base);
+            RenderSetup newState = accessTransformer.new_RenderSetup(modified, state);
+            baked = RenderType.create(RENDER_TYPE_NAME, newState);
             perBase.put(modified, baked);
         }
         return baked;

@@ -60,6 +60,7 @@ public final class BakedSubmitNodeCollector {
             this.delegate = delegate;
         }
 
+//        @Deprecated(since = "1.21.11")
         @Override
         public void submitHitbox(PoseStack poseStack, EntityRenderState entityRenderState, HitboxesRenderState hitboxesRenderState) {
             this.delegate.submitHitbox(poseStack, entityRenderState, hitboxesRenderState);

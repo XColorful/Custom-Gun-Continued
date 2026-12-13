@@ -88,6 +88,19 @@ public interface IClientAccessTransformer {
     );
 
     /**
+     * [1.21.10, ) RenderType 携带的渲染状态
+     * <ul>
+     *     <li>[1.21.10, 1.21.11)：{@code RenderType.CompositeState}</li>
+     *     <li>[1.21.11, )：{@code RenderSetup}</li>
+     * </ul>
+     */
+    @ApiStatus.AvailableSince("1.21.10")
+    Object // CompositeState / RenderSetup
+    getState(
+            RenderType renderType
+    );
+
+    /**
      * [1.21.11, ) 1.21.11 起 {@link RenderType} 的状态由 {@code RenderSetup} 携带（字段包可见）
      * <li>贴图 / 采样器绑定，含 lightmap 与 overlay</li>
      */
@@ -117,12 +130,6 @@ public interface IClientAccessTransformer {
     @Nullable
     Consumer<Matrix4fStack>
     getRenderSetupLayering(
-            RenderType renderType
-    );
-
-    @ApiStatus.AvailableSince("26.2")
-    Object // RenderSetup
-    getState(
             RenderType renderType
     );
 

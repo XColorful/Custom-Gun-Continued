@@ -1,6 +1,6 @@
 package dev.xcolorful.customgun.client.compat.iris;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.function.Consumer;

@@ -3,6 +3,7 @@ package dev.xcolorful.customgun.neoforgeclient.minecraft.pipeline;
 import dev.xcolorful.customgun.client.api.minecraft.pipeline.PipelineModifier;
 import dev.xcolorful.customgun.neoforge.CustomGunNeoforge;
 import net.minecraft.resources.ResourceKey;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
 import org.jetbrains.annotations.ApiStatus;
 
 /*
@@ -20,7 +21,8 @@ public enum NeoPipelineModifier {
     public final net.neoforged.neoforge.client.pipeline.PipelineModifier modifier;
     NeoPipelineModifier(PipelineModifier pipelineModifier) {
         this.pipelineModifier = pipelineModifier;
-        this.registryKey = CustomGunNeoforge.mcRegistry.createResourceKey(net.neoforged.neoforge.client.pipeline.PipelineModifier.MODIFIERS_KEY, this.pipelineModifier.getRegistryLocation());
+        // 26.4 起管线修饰器属于 NeoForge 客户端注册表
+        this.registryKey = CustomGunNeoforge.mcRegistry.createResourceKey(NeoForgeClientRegistries.Keys.RENDER_PIPELINE_MODIFIER, this.pipelineModifier.getRegistryLocation());
         this.modifier = pipelineModifier.getModifier()::apply;
     }
 

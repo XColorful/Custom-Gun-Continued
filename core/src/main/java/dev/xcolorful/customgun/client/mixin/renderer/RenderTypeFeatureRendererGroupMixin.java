@@ -3,7 +3,7 @@ package dev.xcolorful.customgun.client.mixin.renderer;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.xcolorful.customgun.client.CustomGunClient;
 import dev.xcolorful.customgun.client.model.bake.BakedDrawSink;
@@ -109,7 +109,9 @@ public class RenderTypeFeatureRendererGroupMixin implements BakedDrawSink.Group 
         if (layering != null) layering.accept(modelView);
 
         GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(modelView, new Matrix4f(pose));
-        return new PreparedRenderType(base.name(), bakedPipeline, base.oitPipelineSet(), dynamicTransforms,
-                base.scissorState(), base.textures());
+        // 26.4 起 PreparedRenderType 用 provider 选管线：只换非 OIT 阶段，OIT 阶段沿用原管线
+        return new PreparedRenderType(base.name(),
+                stage -> stage == null ? bakedPipeline : base.pipelineProvider().apply(stage),
+                dynamicTransforms, base.textures());
     }
 }

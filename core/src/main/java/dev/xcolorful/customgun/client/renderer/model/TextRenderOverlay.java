@@ -11,6 +11,7 @@ import dev.xcolorful.customgun.client.util.ClientRenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.TextRenderable;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -153,6 +154,8 @@ public final class TextRenderOverlay {
                 FeatureRenderDispatcher.PreparedFrame frame = dispatcher.prepareFrame(storage);
                 try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                         () -> "CustomGun model text overlay",
+                        // 26.4 起 createRenderPass 需要显式声明 RenderPassLayout
+                        RenderPassLayouts.COLOR_DEPTH,
                         main.getColorTextureView(), Optional.empty(),
                         main.getDepthTextureView(), OptionalDouble.empty())) {
                     FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);

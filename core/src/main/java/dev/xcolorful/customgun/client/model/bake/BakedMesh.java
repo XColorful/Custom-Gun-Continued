@@ -5,8 +5,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormatElement;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import dev.xcolorful.customgun.client.input.player.DebugKey;
 import dev.xcolorful.customgun.client.util.ClientRenderProfiler;
 import dev.xcolorful.customgun.client.util.ClientRenderUtils;
@@ -178,7 +177,8 @@ public final class BakedMesh implements AutoCloseable {
             }
 
             MeshData.DrawState drawState = rendered.drawState();
-            VertexFormat writtenFormat = drawState.format();
+            // 26.4 起 DrawState 不再携带顶点格式，BufferBuilder 用的就是传入的 format
+            VertexFormat writtenFormat = format;
             int vertexCount = drawState.vertexCount();
             int stride = writtenFormat.getVertexSize();
             int bytes = vertexCount * stride;

@@ -416,3 +416,48 @@ AT 校验要求同时放开 `TextureBinding` 的构造器，补上再跑。
 - [RenderTypePipelineBake.java](core/src/main/java/dev/xcolorful/customgun/client/api/minecraft/pipeline/RenderTypePipelineBake.java)：注释块同步为 1.21.11 的两步写法（1.20.1 实机仍是原样返回）。
 
 1.21.10 以前的代码和注释没有改动；未提交，开镜模板遮挡还没在 1.21.11 里实测。
+
+# 
+---
+
+```
+完成26.3 BakedSubmitNodeCollector和ClientRenderHelper.FirstPersonArmorHelper的适配
+原地修改即可，不需要向后同步到1.20.1
+```
+
+# 
+
+编译确认了 10 个错误全部集中在这两个类。现在开始适配 26.3 的提交接口。
+
+26.3 适配完成，`./gradlew build -x test --offline` 通过。
+
+**改动**
+
+[BakedSubmitNodeCollector.java](core/src/main/java/dev/xcolorful/customgun/client/compat/minecraft/BakedSubmitNodeCollector.java)
+- `submitModel` 改为 26.3 签名：`TextureAtlasSprite` → `UvMapping`，`CrumblingOverlay` 移出，改为独立 `submitCrumblingOverlay`
+- 新增 `submitTextBackground` 转发
+- `submitBreakingBlockModel` 补 `isBlockTranslucent` 参数
+- `submitItem` 的 quads 改为 `ItemQuads`
+- `BakedOrdered.submitModel` 仍在烘焙 `bakePipelineState` 后转发
+
+[ClientRenderHelper.java](core/src/main/java/dev/xcolorful/customgun/client/util/ClientRenderHelper.java)
+- `EquipmentLayerRenderer` 构造第二参改为 `Minecraft#getPalettedTextureManager()`（26.3 纹饰贴图不再走 AtlasManager）
+- 方法就地升级为 `renderFirstPersonArmArmor26_3` / `ensureFirstPersonArmorModel26_3`，调用点同步
+- 移除失效的 `AtlasIds` import
+
+说明：编译验证只覆盖 API 正确性；模板遮罩与第一人称盔甲遮挡效果仍需进游戏实测（本机无可用 OpenGL 硬件环境）。改动未提交，按项目规则留给你 review。
+
+# 
+
+```
+注释标记保留26.2，只是实现改成26.3就行
+```
+
+# 
+
+已还原所有版本标记：
+
+- [BakedSubmitNodeCollector.java](core/src/main/java/dev/xcolorful/customgun/client/compat/minecraft/BakedSubmitNodeCollector.java) 的区间标记恢复为 `//    /* [26.2, )`
+- [ClientRenderHelper.java](core/src/main/java/dev/xcolorful/customgun/client/util/ClientRenderHelper.java) 恢复 `[26.2, )` 注释、`--------26.2--------` 分节、`@ApiStatus.AvailableSince("26.2")`，方法与调用名回到 `renderFirstPersonArmArmor26_2` / `ensureFirstPersonArmorModel26_2`，并删掉了新增的 26.3 说明行
+
+实现内容保持不变（26.3 的 `UvMapping` 签名、`submitCrumblingOverlay`、`ItemQuads`、`PalettedTextureManager`）。`./gradlew build -x test --offline` 通过，改动未提交。

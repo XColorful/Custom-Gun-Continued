@@ -4,24 +4,24 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.ApiStatus;
 import org.joml.Quaternionf;
 
@@ -74,7 +74,7 @@ public final class BakedSubmitNodeCollector {
     }
      */
 
-//    /* [1.21.10, 26.2) SubmitNodeCollector / OrderedSubmitNodeCollector
+    /* [1.21.10, 26.2) SubmitNodeCollector / OrderedSubmitNodeCollector
     public static SubmitNodeCollector wrap(SubmitNodeCollector delegate) {
         return new BakedOuter(delegate);
     }
@@ -215,9 +215,9 @@ public final class BakedSubmitNodeCollector {
                     packedLight, packedOverlay, tintColor, sprite, outlineColor, crumblingOverlay);
         }
     }
-//     */
+     */
 
-    /* [26.2, )
+//    /* [26.2, )
     public static SubmitNodeCollector wrap(SubmitNodeCollector delegate) {
         return new BakedOuter(delegate);
     }
@@ -336,5 +336,5 @@ public final class BakedSubmitNodeCollector {
                     lightCoords, overlayCoords, tintedColor, sprite, outlineColor, crumblingOverlay);
         }
     }
-     */
+//     */
 }

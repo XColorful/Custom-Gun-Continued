@@ -56,6 +56,7 @@ public interface IClientAccessTransformer {
      *     <li>Forge / NeoForge 的 hook 参数顺序不同，统一成这个签名</li>
      * </ul>
      */
+//    @Deprecated(since = "1.21.4")
     @ApiStatus.AvailableSince("1.21.1")
     ResourceLocation
     getArmorTexture(

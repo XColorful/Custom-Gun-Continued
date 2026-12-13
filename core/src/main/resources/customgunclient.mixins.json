@@ -18,6 +18,7 @@
     "renderer.ItemEntityRendererMixin",
     "renderer.ItemInHandLayerMixin",
     "renderer.ItemInHandRendererMixin",
+    "renderer.LivingEntityRendererAccessor",
     "sound.SoundManagerMixin"
   ],
   "injectors": {

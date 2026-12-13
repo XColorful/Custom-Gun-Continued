@@ -275,11 +275,15 @@ public class _GunModelRender {
         // [1.20.1, 1.21.6)
         ClientRenderHelper.GL._clear(GL11.GL_STENCIL_BUFFER_BIT);
 
-        // [1.21.6, 26.2)
+        // [1.21.6, 1.21.10)
 //        RenderTarget target = ClientRenderUtils.getMainRenderTarget(Minecraft.getInstance());
 //        if (target.useStencil && target.getDepthTexture() != null) {
 //            RenderSystem.getDevice().createCommandEncoder().clearStencilTexture(target.getDepthTexture(), 0);
 //        }
+
+        // [1.21.10, )
+        // 第一人称手臂盔甲经 SubmitNodeCollector 延迟绘制，模板值必须保留到 flush 之后
+        // 模板测试只按当前窗口烘焙进 RenderType，窗口外的残留值没有读取者
 
         // [26.2, )
     }

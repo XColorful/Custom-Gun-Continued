@@ -39,6 +39,9 @@ public class ClientModConfigTag {
     public static final String enableFirstPersonBulletTracer_path = "EnableFirstPersonBulletTracer";
     public static final String enableFirstPersonBulletTracer_comment = "Whether to render the first-person bullet tracer";
 
+    public static final String renderFirstPersonArmor_path = "RenderFirstPersonArmor";
+    public static final String renderFirstPersonArmor_comment = "Whether to render first-person arm armor";
+
     public static final String renderFirstPersonInvisibleArm_path = "RenderFirstPersonInvisibleArm";
     public static final String renderFirstPersonInvisibleArm_comment = "Whether to render the first-person arm while invisible";
 

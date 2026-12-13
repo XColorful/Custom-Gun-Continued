@@ -825,3 +825,66 @@ I'll do this in three parts: rename in all branches, canonicalize the shared jav
 `:core:compileJava`（JDK 17）通过；未提交。
 
 **关于“只需要写1.20.1”**：你的消息到达时，我已经把同样的文本同步到了 1.21.10 / 26.1.2 / 26.2（改名、canonical javadoc、区间注释、deprecated 清理），三支 `:core:compileJava` 都通过了。它们现在和 core 的骨架文本一致，merge core1.20.1 时基本可以直接对齐；如果你希望这三支保持原样，告诉我，我再单独处理回退。
+
+# 
+---
+
+```
+现在继续实现26.2的ItemPhysicCompat，javadoc更新需要同步到core1.20.1
+历史进度见#114 Item-Physic-compat.md文档
+优先看仓库源码，其次反编译.jar验证
+```
+
+# 
+
+26.2 的 ItemPhysic 1.8.15 与 1.21.11 的 `submit` 字节码逻辑逐行一致（只是包名迁移），原版 `ItemTransform.apply` 仍写入 `-0.5`，延迟提交的 pose 仍是世界空间。现在把 26.2 实现补上并切换分派。
+
+26.2 的 ItemPhysicCompat 已补完，并在 core1.20.1 同步了同一份实现与 javadoc。
+
+## 核对结果（先源码，后字节码）
+
+- **ItemPhysic 1.8.15（mc26.2）**：反编译 `ItemPhysicClient.submit` 后确认，旋转/位移序列与 1.21.11 的 1.8.14 逐行一致 —— `XP(90°)·ZP(rotY)` → `translate(0,0,-0.04-bob·0.05/2π)` → `YP(xRot)` → `ItemStackRenderState.submit`。`isBlock` 取 `usesBlockLight()`，CGC 的 `gui_light: front` 为 false，因此继续用 `ITEM_PHYSIC_Z_OFFSET`，不需要 1.21.4 的特殊偏移。
+- **原版 26.2**：`ItemTransform.apply` 的 `NO_TRANSFORM` 分支仍写 `translate(-0.5,-0.5,-0.5)`，所以 `CENTER_OFFSET` 有效；`LevelExtractor` 先抽完全部 state、`LevelRenderer.submitEntities` 再提交，`EntityRenderDispatcher.submit` 传入的只是「实体位置 - 摄像机位置」的纯平移，pose 线性部分仍是世界空间。
+- **朝向冻结**：26.2 每次抽取都 `new ItemEntityRenderState`（`EntityRenderer.createRenderState`），现有「抽取期记 state→id、`EntityRenderDispatcher.submit` HEAD 取回」的 mixin 组合仍然成立；mixin 目标描述符已用 `javap` 对 26.2 游戏 jar 核对。
+
+## 改动
+
+- [ItemPhysicCompat.java:88](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:88)：26.2 分派改为 `normalizeGroundPose_26_2`。
+- [ItemPhysicCompat.java:321](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:321)：实现 26.2 版本（局部旋转判据、反推实体位置、`Ry(headingYaw)` 还原、`alignGroundNode` 决定最终高度）。
+- 类 javadoc 与 `VANILLA_GROUND_LIFT` 注释更新：说明 1.21.6 起抬升公式变化只影响中间姿态，最终高度由 `alignGroundNode` 完全覆盖，因此继续沿用常量。
+- [core1.20.1 的 ItemPhysicCompat](D:/Github/Custom-Gun-Continued/core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:321)：同一段实现与 javadoc 已同步，26.2 块与 26.2 分支逐字一致（已 diff 验证）。
+
+## 验证
+
+- 26.2 工作区 `:core:compileJava`（JDK 21）通过。
+- core1.20.1 工作区 `:core:compileJava`（JDK 17）通过。
+- **未进游戏验证**丢枪/配件/弹药的实际贴地与朝向，也未提交。core1.20.1 里 `#114 Item-Physics-compat.md` 的未提交改动是之前就有的，不属于本次修改。
+
+# 
+
+```
+写在类头javadoc的需要区分是否是26.2才是用ageInTicks，否则需要区分旧版本和新版本
+```
+
+# 
+
+反编译结果修正了一个细节：`YP(xRot)` 并不是只有 gui3d 物品才有——1.20.1/1.21.1 在 `getAge() != 0` 时会为所有物品叠加，只是 gui3d 物品额外有 `±0.2` 的上下平移；1.21.4 起改读 render state 的 `ageInTicks`。现在按这个边界改类头 javadoc。
+
+已按版本区间改好类头 javadoc，26.2 分支与 core1.20.1 文本一致。
+
+反编译核对后，`YP(xRot)` 的真实边界是：
+
+| 版本 | 判定条件 | 来源 |
+|---|---|---|
+| 1.20.1 / 1.21.1（1.8.17） | `entity.getAge() != 0` | `ItemPhysicClient.render(ItemEntity, …)` |
+| 1.21.4（1.8.4） | render state 的 `ageInTicks != 0` | `render(ItemEntityRenderState, …)` |
+| 1.21.10 / 26.2（1.8.11 / 1.8.15） | 同上 `ageInTicks != 0` | `ItemPhysicClient.submit` |
+
+所以 `ageInTicks` 不是 26.2 才引入的，而是从 1.21.4 改用 render state 起就是它；旧版用的是 `entity.getAge()`。另外旧版并非“只有 isGui3d 物品才翻滚”——`YP(xRot)` 对同一路径上的所有物品生效，`isGui3d` 只是额外做了 `±0.2` 的上下平移（两次平移被 Y 轴旋转隔开但方向不变，实际抵消）。
+
+改动位置：
+
+- [ItemPhysicCompat.java:22](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:22)
+- [core1.20.1 的 ItemPhysicCompat.java](D:/Github/Custom-Gun-Continued/core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:22)
+
+只改注释，没有重新编译；代码未提交。

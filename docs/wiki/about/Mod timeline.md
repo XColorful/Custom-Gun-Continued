@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组时间线
-> wiki 版本：`26.12.42`.4
+> wiki 版本：`26.12.42`.5
 
 ## 时间线节点
 
@@ -15,6 +15,7 @@
 
 ### 2026
 
+- 2026-12-16（该时间无权威证明）：Custom Gun Continued wiki 更新首个跨版本开发经验文档[ResourceLocation使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention)，是分析和降低移植成本最典型的案例之一
 - 2026-12-14：Custom Gun Continued 26.4 发布[GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.12.42)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/10282578)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.12.42)，修复 26.12.41.1 未能处理的 26.4 OpenGL/Vulkan 模板测试问题
 - 2026-12-13（该时间无权威证明）：Custom Gun Continued [7bf929bb](https://github.com/XColorful/Custom-Gun-Continued/commit/7bf929bbd492a3ecb9d0de474c0255dda7cd8008) 完成 1.20.1-26.4 第一人称手臂盔甲渲染
 - 2026-12-13（该时间无权威证明）：Custom Gun Continued [cdf7af5d](https://github.com/XColorful/Custom-Gun-Continued/commit/cdf7af5d2539418b7e18235befc455c31268fb0a) 完成 1.20.4-26.4 内置 ItemPhysic 兼容
@@ -224,7 +225,7 @@ OpenYSM，一把火，烧尽了幻想
 **王侯将相宁有种乎！**
 
 # English
-> wiki version: `26.12.42`.4
+> wiki version: `26.12.42`.5
 
 ## Timeline Milestones
 
@@ -238,6 +239,7 @@ Key milestones worth knowing to get the full picture of Custom Gun Continued:
 
 ### 2026
 
+- 2026-12-16 (unverified timestamp): Custom Gun Continued wiki publishes its first cross-version development experience document, [ResourceLocation usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention), one of the most representative cases for analyzing and reducing porting cost.
 - 2026-12-14: Custom Gun Continued 26.4 is released on [GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.12.42)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/10282578)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.12.42), fixing the 26.4 OpenGL/Vulkan stencil test issue that 26.12.41.1 failed to handle.
 - 2026-12-13 (unverified timestamp): Custom Gun Continued [7bf929bb](https://github.com/XColorful/Custom-Gun-Continued/commit/7bf929bbd492a3ecb9d0de474c0255dda7cd8008) completes first-person arm armor rendering for 1.20.1–26.4.
 - 2026-12-13 (unverified timestamp): Custom Gun Continued [cdf7af5d](https://github.com/XColorful/Custom-Gun-Continued/commit/cdf7af5d2539418b7e18235befc455c31268fb0a) completes built-in ItemPhysic compatibility for 1.20.4–26.4.

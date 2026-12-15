@@ -116,6 +116,9 @@
 				- [目录结构](https://github.com/XColorful/Custom-Gun-Continued/wiki/Directory-structure)
 				- [如何添加功能](https://github.com/XColorful/Custom-Gun-Continued/wiki/How-to-add-features)
 				- [面对历史遗留问题](https://github.com/XColorful/Custom-Gun-Continued/wiki/Facing-legacy-issues)
+			- 项目规范
+				- [移植复杂度与移植成本](https://github.com/XColorful/Custom-Gun-Continued/wiki/Port-complexity-and-port-cost)
+				- [ResourceLocation使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention)
 ---
 - [Home](https://github.com/XColorful/Custom-Gun-Continued/wiki#English)
 	- 🛠️Configuration
@@ -231,3 +234,6 @@
 				- [Directory structure](https://github.com/XColorful/Custom-Gun-Continued/wiki/Directory-structure#English)
 				- [How to add features](https://github.com/XColorful/Custom-Gun-Continued/wiki/How-to-add-features#English)
 				- [Facing legacy issues](https://github.com/XColorful/Custom-Gun-Continued/wiki/Facing-legacy-issues#English)
+			- Project conventions
+				- [Port complexity and port cost](https://github.com/XColorful/Custom-Gun-Continued/wiki/Port-complexity-and-port-cost#English)
+				- [ResourceLocation usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention#English)

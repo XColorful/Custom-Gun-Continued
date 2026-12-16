@@ -191,7 +191,7 @@ public void render() {
 #### 函数版本区间
 
 在不同版本调用异名异参函数
-- 通常在[版本隔离区间](#版本隔离区间)使用，这里举一个适配`复制粘贴`的专用写法
+- 通常在[版本隔离区间](#版本隔离区间)使用，这里举一个适配`查找替换`的专用写法
 ```java
 // 1.20.1
 public static void setFirstPersonArmCollector(Object collector) {

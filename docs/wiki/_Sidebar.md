@@ -119,6 +119,7 @@
 			- 项目规范
 				- [移植复杂度与移植成本](https://github.com/XColorful/Custom-Gun-Continued/wiki/Port-complexity-and-port-cost)
 				- [ResourceLocation使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention)
+				- [NBT使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/NBT-usage-convention)
 ---
 - [Home](https://github.com/XColorful/Custom-Gun-Continued/wiki#English)
 	- 🛠️Configuration
@@ -237,3 +238,4 @@
 			- Project conventions
 				- [Port complexity and port cost](https://github.com/XColorful/Custom-Gun-Continued/wiki/Port-complexity-and-port-cost#English)
 				- [ResourceLocation usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention#English)
+				- [NBT usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/NBT-usage-convention#English)

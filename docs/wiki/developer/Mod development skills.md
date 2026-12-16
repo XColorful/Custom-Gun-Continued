@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组开发skills
-> wiki 版本：`26.12.42`.7
+> wiki 版本：`26.12.42`.8
 
 将开发技能带给新人。
 
@@ -29,6 +29,7 @@
 
 实践指导：
 - [ResourceLocation使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention)：入门了解移植复杂度分析
+- [NBT使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/NBT-usage-convention)：最具代表性的降低移植复杂度的思想
 
 ## 进阶技能
 
@@ -53,7 +54,7 @@
 > - 新时代的开发者，联合起来！
 
 # English
-> wiki version: `26.12.42`.7
+> wiki version: `26.12.42`.8
 
 Bringing development skills to newcomers.
 
@@ -81,6 +82,7 @@ Basic theory:
 
 Practical guidance:
 - [ResourceLocation usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention#English): Introduction to port complexity analysis.
+- [NBT usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/NBT-usage-convention#English): The most representative idea for reducing port complexity.
 
 ## Advanced skills
 

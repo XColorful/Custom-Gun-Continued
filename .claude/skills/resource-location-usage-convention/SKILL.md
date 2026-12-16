@@ -3,6 +3,8 @@ name: resource-location-usage-convention
 description: 在 Minecraft 跨版本模组中使用`ResourceLocation`/`Identifier`时必须遵守的使用规范
 ---
 
+若 Agent 应用该规范时仍有疑问，则进一步阅读`docs/wiki/developer/skills/ResourceLocation usage convention.md`
+
 ## 目的
 
 - 降低跨版本开发时的移植成本

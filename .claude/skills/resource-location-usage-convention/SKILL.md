@@ -53,7 +53,7 @@ for (var xxxLocation : IApi.getLocations()) {
 复杂类型的`for`不强制使用`var`，但循环体内临时变量仍使用`var`：
 ```java
 for (Map.Entry<ResourceLocation, V> entry : IApi.getXXX()) {
-var xxxLocation = entry.getKey();
+	var xxxLocation = entry.getKey();
 }
 ```
 

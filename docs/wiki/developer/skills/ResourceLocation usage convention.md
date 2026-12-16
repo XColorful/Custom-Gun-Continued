@@ -9,8 +9,8 @@
 > 对应 SKILL `resource-location-usage-convention`
 
 ## 目的
-  
-- 降低跨版本开发时的移植成本  
+
+- 降低跨版本开发时的移植成本
 - 统一变量命名，避免滥用`id`命名而与`Entity#id`等其他标识符类型混淆
 
 ## 背景
@@ -149,8 +149,8 @@ Usage conventions that must be followed when using `ResourceLocation`/`Identifie
 > Corresponding skill: `resource-location-usage-convention`
 
 ## Purpose
-  
-- Reduce porting cost during cross-version development  
+
+- Reduce porting cost during cross-version development
 - Unify variable naming to avoid overusing `id` and confusing it with other identifier types such as `Entity#id`
 
 ## Background

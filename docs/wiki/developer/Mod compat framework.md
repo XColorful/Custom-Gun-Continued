@@ -345,7 +345,7 @@ CGC 不保证钩子类的继续存在：
 - CGC 不会替你回答“如何在 26.4 NeoForge 加载一个 1.20.1 Forge 模组”
 
 # English
-> wiki version: `26.12.42`.9
+> wiki version: `26.12.42`.10
 
 ## Design Intent
 

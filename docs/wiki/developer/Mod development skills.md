@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组开发skills
-> wiki 版本：`26.12.42`.8
+> wiki 版本：`26.12.42`.9
 
 将开发技能带给新人。
 
@@ -21,6 +21,8 @@
 
 了解本模组和上手开发所需的知识与规范
 > “我来到这个项目之后，需要知道什么？”
+
+- [可复用的同构设计](https://github.com/XColorful/Custom-Gun-Continued/wiki/Reusable-isomorphic-design)：跨文件复用，让后人可学；跨模组复用，让众人可学
 
 ### 跨版本开发规范
 
@@ -54,7 +56,7 @@
 > - 新时代的开发者，联合起来！
 
 # English
-> wiki version: `26.12.42`.8
+> wiki version: `26.12.42`.9
 
 Bringing development skills to newcomers.
 
@@ -74,6 +76,8 @@ General development skills that apply beyond any specific mod.
 
 The knowledge and conventions needed to understand this mod and get started with development.
 > “What do I need to know when I join this project?”
+
+- [Reusable isomorphic design](https://github.com/XColorful/Custom-Gun-Continued/wiki/Reusable-isomorphic-design#English): Reuse across files, so those who come after can learn; reuse across mods, so everyone can learn
 
 ### Cross-version development conventions
 

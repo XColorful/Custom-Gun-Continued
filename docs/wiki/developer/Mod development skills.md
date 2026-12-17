@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组开发skills
-> wiki 版本：`0.0.8`.6
+> wiki 版本：`26.12.42`.10
 
 将开发技能带给新人。
 
@@ -21,6 +21,18 @@
 
 了解本模组和上手开发所需的知识与规范
 > “我来到这个项目之后，需要知道什么？”
+
+- [可复用的同构设计](https://github.com/XColorful/Custom-Gun-Continued/wiki/Reusable-isomorphic-design)：跨文件复用，让后人可学；跨模组复用，让众人可学
+
+### 跨版本开发规范
+
+基本理论：
+- [移植复杂度与移植成本](https://github.com/XColorful/Custom-Gun-Continued/wiki/Port-complexity-and-port-cost)：指出跨版本开发中的移植成本问题
+
+实践指导：
+- [ResourceLocation使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention)：入门了解移植复杂度分析
+- [NBT使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/NBT-usage-convention)：最具代表性的降低移植复杂度的思想
+- [版本区间注释使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide)：分段维护是处理版本差异的主要手段
 
 ## 进阶技能
 
@@ -45,7 +57,7 @@
 > - 新时代的开发者，联合起来！
 
 # English
-> wiki version: `0.0.8`.6
+> wiki version: `26.12.42`.10
 
 Bringing development skills to newcomers.
 
@@ -65,6 +77,18 @@ General development skills that apply beyond any specific mod.
 
 The knowledge and conventions needed to understand this mod and get started with development.
 > “What do I need to know when I join this project?”
+
+- [Reusable isomorphic design](https://github.com/XColorful/Custom-Gun-Continued/wiki/Reusable-isomorphic-design#English): Reuse across files, so those who come after can learn; reuse across mods, so everyone can learn
+
+### Cross-version development conventions
+
+Basic theory:
+- [Port complexity and port cost](https://github.com/XColorful/Custom-Gun-Continued/wiki/Port-complexity-and-port-cost#English): Points out porting cost issues in cross-version development.
+
+Practical guidance:
+- [ResourceLocation usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention#English): Introduction to port complexity analysis.
+- [NBT usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/NBT-usage-convention#English): The most representative idea for reducing port complexity.
+- [Version range comment usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide#English): Segmented maintenance is the primary means of handling version differences.
 
 ## Advanced skills
 

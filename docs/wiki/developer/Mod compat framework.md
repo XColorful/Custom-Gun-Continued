@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组兼容框架
-> wiki version: `26.12.41.1`.8
+> wiki version: `26.12.42`.9
 
 ## 设计意图
 
@@ -26,6 +26,8 @@
 |Entity Model Features|✅|✅|✅首发跟进|绝大多数实体动画全部失效|部分模组及包含 Fresh Animation 系列在内的资源包|
 |越肩视角|✅|✅|✅跟进但不实时|第三人称视角退化|部分玩家|
 |PlayerRevive|✅|✅|✅实时跟进|特定玩法退化/不可用|特定玩法受众|
+|ItemPhysic|✅|✅|✅首发跟进|特定场景外观退化|特定外观受众|
+|First-person Model|✅|✅|✅实时跟进|第一人称外观退化|特定外观受众|
 |OpenYSM|❌|❌|❌|Yes Steve Model 继续闭源加密|特定 IP 受众|
 |Yes Steve Model|❌|❌|❌|大量其他 IP 形象失去高模|特定 IP 受众|
 |加速渲染|❌|❌|❌|已有替代优化模组|减少对其他模组的不兼容性|
@@ -42,6 +44,8 @@
 |Iris Shaders|✅内置兼容已为 [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader) 预留钩子类|需添加渲染兼容|新版本常变更而 NeoForge 版更新不够实时，采用内置无害钩子类配合 [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader) 延迟上线的兼容策略；不覆盖低配机关光影场景|
 |越肩视角|✅已内置非编译期依赖兼容|需添加后坐力兼容、切视角兼容|内置后坐力兼容具有必要性，但不满足[引入编译期依赖的原则](#依赖原则)|
 |PlayerRevive|✅已内置非编译期依赖兼容，由 [CGC Compat: Revive](https://github.com/XColorful/CGC-Compat-Revive) 扩展游戏内配置项|需添加倒地禁枪|PlayerRevive 本应拦截倒地使用物品，CGC 自身的枪械机制使得无法被拦截，需要 CGC 来兼容；“手动允许倒地使用枪械”则由扩展模组实现|
+|ItemPhysic|✅已内置非编译期依赖兼容|需修正掉落物渲染朝向|“枪半截在地里”显然需要兼容，由于 ItemPhysic 对掉落物渲染旋转跨版本稳定、扩展模组可复用以及对渲染的改动面小，由 CGC 官方内置兼容点并跨版本统一|
+|First-person Model|✅已添加非内置编译期依赖兼容，由 [CGC Compat: FpModel](https://github.com/XColorful/CGC-Compat-FpModel) 实现兼容|需处理两个模组接管第一人称的冲突/重复接管|兼容方案分析见 [#112](https://github.com/XColorful/Custom-Gun-Continued/issues/112)，适合在 CGC 自身加内置兼容点，并将兼容实现外置到单独模组|
 |OpenYSM|❌未兼容|添加第三人称手持物动画|模组完全接管第三人称渲染，且仅支持特定版本|
 |Yes Steve Model|❌不兼容|添加第三人称手持物动画|模组完全接管第三人称渲染，其闭源实现多次变更，且仅支持特定版本|
 |加速渲染|❌内置钩子类沿用 TaCZ 兼容写法，无 1.21.4-26.1.2 及 26.2+（延迟渲染）实现|需规避加速渲染对渲染的干扰|优化不覆盖 CGC 渲染场景，且由加速渲染自身接管部分渲染环节引起对其他模组的不兼容性|
@@ -341,7 +345,7 @@ CGC 不保证钩子类的继续存在：
 - CGC 不会替你回答“如何在 26.4 NeoForge 加载一个 1.20.1 Forge 模组”
 
 # English
-> wiki version: `26.12.41.1`.8
+> wiki version: `26.12.42`.10
 
 ## Design Intent
 
@@ -366,6 +370,8 @@ The following criteria provide an intuitive overview:
 |Entity Model Features|✅|✅|✅Day-one support|Animations for most entities stop working entirely|Certain mods and resource packs, including the Fresh Animations series|
 |Shoulder Surfing Reloaded|✅|✅|✅Follows updates, but not in real time|Third-person perspective becomes more limited|Some players|
 |PlayerRevive|✅|✅|✅Real-time updates|Certain gameplay mechanics become degraded or unavailable|Players who use specific gameplay mechanics|
+|ItemPhysic|✅|✅|✅Day-one support|Appearance degrades in specific scenes|Players who care about specific appearances|
+|First-person Model|✅|✅|✅Real-time updates|First-person appearance degrades|Players who care about specific appearances|
 |OpenYSM|❌|❌|❌|Yes Steve Model remains closed-source and encrypted|Users of specific IP characters|
 |Yes Steve Model|❌|❌|❌|Many other IP character models lose their high-poly models|Users of specific IP characters|
 |Accelerated Rendering|❌|❌|❌|Alternative optimization mods are already available|Fewer incompatibilities with other mods|
@@ -382,6 +388,8 @@ As of CGC `26.12.41`, the reasons behind the current compatibility status of var
 |Iris Shaders|✅ Built-in compatibility hooks have been reserved for [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader)|Rendering compatibility needs to be added|New versions frequently introduce changes, while the NeoForge version does not receive sufficiently timely updates. The strategy is to retain harmless built-in hook classes and defer the actual compatibility implementation to [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader). This compatibility strategy does not cover shader use cases on low-end hardware.|
 |Shoulder Surfing Reloaded|✅ Built-in compatibility without compile-time dependencies|Recoil compatibility and perspective-switching compatibility need to be added|Built-in recoil compatibility is necessary, but does not meet [the principles for introducing compile-time dependencies](#Dependency-Principles).|
 |PlayerRevive|✅ Built-in compatibility without compile-time dependencies; in-game configuration options are extended by [CGC Compat: Revive](https://github.com/XColorful/CGC-Compat-Revive)|Preventing weapon use while downed needs to be added|PlayerRevive is supposed to intercept item usage while a player is downed. However, CGC's own weapon mechanics prevent PlayerRevive from intercepting weapon usage, so CGC itself needs to implement the compatibility.|
+|ItemPhysic|✅ Built-in compatibility without compile-time dependencies|Dropped-item render orientation needs to be fixed|"A gun half-buried in the ground" clearly calls for compatibility. Since ItemPhysic's dropped-item render rotation is stable across versions, addon mods can reuse it, and the rendering change surface is small, CGC officially builds in the compatibility point and unifies it across versions.|
+|First-person Model|✅ Non-built-in compile-time dependency compatibility has been added, implemented by [CGC Compat: FpModel](https://github.com/XColorful/CGC-Compat-FpModel)|The conflict/redundant takeover of first-person by the two mods needs to be handled|See [#112](https://github.com/XColorful/Custom-Gun-Continued/issues/112) for the compatibility approach analysis. It is suitable to add a built-in compatibility point in CGC itself and externalize the compatibility implementation into a separate mod.|
 |OpenYSM|❌ Not compatible|Add third-person held-item animations|The mod completely takes over third-person rendering and only supports specific versions.|
 |Yes Steve Model|❌ Not compatible|Add third-person held-item animations|The mod completely takes over third-person rendering. Its closed-source implementation has undergone multiple changes, and it only supports specific versions.|
 |Accelerated Rendering|❌ Built-in hook classes retain the TaCZ compatibility implementation. No implementation is available for 1.21.4–26.1.2 or 26.2+ (deferred rendering).|Prevent interference with CGC rendering caused by Accelerated Rendering|Its optimizations do not cover CGC rendering scenarios. In addition, Accelerated Rendering takes over certain rendering stages itself, causing incompatibilities with other mods.|
@@ -390,12 +398,12 @@ As of CGC `26.12.41`, the reasons behind the current compatibility status of var
 
 The mod compatibility is designed as follows:
 - The main mod reserves _Mixin injection points_, where the default behavior/return value corresponds to disabling the compatibility.
-- The original compatibility content is migrated to extension mods.
+- The original compatibility content is migrated to addon mods.
 
 Reasons:
 - Relieves the main mod of unnecessary burdens, keeping it lightweight.
 - Not all mods are updated across all versions.
-- Placing the compatibility parts into extension mods allows for **parallel development**.
+- Placing the compatibility parts into addon mods allows for **parallel development**.
 
 ### Who Maintains Compatibility
 
@@ -419,26 +427,26 @@ For non-built-in compatibility:
 
 | |TaCZ|CGC|
 |---|---|---|
-|Extension mod injects Mixin into the main mod|✅OK|✅OK|
+|Addon mod injects Mixin into the main mod|✅OK|✅OK|
 |Can the main mod start independently after an update?|✅Yes|✅Yes|
-|Can the extension mod start after the main mod updates?|❌May crash|❌May crash|
-|Does the main mod provide the extension mod's functionality?|❌Requires installing an additional mod|❌Requires installing an additional mod|
-|An extension mod written by tomorrow|❌Not built in|❌Not built in|
-|Main mod 1.21.1 NeoForge version starting together with extension mod 1.20.1 Forge version|❌Compatibility not guaranteed|❌Compatibility not guaranteed|
+|Can the addon mod start after the main mod updates?|❌May crash|❌May crash|
+|Does the main mod provide the addon mod's functionality?|❌Requires installing an additional mod|❌Requires installing an additional mod|
+|An addon mod written by tomorrow|❌Not built in|❌Not built in|
+|Main mod 1.21.1 NeoForge version starting together with addon mod 1.20.1 Forge version|❌Compatibility not guaranteed|❌Compatibility not guaranteed|
 |Main mod 1.21.1 NeoForge version starting together with a 26.4 Fabric mod|❌Compatibility not guaranteed|❌Compatibility not guaranteed|
-|After a major update to the main mod, how compatible are the extension mod's Mixin injection points?|❌Changelog states crash risk|❔Some may be resolved in advance through hook-class collaboration|
-|Extension mods do not conflict with each other|❌Compatibility not guaranteed|❔May be avoided in advance using hook classes|
-|Conflicts between extension mods|❌Cannot be handled|❔May be implemented by arranging hook classes|
-|Are extension mod injection points visible in the main mod?|❌Requires manual investigation|❔Visible hook classes may exist|
+|After a major update to the main mod, how compatible are the addon mod's Mixin injection points?|❌Changelog states crash risk|❔Some may be resolved in advance through hook-class collaboration|
+|Addon mods do not conflict with each other|❌Compatibility not guaranteed|❔May be avoided in advance using hook classes|
+|Conflicts between addon mods|❌Cannot be handled|❔May be implemented by arranging hook classes|
+|Are addon mod injection points visible in the main mod?|❌Requires manual investigation|❔Visible hook classes may exist|
 |Disclosing the internal implementation of a closed-source mod authorized by TaCZ|❌Barber paradox|❌Irrelevant to me|
-|After Minecraft 26.4 changes the API, how compatible are extension mods?|❌Has not yet caught up with the new version|❔May reuse the cross-version unified ABI maintained by the main mod|
+|After Minecraft 26.4 changes the API, how compatible are addon mods?|❌Has not yet caught up with the new version|❔May reuse the cross-version unified ABI maintained by the main mod|
 |When the main mod requires a major architectural overhaul|⚠️Can the existing ecosystem keep up?|⁉️The whole world changes drastically, but the hook classes remain unchanged?|
 
 The most important question is:
 - If a major architectural overhaul would require the existing ecosystem to undergo large-scale re-adaptation, is there still enough rallying power to get the entire ecosystem to rebuild from scratch together?
-- When moving to a new version, must every extension mod learn the version differences on its own?
-- If the main mod has already taken the lead and provides a cross-version-stable ABI solution, should extension mods vote with their feet?
-- Must extension mods necessarily follow the traditional per-version adaptation model? Since Minecraft removed obfuscation, there is a version line called 1.21.11+.
+- When moving to a new version, must every addon mod learn the version differences on its own?
+- If the main mod has already taken the lead and provides a cross-version-stable ABI solution, should addon mods vote with their feet?
+- Must addon mods necessarily follow the traditional per-version adaptation model? Since Minecraft removed obfuscation, there is a version line called 1.21.11+.
 
 ## Brief Showcase
 
@@ -654,11 +662,11 @@ Method-specific hook classes officially maintained by CGC:
 > See [Who Maintains Compatibility](#Who-Maintains-Compatibility) for the rationale.
 
 When adding new mod compatibility:
-- If the existing code is sufficient to meet the requirements, develop it independently within the extension mod directly.
+- If the existing code is sufficient to meet the requirements, develop it independently within the addon mod directly.
 
 If new injection points need to be added:
 - Fork the main mod repository to proceed with development.
-- Develop the extension mod concurrently, and **test the behavior both with and without the mod installed**.
+- Develop the addon mod concurrently, and **test the behavior both with and without the mod installed**.
 - Once the compatibility logic is confirmed to be stable, submit a PR containing only the necessary modifications for the injection points.
 
 Submitted PRs are subject to the following limitations:
@@ -670,11 +678,11 @@ Submitted PRs are subject to the following limitations:
 
 CGC does not guarantee that hook classes will continue to exist:
 - This does not mean they will necessarily be deleted immediately upon an update.
-- **Extension mods can still submit PRs later.**
+- **Addon mods can still submit PRs later.**
 
-When an injection point is used by multiple extension mods:
+When an injection point is used by multiple addon mods:
 - **This collaboration also contributes to improving CGC.**
 - CGC has a better chance to realize that it should be redesigned into a better "official channel."
 
-If the extension mod author stops updating it:
+If the addon mod author stops updating it:
 - CGC will not answer on your behalf: "How do I load a 1.20.1 Forge mod on 26.4 NeoForge?"

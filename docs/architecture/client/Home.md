@@ -31,7 +31,9 @@
 [模组兼容框架](/docs/wiki/developer/Mod%20compat%20framework.md)
 - ar：加速渲染
 - emf：Entity Model Features
+- firstperson：First-person Model
 - iris：Iris Shaders / Oculus
+- itemphysic：ItemPhysic / ItemPhysicLite
 - optifine：Optifine
 - playeranimator：Player Animator
 - playerrevive：玩家救援
@@ -226,8 +228,10 @@ Module division based on the `dev.xcolorful.customgun.client` top-level package
 
 [Mod compat framework](/docs/wiki/developer/Mod%20compat%20framework.md#English)
 - ar: Accelerated Rendering
-- emf：Entity Model Features
-- iris：Iris Shaders / Oculus
+- emf: Entity Model Features
+- firstperson: First-person Model
+- iris: Iris Shaders / Oculus
+- itemphysic: ItemPhysic / ItemPhysicLite
 - optifine: Optifine
 - playeranimator: Player Animator
 - playerrevive: PlayerRevive

@@ -888,3 +888,70 @@ I'll do this in three parts: rename in all branches, canonicalize the shared jav
 - [core1.20.1 的 ItemPhysicCompat.java](D:/Github/Custom-Gun-Continued/core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:22)
 
 只改注释，没有重新编译；代码未提交。
+
+# 
+---
+
+```
+注意到ItemPhysic项目页官方列出了这个模组，对比下跟CGC内置ItemPhysicCompat（只需看javadoc里描述即可，不用逐版本看CGC）的实现差异，需要对比：
+- 实现所需改动量
+- 已知外观差异（CGC内置是保持平放的立体，而他是把枪当成纸片一样躺在地上）
+- 性能差异
+```
+
+# 
+
+我先看现有的 ItemPhysicCompat 实现和 #114 文档，再看 itemphysicguns 那边的官方兼容实现。
+
+现在读 CGC 的 ItemPhysicCompat javadoc，以及 itemphysicguns 仓库的实现。
+
+读 itemphysicguns 的核心实现（变换、mixin、provider、落地测量）。
+
+已读完 itemphysicguns 的核心实现。再确认两点：它是否提供 CGC 接入点，以及 ItemPhysic Lite 是否同类（CGC 内置只检测 `itemphysic`）。
+
+## 先给结论
+
+[itemphysicguns](D:/Github/itemphysicguns) 是**独立 addon**（KotlinForForge，1.20.1 为主，另有 1.21.1 / 1.21.11 / 26.3 的 portable 移植），只支持 TaCZ、Superb Warfare、Vic's Point Blank、Scorched Guns 2、Guns++，**没有任何 CGC 物品支持**（全仓库搜不到 `customgun`/`IGunGetter`）。所以 ItemPhysic 项目页列出它，并不会同时修复 CGC 的枪；两者同时装也不冲突——它不认识 CGC 的物品，CGC 继续走内置兼容。
+
+根本差别一句话：**CGC 是把 ItemPhysic 的旋转整个逆掉、回到原版 GROUND 姿态；addon 是保留 ItemPhysic 的压平姿态，只在平面内再转一下，并用轮廓测量找落地高度。**
+
+---
+
+## 1. 实现所需改动量
+
+| | CGC 内置 | itemphysicguns |
+|---|---|---|
+| 代码规模 | 3 个渲染器各 2 行调用 + `ClientSetup` 1 行；[ItemPhysicCompat.java:49](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:49) 355 行（大部分 javadoc，实际逻辑约 120 行，含 3 个版本变体）+ 110 行 addon 缓存 + 1 个预留 mixin | 独立模组：主代码约 1500+ 行，含逐枪 pose 表、离屏测量、mixin 插件；另有 4 个 MC 版本的 portable 实现（ASM 注入 + 反射绑定表）、各 loader 入口、CI 矩阵 |
+| 依赖 | 零编译期依赖，无反射、无 ItemPhysic API | 1.20.1 需要 KotlinForForge；对每个枪械模组写 provider，按类名/物品 ID/NBT 识别 |
+| 识别方式 | 纯渲染期启发式：pose 的 `m11 ≈ 0` 即 ItemPhysic 的 `Rx(90°)·Rz(yaw)`，原版 `Ry(spin)` 为 1；不碰 ItemPhysic 内部，版本改动也不影响判据 | Mixin 进 `ItemPhysicClient.render` 第 2 个 `mulPose` 之后（Lite 同点），属于依赖内部结构 |
+| 适配范围 | 任意枪包/配件/弹药，只要模型按 Blockbench `0 0 0` = ground 制作（javadoc 已写明这个约定） | 每种枪/配件手调位移旋转（m870、RPG 弹、Scorched 六件套等），其余 fallback `y=90` |
+| 高度 | 按约定把 `0 0 0` 对齐到碰撞箱 minY，无测量 | 1.20.1 用 `GroundProbe` 离屏渲染测轮廓底；**1.21.1/1.21.11/26.3 的 portable 版没有测量**（其 CI README 原话：只应用固定 pose），实际只有基础 fallback |
+
+如果要反过来让 itemphysicguns 支持 CGC：写一个 provider 很容易，但 CGC 的枪是任意用户枪包、模型各不相同，逐个手调不可行，只能依赖 1.20.1 的自动测量——而它自己的高版本移植恰好没有这部分。
+
+## 2. 外观差异（为什么它像纸片）
+
+数学上很直接：ItemPhysic 叠加 `Rx(90°)·Rz(yaw)`，addon 再右乘 `Ry(90°)`。对枪的模型轴：
+
+- 枪身长度轴 → 水平
+- 枪身「上」轴 → 也水平
+- 枪身「宽」（最薄）轴 → **竖直**
+
+也就是枪被侧立着、薄边朝上，所以看起来是贴在地上的纸片/贴画。[CGC 的做法](core/src/main/java/dev/xcolorful/customgun/client/compat/itemphysic/ItemPhysicCompat.java:19)是撤销这层旋转、重建原版姿态（`Ry(entity yaw)` + 原版抬升），保留 CGC `ground_origin` 的立体侧放（右侧朝上、往右倾），枪的厚度看得见。
+
+另外两个可见差异：
+
+- **空中翻滚**：CGC 渲染期拿不到 `onGround`，一律不翻滚（javadoc 已写明这个代价）；addon 只在落地后才校正，空中保留 ItemPhysic 的物理翻滚。
+- **ItemPhysic Lite**：CGC 内置只检测 `itemphysic`，Lite 不在覆盖范围（addon 的注入点对 Full/Lite 通用）；不过 CGC 的判据本身是 pose 特征，理论上 Lite 走同一套旋转也能命中，只是没有被启用。
+
+## 3. 性能差异
+
+**CGC**：每次 CGC 物品的 `GROUND` 渲染只有几个 `Vector3f`/`Matrix3f` 临时量 + 一次 `transformPosition`；无 GPU 工作、无缓存、无 NBT；未装 ItemPhysic 时是两个空返回。可忽略。
+
+**itemphysicguns**：
+
+- 常规帧：provider 扫描 + `ItemTransform.applyTo` + `WeakHashMap` 查询 + `matches()`（每帧两次 blockstate 查询、`ItemStack.matches`），与 CGC 同量级。
+- 真正的成本在**每遇到一种新的落地配置**做一次轮廓测量：新建 384×384 `TextureTarget`，最多约 10 次离屏模型渲染，每次截屏是 `glReadPixels` 0.59 MB + CPU 扫 14.7 万像素，再销毁 target。`glReadPixels` 会强制 GPU 同步，单次测量可能在渲染线程上造成数十毫秒的尖峰。
+- 结果缓存 5 分钟、最多 256 条（每条含整份 ItemStack NBT + `BakedModel` + `Matrix4f`），每 tick 最多测一个，失败有 10 秒/2 分钟冷却；测量完成前先用基础 pose，落地位置会「跳」一下。
+
+总的来说：CGC 的改动量小一个数量级且不依赖枪械模组数据；addon 用逐枪调参 + 一次性离屏测量换来了「不要求模型遵守落地约定也能自然贴地」，代价是代码量大、版本移植重、测量时有渲染线程尖峰。

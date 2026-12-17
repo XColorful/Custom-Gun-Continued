@@ -50,7 +50,7 @@ public class ItemPhysicCompat {
 
     public static final String MOD_ID = "itemphysic";
 
-    private static boolean available = false;
+    static boolean available = false;
 
     @ApiStatus.Internal
     public static void setAvailable(boolean bool) {

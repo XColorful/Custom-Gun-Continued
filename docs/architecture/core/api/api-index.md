@@ -248,7 +248,7 @@
 - [EventPriority](/docs/api/core/event/EventPriority.md): Event priority, same as Forge/NeoForge
 
 Event Handler Interface:
-- [ICustomEventHandler](/docs/api/core/event/ICustomEventHandler.md): Custom event handler interface, for extension mods
+- [ICustomEventHandler](/docs/api/core/event/ICustomEventHandler.md): Custom event handler interface, for addon mods
 - [IEventHandler](/docs/api/core/event/IEventHandler.md): Mod event handler interface
 
 Listen Event:

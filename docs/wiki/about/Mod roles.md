@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组岗位
-> wiki 版本：`26.12.42`.0
+> wiki 版本：`26.12.42`.1
 
 用途：
 - 介绍模组岗位组成部分
@@ -54,7 +54,7 @@
 
 ## 生产者
 
-> 正如《人月神话》早就说过的，增加人手不一定更好
+> 正如 _《人月神话》_ 早就说过的，增加人手不一定更好
 
 ### 核心开发
 
@@ -159,6 +159,11 @@
 |⌨️🖥️|
 |👷🤖|
 
+##### 功能测试岗
+
+- 👷测试功能是否正常、问题排查
+- 🤖添加测试探针、分析测试日志
+
 ##### 性能优化岗
 
 |📁📄|
@@ -243,7 +248,7 @@
 |😋😫🤬🤔😵‍💫🤪|
 
 # English
-> wiki version: `26.12.42`.0
+> wiki version: `26.12.42`.1
 
 # Mod roles
 
@@ -298,7 +303,7 @@ Viewed intuitively as a top-down look at a real-world workspace:
 
 ## Producers
 
-> As *The Mythical Man-Month* noted long ago, adding more people isn't always better
+> As _The Mythical Man-Month_ noted long ago, adding more people isn't always better
 
 ### Core development
 
@@ -402,6 +407,11 @@ Viewed intuitively as a top-down look at a real-world workspace:
 |————————|
 |⌨️🖥️|
 |👷🤖|
+
+##### Functional testing role
+
+- 👷 Test whether features work properly, problem troubleshooting
+- 🤖 Add test probes, analyze test logs
 
 ##### Performance optimization role
 

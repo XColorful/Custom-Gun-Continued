@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组岗位
-> wiki 版本：`26.12.42`.3
+> wiki 版本：`26.12.42`.4
 
 用途：
 - 介绍模组岗位组成部分
@@ -124,6 +124,19 @@
 - 🧑‍⚖️项目设计取舍
 - 🧑‍🔧重构设计、向后兼容设计
 - 👷🤖兼容实现
+
+##### 旧项目迁移岗
+> [岗位 wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Legacy-project-migration-role)
+
+|⚒️🪚📁📄📜|
+|---|
+|————————|
+|⚖️⌨️🖥️|
+|🧑‍⚖️🧑‍🔧🤖|
+
+- 🧑‍⚖️项目迁移取舍
+- 🧑‍🔧迁移功能说明
+- 🤖批量重构
 
 ##### 美术
 
@@ -254,7 +267,7 @@
 |😋😫🤬🤔😵‍💫🤪|
 
 # English
-> wiki version: `26.12.42`.3
+> wiki version: `26.12.42`.4
 
 Purpose:
 - Introduce the components of mod roles
@@ -377,6 +390,19 @@ Viewed intuitively as a top-down look at a real-world workspace:
 - 🧑‍⚖️ Project design tradeoffs
 - 🧑‍🔧 Refactor design, backward compatibility design
 - 👷🤖 Compatibility implementation
+
+##### Legacy project migration role
+> [Role wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Legacy-project-migration-role#English)
+
+|⚒️🪚📁📄📜|
+|---|
+|————————|
+|⚖️⌨️🖥️|
+|🧑‍⚖️🧑‍🔧🤖|
+
+- 🧑‍⚖️ Project migration tradeoffs
+- 🧑‍🔧 Explain migrated features
+- 🤖 Batch refactoring
 
 ##### Art
 

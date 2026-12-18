@@ -248,9 +248,7 @@
 |😋😫🤬🤔😵‍💫🤪|
 
 # English
-> wiki version: `26.12.42`.1
-
-# Mod roles
+> wiki version: `26.12.42`.2
 
 Purpose:
 - Introduce the components of mod roles

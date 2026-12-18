@@ -105,6 +105,13 @@
 	- ℹ️关于模组
 		- [模组版本](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-version)
 		- [模组时间线](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-timeline)
+		- [模组岗位](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-roles)
+			- [模组系统设计](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-system-design)
+			- [功能设计](https://github.com/XColorful/Custom-Gun-Continued/wiki/Feature-design)
+			- [跨版本维护](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance)
+			- [模组兼容](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-compatibility)
+			- [功能测试岗](https://github.com/XColorful/Custom-Gun-Continued/wiki/Functional-testing-role)
+			- [Wiki岗](https://github.com/XColorful/Custom-Gun-Continued/wiki/Wiki-role)
 	- 🧑‍💻开发者
 		- [模组开发说明](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-development-instructions)
 		- [模组兼容框架](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-compat-framework)
@@ -226,6 +233,13 @@
 	- ℹ️About
 		- [Mod version](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-version#English)
 		- [Mod timeline](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-timeline#English)
+		- [Mod roles](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-roles#English)
+			- [Mod system design](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-system-design#English)
+			- [Feature design](https://github.com/XColorful/Custom-Gun-Continued/wiki/Feature-design#English)
+			- [Cross version maintenance](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance#English)
+			- [Mod compatibility](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-compatibility#English)
+			- [Functional testing role](https://github.com/XColorful/Custom-Gun-Continued/wiki/Functional-testing-role#English)
+			- [Wiki role](https://github.com/XColorful/Custom-Gun-Continued/wiki/Wiki-role#English)
 	- 🧑‍💻Developer
 		- [Mod development instructions](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-development-instructions#English)
 		- [Mod compat framework](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-compat-framework#English)

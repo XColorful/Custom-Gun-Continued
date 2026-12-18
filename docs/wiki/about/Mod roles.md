@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组岗位
-> wiki 版本：`26.12.42`.1
+> wiki 版本：`26.12.42`.3
 
 用途：
 - 介绍模组岗位组成部分
@@ -86,23 +86,27 @@
 |🧑‍🔧🤖👷|
 
 ##### 模组系统设计
+> [岗位 wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-system-design)
 
 - 🧑‍🔧模组架构设计
 - 🤖批量重构
 
 ##### 功能设计
+> [岗位 wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Feature-design)
 
 - 🧑‍🔧功能开发
 - 🤖辅助功能开发
 - 👷功能开发
 
 ##### 跨版本维护
+> [岗位 wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance)
 
 - 🧑‍🔧移植复杂度分析
 - 🤖移植研究、移植实现
 - 👷移植操作
 
 ##### 模组兼容
+> [岗位 wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-compatibility)
 
 - 🧑‍🔧兼容分析
 - 🤖兼容研究、兼容实现
@@ -160,6 +164,7 @@
 |👷🤖|
 
 ##### 功能测试岗
+> [岗位 wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Functional-testing-role)
 
 - 👷测试功能是否正常、问题排查
 - 🤖添加测试探针、分析测试日志
@@ -178,6 +183,7 @@
 ### 用户文档
 
 #### Wiki岗
+> [岗位 wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Wiki-role)
 
 |📄📜|
 |---|
@@ -248,7 +254,7 @@
 |😋😫🤬🤔😵‍💫🤪|
 
 # English
-> wiki version: `26.12.42`.2
+> wiki version: `26.12.42`.3
 
 Purpose:
 - Introduce the components of mod roles
@@ -333,23 +339,27 @@ Viewed intuitively as a top-down look at a real-world workspace:
 |🧑‍🔧🤖👷|
 
 ##### Mod system design
+> [Role wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-system-design#English)
 
 - 🧑‍🔧 Mod architecture design
 - 🤖 Batch refactoring
 
 ##### Feature design
+> [Role wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Feature-design#English)
 
 - 🧑‍🔧 Feature development
 - 🤖 Assist feature development
 - 👷 Feature development
 
 ##### Cross-version maintenance
+> [Role wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance#English)
 
 - 🧑‍🔧 Porting complexity analysis
 - 🤖 Porting research, porting implementation
 - 👷 Porting operations
 
 ##### Mod compatibility
+> [Role wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-compatibility#English)
 
 - 🧑‍🔧 Compatibility analysis
 - 🤖 Compatibility research, compatibility implementation
@@ -407,6 +417,7 @@ Viewed intuitively as a top-down look at a real-world workspace:
 |👷🤖|
 
 ##### Functional testing role
+> [Role wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Functional-testing-role#English)
 
 - 👷 Test whether features work properly, problem troubleshooting
 - 🤖 Add test probes, analyze test logs
@@ -425,6 +436,7 @@ Viewed intuitively as a top-down look at a real-world workspace:
 ### User documentation
 
 #### Wiki role
+> [Role wiki](https://github.com/XColorful/Custom-Gun-Continued/wiki/Wiki-role#English)
 
 |📄📜|
 |---|

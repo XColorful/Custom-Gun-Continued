@@ -110,6 +110,7 @@
 			- [功能设计](https://github.com/XColorful/Custom-Gun-Continued/wiki/Feature-design)
 			- [跨版本维护](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance)
 			- [模组兼容](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-compatibility)
+			- [旧项目迁移岗](https://github.com/XColorful/Custom-Gun-Continued/wiki/Legacy-project-migration-role)
 			- [功能测试岗](https://github.com/XColorful/Custom-Gun-Continued/wiki/Functional-testing-role)
 			- [Wiki岗](https://github.com/XColorful/Custom-Gun-Continued/wiki/Wiki-role)
 	- 🧑‍💻开发者
@@ -238,6 +239,7 @@
 			- [Feature design](https://github.com/XColorful/Custom-Gun-Continued/wiki/Feature-design#English)
 			- [Cross version maintenance](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance#English)
 			- [Mod compatibility](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-compatibility#English)
+			- [Legacy project migration role](https://github.com/XColorful/Custom-Gun-Continued/wiki/Legacy-project-migration-role#English)
 			- [Functional testing role](https://github.com/XColorful/Custom-Gun-Continued/wiki/Functional-testing-role#English)
 			- [Wiki role](https://github.com/XColorful/Custom-Gun-Continued/wiki/Wiki-role#English)
 	- 🧑‍💻Developer

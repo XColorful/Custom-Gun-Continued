@@ -13,7 +13,13 @@
     "pipeline.RenderPassDescriptorBuilderMixin",
     "pipeline.RenderPipelinesMixin",
     "renderer.GlRenderPipelineMixin",
-    "renderer.VulkanRenderPipelineMixin"
+    "renderer.GlDirectStateAccessAccessor",
+    "renderer.GlDirectStateAccessCoreDepthStencilMixin",
+    "renderer.GlDirectStateAccessEmulatedDepthStencilMixin",
+    "renderer.GlCopyTextureDepthStencilMixin",
+    "renderer.VulkanRenderPipelineMixin",
+    "renderer.VulkanGpuTextureViewAspectMixin",
+    "renderer.VulkanCombinedDepthCopyMixin"
   ],
   "injectors": {
     "defaultRequire": 1

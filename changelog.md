@@ -1,5 +1,11 @@
 ### 26.12
 
+#### 26.12.43
+- Fixed built-in ItemPhysic compatibility not recognizing ItemPhysicLite
+
+26.4neoforge:
+- Update non-builtin Iris Shader compatibility
+
 #### 26.12.42
 - Fix early crashes during mod loading failed or resource pack compatibility checks
 - Add render config `RenderFirstPersonArmor`

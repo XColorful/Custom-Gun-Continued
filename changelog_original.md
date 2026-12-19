@@ -1,5 +1,11 @@
 ### 26.12
 
+#### 26.12.43
+- 修复内置 ItemPhysic 兼容未识别 [ItemPhysicLite](https://github.com/CreativeMD/ItemPhysicLite)
+
+26.4neoforge：
+- 更新非内置 Iris Shader 兼容
+
 #### 26.12.42
 - 修复模组加载时异常或进行资源包兼容性检查时的提前崩溃
 - 添加渲染配置`RenderFirstPersonArmor`

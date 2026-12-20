@@ -130,6 +130,7 @@
 				- [ResourceLocation使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention)
 				- [NBT使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/NBT-usage-convention)
 				- [版本区间注释使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide)
+				- [代码风格规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Code-style-convention)
 ---
 - [Home](https://github.com/XColorful/Custom-Gun-Continued/wiki#English)
 	- 🛠️Configuration
@@ -259,3 +260,4 @@
 				- [ResourceLocation usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention#English)
 				- [NBT usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/NBT-usage-convention#English)
 				- [Version range comment usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide#English)
+				- [Code style convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Code-style-convention#English)

@@ -113,10 +113,13 @@ public final class LivingShooterReload extends LivingShooterAspect {
         if (!result.getStateType().isReloading()) {
             this.shooterProperty.reloadTimestamp = -1;
             if (clientReloadTest) { // 写在这是因为代码只有默认实现，测试枪走脚本逻辑
+                assert this.shooterProperty.currentGunItem != null; // 仅测试用
                 ItemStack currentGunItem = this.shooterProperty.currentGunItem.get(); // 测试，默认还在持枪
-                IGun iGun = IGunGetter.fromItemStack(currentGunItem);
-                iGun.setMagAmmoCount(currentGunItem, 0);
-                iGun.setBarrelAmmoCount(currentGunItem, 0);
+                @Nullable IGun iGun = IGunGetter.fromItemStack(currentGunItem);
+                if (iGun != null) {
+                    iGun.setMagAmmoCount(currentGunItem, 0);
+                    iGun.setBarrelAmmoCount(currentGunItem, 0);
+                }
             }
         }
         return result;

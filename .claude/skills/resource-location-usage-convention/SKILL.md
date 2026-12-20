@@ -30,6 +30,8 @@ description: 在 Minecraft 跨版本模组中使用`ResourceLocation`/`Identifie
 2. 变量名后缀必须为`location`，以下为例外：
 	- 变量过于简单，赋值处不包含指定领域语义
 	- 变量名同时用于多个原版注册表键，例如通用处理方法或可复用模板代码
+3. 参数包含`ResourceLocation`时，默认需要单独换行，以下为例外：
+	- 参数只有`ResourceLocation`
 
 ### 标注写法示例
 
@@ -63,4 +65,25 @@ for (Map.Entry<ResourceLocation, V> entry : IApi.getXXX()) {
 ```java
 @Nullable var xxxLocation = IApi.getXXXLocation(xxx);
 if (xxxLocation == null) return;
+```
+
+`ResourceLocation`参数换行：
+```java
+// 1.20.1
+public void foo(ResourceLocation xxxLocation) {
+}
+
+public void foo(int entityId,
+				ResourceLocation xxxLocation,
+				int r, int g, int b) {
+}
+
+// 1.21.11
+public void foo(Identifier xxxLocation) {
+}
+
+public void foo(int entityId,
+				Identifier xxxLocation,
+				int r, int g, int b) {
+}
 ```

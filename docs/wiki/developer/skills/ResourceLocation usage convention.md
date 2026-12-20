@@ -1,7 +1,7 @@
 [English](#English)
 
 # ResourceLocation使用规范
-> wiki 版本：`26.12.42`.0
+> wiki 版本：`26.12.43`.1
 
 入门了解移植复杂度分析
 
@@ -53,6 +53,8 @@
 2. 变量名后缀必须为`location`，以下为例外：
 	- 变量过于简单，赋值处不包含指定领域语义
 	- 变量名同时用于多个原版注册表键，例如通用处理方法或可复用模板代码
+3. 参数包含`ResourceLocation`时，默认需要单独换行，以下为例外：
+	- 参数只有`ResourceLocation`
 
 ### 标准写法示例
 
@@ -86,6 +88,27 @@ for (Map.Entry<ResourceLocation, V> entry : IApi.getXXX()) {
 ```java
 @Nullable var xxxLocation = IApi.getXXXLocation(xxx);
 if (xxxLocation == null) return;
+```
+
+`ResourceLocation`参数换行：
+```java
+// 1.20.1
+public void foo(ResourceLocation xxxLocation) {
+}
+
+public void foo(int entityId,
+				ResourceLocation xxxLocation,
+				int r, int g, int b) {
+}
+
+// 1.21.11
+public void foo(Identifier xxxLocation) {
+}
+
+public void foo(int entityId,
+				Identifier xxxLocation,
+				int r, int g, int b) {
+}
 ```
 
 ## 项目应用示例
@@ -140,8 +163,24 @@ private <T extends ResourcePojo<T>> Map<ResourceLocation, T> parseFromNetworkAsy
 }
 ```
 
+`ResourceLocation`参数换行：
+```java
+// 1.20.1
+public record S2CMessageResourceSound(int entityId,
+                                      ResourceLocation gunLocation, ResourceLocation gunDisplayLocation,
+                                      String soundName, float volume, float pitch, int distance)
+        implements IMessage<S2CMessageResourceSound> {
+
+// 1.21.11
+public record S2CMessageResourceSound(int entityId,
+                                      Identifier gunLocation, Identifier gunDisplayLocation,
+                                      String soundName, float volume, float pitch, int distance)
+        implements IMessage<S2CMessageResourceSound> {
+
+```
+
 # English
-> wiki version: `26.12.42`.0
+> wiki version: `26.12.43`.1
 
 Introduction to port complexity analysis.
 
@@ -193,6 +232,8 @@ In a caller-only scenario, the version differences of `ResourceLocation` have al
 2. Variable names must end with `location`, with the following exceptions:
 	- The variable is too simple, and its assigned value carries no specific domain semantics
 	- The variable name is used for multiple vanilla registry keys at the same time, such as in generic handling methods or reusable template code
+3. Parameters containing `ResourceLocation` must be placed on their own line by default, with the following exceptions:
+	- The only parameter is `ResourceLocation`
 
 ### Standard style examples
 
@@ -226,6 +267,27 @@ Provider interfaces are declared as `@Nullable`:
 ```java
 @Nullable var xxxLocation = IApi.getXXXLocation(xxx);
 if (xxxLocation == null) return;
+```
+
+`ResourceLocation` parameter line breaks:
+```java
+// 1.20.1
+public void foo(ResourceLocation xxxLocation) {
+}
+
+public void foo(int entityId,
+				ResourceLocation xxxLocation,
+				int r, int g, int b) {
+}
+
+// 1.21.11
+public void foo(Identifier xxxLocation) {
+}
+
+public void foo(int entityId,
+				Identifier xxxLocation,
+				int r, int g, int b) {
+}
 ```
 
 ## Project application examples
@@ -278,4 +340,20 @@ private <T extends ResourcePojo<T>> Map<ResourceLocation, T> parseFromNetworkAsy
     }
     return map;
 }
+```
+
+`ResourceLocation` parameter line breaks:
+```java
+// 1.20.1
+public record S2CMessageResourceSound(int entityId,
+                                      ResourceLocation gunLocation, ResourceLocation gunDisplayLocation,
+                                      String soundName, float volume, float pitch, int distance)
+        implements IMessage<S2CMessageResourceSound> {
+
+// 1.21.11
+public record S2CMessageResourceSound(int entityId,
+                                      Identifier gunLocation, Identifier gunDisplayLocation,
+                                      String soundName, float volume, float pitch, int distance)
+        implements IMessage<S2CMessageResourceSound> {
+
 ```

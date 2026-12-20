@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组兼容框架
-> wiki version: `26.12.42`.9
+> wiki version: `26.12.43`.11
 
 ## 设计意图
 
@@ -34,7 +34,7 @@
 
 > “跟进 Minecraft 最新版本速度”以 26.4 为例，“首发跟进”指 Minecraft 新版本更新的 0~48 小时范围内
 
-截止至 CGC `26.12.41`，对于目前各种模组兼容情况的原因说明：
+截止至 CGC `26.12.43`，对于目前各种模组兼容情况的原因说明：
 
 |模组|兼容状态|是否可兼容|理由|
 |---|---|---|---|
@@ -42,6 +42,7 @@
 |Sodium|尚未兼容|暂无待兼容项|暂无兼容性问题|
 |Cloth Config API|✅内置兼容已拆至 [CGC Config Addon](https://github.com/XColorful/CGC-Config-Addon)|可添加游戏内配置项|可自行用其他更好的实现替代，CGC 不指定官方唯一维护的兼容标准|
 |Iris Shaders|✅内置兼容已为 [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader) 预留钩子类|需添加渲染兼容|新版本常变更而 NeoForge 版更新不够实时，采用内置无害钩子类配合 [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader) 延迟上线的兼容策略；不覆盖低配机关光影场景|
+|Entity Model Features|✅已内置非编译期依赖兼容|需添加第一人称渲染兼容|CGC 官方推荐的 [playerAnimator](https://github.com/KosmX/minecraftPlayerAnimator)/[Player Animation Library](https://github.com/PlayerAnimationLibrary/PlayerAnimationLibrary) 替代方案，满足[引入编译期依赖的原则](#依赖原则)，但内置兼容的实现方式更简单迅速|
 |越肩视角|✅已内置非编译期依赖兼容|需添加后坐力兼容、切视角兼容|内置后坐力兼容具有必要性，但不满足[引入编译期依赖的原则](#依赖原则)|
 |PlayerRevive|✅已内置非编译期依赖兼容，由 [CGC Compat: Revive](https://github.com/XColorful/CGC-Compat-Revive) 扩展游戏内配置项|需添加倒地禁枪|PlayerRevive 本应拦截倒地使用物品，CGC 自身的枪械机制使得无法被拦截，需要 CGC 来兼容；“手动允许倒地使用枪械”则由扩展模组实现|
 |ItemPhysic|✅已内置非编译期依赖兼容|需修正掉落物渲染朝向|“枪半截在地里”显然需要兼容，由于 ItemPhysic 对掉落物渲染旋转跨版本稳定、扩展模组可复用以及对渲染的改动面小，由 CGC 官方内置兼容点并跨版本统一|
@@ -345,7 +346,7 @@ CGC 不保证钩子类的继续存在：
 - CGC 不会替你回答“如何在 26.4 NeoForge 加载一个 1.20.1 Forge 模组”
 
 # English
-> wiki version: `26.12.42`.10
+> wiki version: `26.12.43`.11
 
 ## Design Intent
 
@@ -378,7 +379,7 @@ The following criteria provide an intuitive overview:
 
 > Taking Minecraft 26.4 as an example, "update speed for the latest Minecraft version" refers to the time taken to support a new Minecraft release. "Day-one support" means support is released within 0–48 hours of the new Minecraft version's release.
 
-As of CGC `26.12.41`, the reasons behind the current compatibility status of various mods are as follows:
+As of CGC `26.12.43`, the reasons behind the current compatibility status of various mods are as follows:
 
 |Mod|Compatibility status|Remaining compatibility work|Reason|
 |---|---|---|---|
@@ -386,6 +387,7 @@ As of CGC `26.12.41`, the reasons behind the current compatibility status of var
 |Sodium|Not yet compatible|No compatibility work currently required|No known compatibility issues.|
 |Cloth Config API|✅ Built-in compatibility has been extracted into [CGC Config Addon](https://github.com/XColorful/CGC-Config-Addon)|Allows in-game configuration options to be added|Other, potentially better implementations can be used instead. CGC does not mandate a single officially maintained compatibility standard.|
 |Iris Shaders|✅ Built-in compatibility hooks have been reserved for [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader)|Rendering compatibility needs to be added|New versions frequently introduce changes, while the NeoForge version does not receive sufficiently timely updates. The strategy is to retain harmless built-in hook classes and defer the actual compatibility implementation to [CGC Compat: Shader](https://github.com/XColorful/CGC-Compat-Shader). This compatibility strategy does not cover shader use cases on low-end hardware.|
+|Entity Model Features|✅ Built-in compatibility without compile-time dependencies|First-person rendering compatibility needs to be added|CGC officially recommends [playerAnimator](https://github.com/KosmX/minecraftPlayerAnimator)/[Player Animation Library](https://github.com/PlayerAnimationLibrary/PlayerAnimationLibrary) as alternatives, which satisfy [the principles for introducing compile-time dependencies](#Dependency-Principles), but the built-in compatibility approach is simpler and faster to implement|
 |Shoulder Surfing Reloaded|✅ Built-in compatibility without compile-time dependencies|Recoil compatibility and perspective-switching compatibility need to be added|Built-in recoil compatibility is necessary, but does not meet [the principles for introducing compile-time dependencies](#Dependency-Principles).|
 |PlayerRevive|✅ Built-in compatibility without compile-time dependencies; in-game configuration options are extended by [CGC Compat: Revive](https://github.com/XColorful/CGC-Compat-Revive)|Preventing weapon use while downed needs to be added|PlayerRevive is supposed to intercept item usage while a player is downed. However, CGC's own weapon mechanics prevent PlayerRevive from intercepting weapon usage, so CGC itself needs to implement the compatibility.|
 |ItemPhysic|✅ Built-in compatibility without compile-time dependencies|Dropped-item render orientation needs to be fixed|"A gun half-buried in the ground" clearly calls for compatibility. Since ItemPhysic's dropped-item render rotation is stable across versions, addon mods can reuse it, and the rendering change surface is small, CGC officially builds in the compatibility point and unifies it across versions.|

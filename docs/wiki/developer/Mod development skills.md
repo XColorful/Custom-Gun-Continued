@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组开发skills
-> wiki 版本：`26.12.42`.10
+> wiki 版本：`26.12.43`.11
 
 将开发技能带给新人。
 
@@ -33,6 +33,7 @@
 - [ResourceLocation使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention)：入门了解移植复杂度分析
 - [NBT使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/NBT-usage-convention)：最具代表性的降低移植复杂度的思想
 - [版本区间注释使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide)：分段维护是处理版本差异的主要手段
+- [代码风格规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Code-style-convention)：提高跨版本可读性的代码风格
 
 ## 进阶技能
 
@@ -57,7 +58,7 @@
 > - 新时代的开发者，联合起来！
 
 # English
-> wiki version: `26.12.42`.10
+> wiki version: `26.12.43`.11
 
 Bringing development skills to newcomers.
 
@@ -89,6 +90,7 @@ Practical guidance:
 - [ResourceLocation usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention#English): Introduction to port complexity analysis.
 - [NBT usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/NBT-usage-convention#English): The most representative idea for reducing port complexity.
 - [Version range comment usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide#English): Segmented maintenance is the primary means of handling version differences.
+- [Code style convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Code-style-convention#English): Code style that improves cross-version readability.
 
 ## Advanced skills
 

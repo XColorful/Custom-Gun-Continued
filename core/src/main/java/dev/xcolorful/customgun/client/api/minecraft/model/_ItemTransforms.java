@@ -3,6 +3,7 @@ package dev.xcolorful.customgun.client.api.minecraft.model;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import dev.xcolorful.customgun.core.api.minecraft.model.ItemTransformContext;
+import dev.xcolorful.customgun.core.api.minecraft.model.ItemTransformContextTag;
 import dev.xcolorful.customgun.core.resource.ResourcePojo;
 import dev.xcolorful.customgun.core.util.JsonUtils;
 import net.minecraft.client.renderer.block.model.ItemTransform;
@@ -10,7 +11,6 @@ import net.minecraft.world.item.ItemDisplayContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.util.Arrays;
 
 /**
  * 原版 {@code ItemTransforms} 的跨版本包装
@@ -44,13 +44,17 @@ public final class _ItemTransforms extends ResourcePojo<_ItemTransforms> {
         reader.beginObject(); {
             while (reader.hasNext()) {
                 String key = reader.nextName();
-                ItemTransformContext context = ItemTransformContext.fromString(key);
-                if (context == null) {
-                    this.readCustomKey(reader, key);
-                    continue;
+                switch (key) {
+                    case ItemTransformContextTag.THIRD_PERSON_LEFT_HAND -> pojo.thirdPersonLeftHand = JsonUtils.read(reader, _ItemTransform::fromJson);
+                    case ItemTransformContextTag.THIRD_PERSON_RIGHT_HAND -> pojo.thirdPersonRightHand = JsonUtils.read(reader, _ItemTransform::fromJson);
+                    case ItemTransformContextTag.FIRST_PERSON_LEFT_HAND -> pojo.firstPersonLeftHand = JsonUtils.read(reader, _ItemTransform::fromJson);
+                    case ItemTransformContextTag.FIRST_PERSON_RIGHT_HAND -> pojo.firstPersonRightHand = JsonUtils.read(reader, _ItemTransform::fromJson);
+                    case ItemTransformContextTag.HEAD -> pojo.head = JsonUtils.read(reader, _ItemTransform::fromJson);
+                    case ItemTransformContextTag.GUI -> pojo.gui = JsonUtils.read(reader, _ItemTransform::fromJson);
+                    case ItemTransformContextTag.GROUND -> pojo.ground = JsonUtils.read(reader, _ItemTransform::fromJson);
+                    case ItemTransformContextTag.FIXED -> pojo.fixed = JsonUtils.read(reader, _ItemTransform::fromJson);
+                    default -> this.readCustomKey(reader, key);
                 }
-                _ItemTransform transform = _ItemTransform.fromJson(reader);
-                if (transform != null) context.setTransform(pojo, transform);
             }
         }
         reader.endObject();

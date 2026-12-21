@@ -1,5 +1,9 @@
 ### 26.12
 
+#### 26.12.43.1
+开发者：
+- 添加跨版本统一的`ItemTransform`解析
+
 #### 26.12.43
 - 修复内置 ItemPhysic 兼容未识别 [ItemPhysicLite](https://github.com/CreativeMD/ItemPhysicLite)
 

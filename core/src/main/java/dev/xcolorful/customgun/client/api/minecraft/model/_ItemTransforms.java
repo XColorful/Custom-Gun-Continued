@@ -35,7 +35,7 @@ public final class _ItemTransforms extends ResourcePojo<_ItemTransforms> {
     private ItemTransform[] _transformsCache;
 
     private static final _ItemTransforms PARSER = new _ItemTransforms();
-    public static @Nullable _ItemTransforms fromJson(JsonReader reader) throws IOException {
+    public static _ItemTransforms fromJson(JsonReader reader) throws IOException {
         return PARSER.fromJsonReader(reader);
     }
     @Override

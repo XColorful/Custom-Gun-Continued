@@ -1,5 +1,9 @@
 ### 26.12
 
+#### 26.12.43.1
+For Developer:
+- Add cross-version unified `ItemTransform` parsing
+
 #### 26.12.43
 - Fixed built-in ItemPhysic compatibility not recognizing ItemPhysicLite
 

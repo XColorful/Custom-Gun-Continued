@@ -1,6 +1,7 @@
 package dev.xcolorful.customgun.client.util;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import dev.xcolorful.customgun.client.api.event.IRenderLevelStageEvent;
 import net.minecraft.client.Camera;
@@ -8,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -102,6 +104,26 @@ public class ClientRenderUtils {
     }
     public static Matrix4f createCenterOffsetMatrix(IRenderLevelStageEvent event, double centerX, double centerY, double centerZ, Vec3 cameraPos) {
         return createCenterOffsetMatrix(event.getModelViewMatrix(), centerX, centerY, centerZ, cameraPos);
+    }
+
+    /**
+     * 应用原版 {@code ItemTransform} 到 {@link PoseStack} 顶部
+     * <ul>
+     *     <li>[1.20.1, 1.21.6) {@code apply(boolean, PoseStack)}，直接传入 {@link PoseStack}</li>
+     *     <li>[1.21.6, 26.1.x) {@code apply(boolean, PoseStack.Pose)}，传入 {@code poseStack.last()}，且自带 (-0.5,-0.5,-0.5) 平移</li>
+     *     <li>[26.1.x, ) {@code ItemTransform} 包路径移到 cuboid，{@code apply} 签名与语义同上</li>
+     * </ul>
+     */
+    public static void applyItemTransform(@Nullable ItemTransform transform,
+                                          boolean leftHand,
+                                          PoseStack poseStack) {
+        if (transform == null) return;
+
+        // [1.20.1, 1.21.6)
+        transform.apply(leftHand, poseStack);
+
+        // [1.21.6, )
+//        transform.apply(leftHand, poseStack.last());
     }
 
     /**

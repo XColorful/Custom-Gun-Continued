@@ -6,7 +6,7 @@ import dev.xcolorful.customgun.core.api.minecraft.model._ItemTransformTag;
 import dev.xcolorful.customgun.core.resource.ResourcePojo;
 import dev.xcolorful.customgun.core.util.JsonUtils;
 import dev.xcolorful.customgun.core.util.Mth;
-import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 

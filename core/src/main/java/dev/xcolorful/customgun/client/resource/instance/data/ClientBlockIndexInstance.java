@@ -1,8 +1,8 @@
 package dev.xcolorful.customgun.client.resource.instance.data;
 
-import com.mojang.math.Transformation;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
+import dev.xcolorful.customgun.client.api.minecraft.model._ItemTransforms;
 import dev.xcolorful.customgun.client.model.ModelObject;
 import dev.xcolorful.customgun.client.resource.assets.display.BlockDisplay;
 import dev.xcolorful.customgun.client.resource.assets.model.BedrockModel;
@@ -79,7 +79,7 @@ public final class ClientBlockIndexInstance extends PojoInstance<BlockIndex> {
     @Deprecated public @Nullable Identifier getTexture() {
         return this.blockDisplayCache.getTextureLocation();
     }
-    @Deprecated public Transformation getTransforms() {
+    @Deprecated public @Nullable _ItemTransforms getTransforms() {
         return this.blockDisplayCache.getItemTransforms();
     }
 }

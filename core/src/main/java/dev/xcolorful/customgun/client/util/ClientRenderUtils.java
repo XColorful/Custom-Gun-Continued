@@ -124,10 +124,10 @@ public class ClientRenderUtils {
         if (transform == null) return;
 
         // [1.20.1, 1.21.6)
-        transform.apply(leftHand, poseStack);
+//        transform.apply(leftHand, poseStack);
 
         // [1.21.6, )
-//        transform.apply(leftHand, poseStack.last());
+        transform.apply(leftHand, poseStack.last());
     }
 
     /**

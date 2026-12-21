@@ -2,7 +2,7 @@ package dev.xcolorful.customgun.client.api.minecraft.model;
 
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
-import dev.xcolorful.customgun.core.api.minecraft.model.ItemTransformTag;
+import dev.xcolorful.customgun.core.api.minecraft.model._ItemTransformTag;
 import dev.xcolorful.customgun.core.resource.ResourcePojo;
 import dev.xcolorful.customgun.core.util.JsonUtils;
 import dev.xcolorful.customgun.core.util.Mth;
@@ -51,10 +51,10 @@ public final class _ItemTransform extends ResourcePojo<_ItemTransform> {
             while (reader.hasNext()) {
                 String key = reader.nextName();
                 switch (key) {
-                    case ItemTransformTag.ROTATION -> pojo.rotation = JsonUtils.readFloatArrayFast(reader, 3);
-                    case ItemTransformTag.TRANSLATION -> pojo.translation = JsonUtils.readFloatArrayFast(reader, 3);
-                    case ItemTransformTag.SCALE -> pojo.scale = JsonUtils.readFloatArrayFast(reader, 3);
-                    case ItemTransformTag.RIGHT_ROTATION -> pojo.rightRotation = JsonUtils.readFloatArrayFast(reader, 3);
+                    case _ItemTransformTag.ROTATION -> pojo.rotation = JsonUtils.readFloatArrayFast(reader, 3);
+                    case _ItemTransformTag.TRANSLATION -> pojo.translation = JsonUtils.readFloatArrayFast(reader, 3);
+                    case _ItemTransformTag.SCALE -> pojo.scale = JsonUtils.readFloatArrayFast(reader, 3);
+                    case _ItemTransformTag.RIGHT_ROTATION -> pojo.rightRotation = JsonUtils.readFloatArrayFast(reader, 3);
                     default -> this.readCustomKey(reader, key);
                 }
             }
@@ -73,10 +73,10 @@ public final class _ItemTransform extends ResourcePojo<_ItemTransform> {
     @Override
     public void toJson(JsonWriter writer) throws IOException {
         writer.beginObject(); {
-            JsonUtils.writeFloatArray(writer, ItemTransformTag.ROTATION, this.rotation);
-            JsonUtils.writeFloatArray(writer, ItemTransformTag.TRANSLATION, this.translation);
-            JsonUtils.writeFloatArray(writer, ItemTransformTag.SCALE, this.scale);
-            JsonUtils.writeFloatArray(writer, ItemTransformTag.RIGHT_ROTATION, this.rightRotation);
+            JsonUtils.writeFloatArray(writer, _ItemTransformTag.ROTATION, this.rotation);
+            JsonUtils.writeFloatArray(writer, _ItemTransformTag.TRANSLATION, this.translation);
+            JsonUtils.writeFloatArray(writer, _ItemTransformTag.SCALE, this.scale);
+            JsonUtils.writeFloatArray(writer, _ItemTransformTag.RIGHT_ROTATION, this.rightRotation);
             writeCustomValue(writer);
         }
         writer.endObject();

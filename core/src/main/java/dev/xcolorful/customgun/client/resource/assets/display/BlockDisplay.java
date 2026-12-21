@@ -2,17 +2,16 @@ package dev.xcolorful.customgun.client.resource.assets.display;
 
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
-import com.mojang.math.Transformation;
-import dev.xcolorful.customgun.client.util.ClientJsonUtils;
+import dev.xcolorful.customgun.client.api.minecraft.model._ItemTransforms;
 import dev.xcolorful.customgun.core.api.resource.assets.display.BlockDisplayTag;
 import dev.xcolorful.customgun.core.util.JsonUtils;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 
 public final class BlockDisplay extends _AssetsDisplay<BlockDisplay> {
 
-    // TODO 处理 26.1.2 没有 ItemTransforms 的问题
-    private Transformation itemTransforms;
+    private @Nullable _ItemTransforms itemTransforms;
 
     private static final BlockDisplay PARSER = new BlockDisplay();
     public static BlockDisplay fromJson(JsonReader reader) throws IOException {
@@ -28,7 +27,7 @@ public final class BlockDisplay extends _AssetsDisplay<BlockDisplay> {
                     case BlockDisplayTag.MODEL_LOCATION, BlockDisplayTag.MODEL_LOCATION_OLD1 -> pojo.setModelLocation(JsonUtils.readResourceLocation(reader));
                     case BlockDisplayTag.TEXTURE_LOCATION, BlockDisplayTag.TEXTURE_LOCATION_OLD1 -> pojo.setTextureLocation(JsonUtils.readResourceLocation(reader));
 
-                    case BlockDisplayTag.ITEM_TRANSFORMS, BlockDisplayTag.ITEM_TRANSFORMS_OLD1 -> pojo.itemTransforms = ClientJsonUtils.readItemTransforms(reader);
+                    case BlockDisplayTag.ITEM_TRANSFORMS, BlockDisplayTag.ITEM_TRANSFORMS_OLD1 -> pojo.itemTransforms = JsonUtils.read(reader, _ItemTransforms::fromJson);
                     default -> this.readCustomKey(reader, key);
                 }
             }
@@ -50,7 +49,7 @@ public final class BlockDisplay extends _AssetsDisplay<BlockDisplay> {
             JsonUtils.writeResourceLocation(writer, BlockDisplayTag.MODEL_LOCATION, this.getModelLocation());
             JsonUtils.writeResourceLocation(writer, BlockDisplayTag.TEXTURE_LOCATION, this.getTextureLocation());
 
-            ClientJsonUtils.writeItemTransforms(writer, BlockDisplayTag.ITEM_TRANSFORMS, this.itemTransforms);
+            JsonUtils.write(writer, BlockDisplayTag.ITEM_TRANSFORMS, this.itemTransforms, _ItemTransforms::toJson);
             writeCustomValue(writer);
         }
         writer.endObject();
@@ -71,6 +70,12 @@ public final class BlockDisplay extends _AssetsDisplay<BlockDisplay> {
             return;
         }
 
+        this.itemTransforms.validate();
+        if (!this.itemTransforms.isValid()) {
+            this.setValid(false);
+            return;
+        }
+
         this.setValid(true);
     }
 
@@ -78,7 +83,9 @@ public final class BlockDisplay extends _AssetsDisplay<BlockDisplay> {
     protected BlockDisplay copyTo(final BlockDisplay pojo) {
         super.copyTo(pojo);
 
-        pojo.setItemTransforms(this.itemTransforms);
+        @Nullable _ItemTransforms itemTransforms = null; {
+            if (this.itemTransforms != null) itemTransforms = this.itemTransforms.copy();
+        } pojo.setItemTransforms(itemTransforms);
         return pojo;
     }
 
@@ -91,11 +98,11 @@ public final class BlockDisplay extends _AssetsDisplay<BlockDisplay> {
 
     // --------Getter & Setter--------
 
-    public Transformation getItemTransforms() {
+    public @Nullable _ItemTransforms getItemTransforms() {
         return itemTransforms;
     }
 
-    public void setItemTransforms(Transformation itemTransforms) {
+    public void setItemTransforms(_ItemTransforms itemTransforms) {
         this.itemTransforms = itemTransforms;
     }
 

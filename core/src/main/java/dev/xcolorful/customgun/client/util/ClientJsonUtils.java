@@ -3,11 +3,13 @@ package dev.xcolorful.customgun.client.util;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
-import com.mojang.math.Transformation;
 import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.client.api.minecraft.model._ItemTransform;
+import dev.xcolorful.customgun.client.api.minecraft.model._ItemTransforms;
 import dev.xcolorful.customgun.client.resource.assets.animation.bedrock.animation.bone._KeyFrame;
 import dev.xcolorful.customgun.core.util.JsonUtils;
 import it.unimi.dsi.fastutil.doubles.Double2ObjectRBTreeMap;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.Map;
@@ -16,12 +18,26 @@ public class ClientJsonUtils {
 
     // --------扩展类型--------
 
-    public static Transformation readItemTransforms(JsonReader reader) throws IOException {
-        // TODO
-        reader.skipValue();
-        return null;
+    @Deprecated(forRemoval = false)
+    public static @Nullable _ItemTransform readItemTransform(JsonReader reader) throws IOException {
+        return _ItemTransform.fromJson(reader);
     }
-    public static void writeItemTransforms(JsonWriter writer, String key, Transformation itemTransforms) throws IOException {
+    @Deprecated(forRemoval = false)
+    public static void writeItemTransform(JsonWriter writer, String key, _ItemTransform itemTransform) throws IOException {
+        if (itemTransform == null) return;
+        writer.name(key);
+        itemTransform.toJson(writer);
+    }
+
+    @Deprecated(forRemoval = false)
+    public static @Nullable _ItemTransforms readItemTransforms(JsonReader reader) throws IOException {
+        return _ItemTransforms.fromJson(reader);
+    }
+    @Deprecated(forRemoval = false)
+    public static void writeItemTransforms(JsonWriter writer, String key, _ItemTransforms itemTransforms) throws IOException {
+        if (itemTransforms == null) return;
+        writer.name(key);
+        itemTransforms.toJson(writer);
     }
 
     /**

@@ -5,7 +5,7 @@ import com.google.gson.stream.JsonWriter;
 import dev.xcolorful.customgun.core.api.minecraft.model.ItemTransformContext;
 import dev.xcolorful.customgun.core.resource.ResourcePojo;
 import dev.xcolorful.customgun.core.util.JsonUtils;
-import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.jetbrains.annotations.Nullable;
 

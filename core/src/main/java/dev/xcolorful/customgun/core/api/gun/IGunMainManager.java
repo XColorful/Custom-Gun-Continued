@@ -17,6 +17,9 @@ public interface IGunMainManager extends IGunSubManager {
 
     boolean registerRuntimeGroup(GunManagerGroup gunManagerGroup);
 
+    /**
+     * TODO 目前非线程安全，还没处理异步开枪设计
+     */
     @NotNull GunManagerGroup getManagerGroup(String managerGroupTag);
 
     // --------便利方法--------

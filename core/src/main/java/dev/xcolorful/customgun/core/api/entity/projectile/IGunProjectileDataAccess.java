@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 public interface IGunProjectileDataAccess extends IGunProjectileNBTAccess, IGunProjectileStateAccess {
 
     @Nullable String getManagerGroupTag(Entity gunProjectile);
-    void setManagerGroupTag(Entity gunProjectile, String managerGroupTag);
+    void setManagerGroupTag(Entity gunProjectile, @Nullable String managerGroupTag);
 
     /**
      * 获取枪械ID，如不存在则返回 {@link ResourceTag#NULL_LOCATION}

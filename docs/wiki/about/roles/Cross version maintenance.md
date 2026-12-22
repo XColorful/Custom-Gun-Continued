@@ -1,9 +1,9 @@
 [English](#English)
 
 # 跨版本维护
-> wiki 版本：`26.12.42`.0
+> wiki 版本：`26.12.43.1`.1
 
-Custom Gun Continued 的跨版本维护岗，用于获取跨版本同步与版本差异处理，以及兼容封装的说明
+Custom Gun Continued 系列的跨版本维护岗，用于获取跨版本同步与版本差异处理，以及兼容封装的说明
 > 对应 SKILL `cross-version-maintenance`
 
 ## 职责
@@ -27,9 +27,9 @@ Custom Gun Continued 的跨版本维护岗，用于获取跨版本同步与版�
 - `docs/architecture/client/render/Home.md`：渲染体系的跨版本维护约定
 
 # English
-> wiki version: `26.12.42`.0
+> wiki version: `26.12.43.1`.1
 
-The cross-version maintenance role of Custom Gun Continued; provides guidance on cross-version syncing, version difference handling, and compatibility wrappers
+The cross-version maintenance role of the Custom Gun Continued series; provides guidance on cross-version syncing, version difference handling, and compatibility wrappers
 > Corresponding skill: `cross-version-maintenance`
 
 ## Responsibilities

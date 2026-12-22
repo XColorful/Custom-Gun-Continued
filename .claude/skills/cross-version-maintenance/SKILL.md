@@ -1,6 +1,6 @@
 ---
 name: cross-version-maintenance
-description: Custom Gun Continued 的跨版本维护岗，用于获取跨版本同步与版本差异处理，以及兼容封装的说明
+description: Custom Gun Continued 系列的跨版本维护岗，用于获取跨版本同步与版本差异处理，以及兼容封装的说明
 ---
 
 ## 职责

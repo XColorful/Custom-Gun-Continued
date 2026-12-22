@@ -13,7 +13,7 @@ public interface IGunDataAccess extends IGunStateAccess,
         _IGunPropertyAccess {
 
     @Nullable String getManagerGroupTag(ItemStack gunItem);
-    void setManagerGroupTag(ItemStack gunItem, String managerGroupTag);
+    void setManagerGroupTag(ItemStack gunItem, @Nullable String managerGroupTag);
 
     /**
      * 获取枪械资源位置，如不存在则返回 {@link ResourceTag#NULL_LOCATION}

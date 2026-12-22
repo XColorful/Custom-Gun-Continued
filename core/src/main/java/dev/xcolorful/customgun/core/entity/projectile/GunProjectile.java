@@ -241,7 +241,7 @@ public class GunProjectile extends Projectile implements IGunProjectile, GunProj
     @Override public @Nullable String getManagerGroupTag(Entity gunProjectile) {
         return this.dataCache.managerGroupTag;
     }
-    @Override public void setManagerGroupTag(Entity gunProjectile, String managerGroupTag) {
+    @Override public void setManagerGroupTag(Entity gunProjectile, @Nullable String managerGroupTag) {
         this.dataCache.managerGroupTag = managerGroupTag;
     }
     @Override public @NotNull Identifier getGunLocation(Entity gunProjectile) {

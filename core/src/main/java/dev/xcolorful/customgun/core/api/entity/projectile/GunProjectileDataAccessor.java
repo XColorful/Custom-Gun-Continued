@@ -24,7 +24,7 @@ public interface GunProjectileDataAccessor extends GunProjectileNBTAccessor, IGu
         return NBTUtils.getString(gunProjectile, GunProjectileProperty.MANAGER_GROUP.getTagName());
     }
     @Override
-    default void setManagerGroupTag(Entity gunProjectile, String managerGroupTag) {
+    default void setManagerGroupTag(Entity gunProjectile, @Nullable String managerGroupTag) {
         NBTUtils.setString(gunProjectile, GunProjectileProperty.MANAGER_GROUP.getTagName(), managerGroupTag);
     }
 

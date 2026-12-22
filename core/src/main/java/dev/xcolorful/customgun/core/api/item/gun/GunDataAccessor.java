@@ -45,7 +45,7 @@ public interface GunDataAccessor extends IGunDataAccess {
         return NBTUtils.getString(gunItem, GunProperty.MANAGER_GROUP.getTagName());
     }
     @Override
-    default void setManagerGroupTag(ItemStack gunItem, String managerGroupTag) {
+    default void setManagerGroupTag(ItemStack gunItem, @Nullable String managerGroupTag) {
         NBTUtils.setString(gunItem, GunProperty.MANAGER_GROUP.getTagName(), managerGroupTag);
     }
 

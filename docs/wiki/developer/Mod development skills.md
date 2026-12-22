@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组开发skills
-> wiki 版本：`26.12.43`.11
+> wiki 版本：`26.12.43.1`.12
 
 将开发技能带给新人。
 
@@ -34,6 +34,7 @@
 - [NBT使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/NBT-usage-convention)：最具代表性的降低移植复杂度的思想
 - [版本区间注释使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide)：分段维护是处理版本差异的主要手段
 - [代码风格规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Code-style-convention)：提高跨版本可读性的代码风格
+- [长任务开发规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Long-task-development-convention)：用开发流程驾驭瞬时移植复杂度，阶段性分解移植复杂度
 
 ## 进阶技能
 
@@ -58,7 +59,7 @@
 > - 新时代的开发者，联合起来！
 
 # English
-> wiki version: `26.12.43`.11
+> wiki version: `26.12.43.1`.12
 
 Bringing development skills to newcomers.
 
@@ -91,6 +92,7 @@ Practical guidance:
 - [NBT usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/NBT-usage-convention#English): The most representative idea for reducing port complexity.
 - [Version range comment usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide#English): Segmented maintenance is the primary means of handling version differences.
 - [Code style convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Code-style-convention#English): Code style that improves cross-version readability.
+- [Long task development convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Long-task-development-convention#English): Harness instantaneous porting complexity with the development process, breaking porting complexity down into stages.
 
 ## Advanced skills
 

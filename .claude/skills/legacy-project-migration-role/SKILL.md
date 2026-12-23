@@ -1,6 +1,6 @@
 ---
 name: legacy-project-migration-role
-description: Custom Gun Continued 的旧项目迁移岗，用于获取旧项目迁移说明，并为旧 TaCZ 扩展模组迁移及对照 TaCZ 提供索引
+description: Custom Gun Continued 系列的旧项目迁移岗，用于获取旧项目迁移说明，并为旧 TaCZ 扩展模组迁移及对照 TaCZ 提供索引
 ---
 
 ## 职责

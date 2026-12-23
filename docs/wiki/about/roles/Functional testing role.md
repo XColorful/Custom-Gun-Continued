@@ -1,9 +1,9 @@
 [English](#English)
 
 # 功能测试岗
-> wiki 版本：`26.12.42`.0
+> wiki 版本：`26.12.43.1`.1
 
-Custom Gun Continued 的功能测试岗，可用于获取测试相关的说明或补充测试环境
+Custom Gun Continued 系列的功能测试岗，可用于获取测试相关的说明或补充测试环境
 > 对应 SKILL `functional-testing-role`
 
 ## 职责
@@ -40,9 +40,9 @@ Custom Gun Continued 的功能测试岗，可用于获取测试相关的说明�
 - `docs/deprecated/prompt/1.20.2-1.20.4-forge-neoforge-fix.md`：1.20.2/1.20.4 平台差异与复测记录
 
 # English
-> wiki version: `26.12.42`.0
+> wiki version: `26.12.43.1`.1
 
-The functional testing role of Custom Gun Continued; provides testing guidance or supplementary test environment information
+The functional testing role of the Custom Gun Continued series; provides testing guidance or supplementary test environment information
 > Corresponding skill: `functional-testing-role`
 
 ## Responsibilities

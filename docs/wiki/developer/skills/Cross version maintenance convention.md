@@ -1,6 +1,7 @@
 [English](#English)
 
 # 跨版本维护规范
+> wiki 版本：`26.12.43.1`.0
 
 跨版本同步的流程与维护方式
 
@@ -152,6 +153,7 @@
 ## 项目应用示例
 
 # English
+> wiki version: `26.12.43.1`.0
 
 Workflow and maintenance approach for cross-version synchronization
 

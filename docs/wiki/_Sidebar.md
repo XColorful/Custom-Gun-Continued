@@ -132,6 +132,7 @@
 				- [版本区间注释使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide)
 				- [代码风格规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Code-style-convention)
 				- [长任务开发规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Long-task-development-convention)
+				- [跨版本维护规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance-convention)
 ---
 - [Home](https://github.com/XColorful/Custom-Gun-Continued/wiki#English)
 	- 🛠️Configuration
@@ -263,3 +264,4 @@
 				- [Version range comment usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide#English)
 				- [Code style convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Code-style-convention#English)
 				- [Long task development convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Long-task-development-convention#English)
+				- [Cross version maintenance convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance-convention#English)

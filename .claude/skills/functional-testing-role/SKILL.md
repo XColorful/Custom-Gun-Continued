@@ -1,6 +1,6 @@
 ---
 name: functional-testing-role
-description: Custom Gun Continued 的功能测试岗，可用于获取测试相关的说明或补充测试环境
+description: Custom Gun Continued 系列的功能测试岗，可用于获取测试相关的说明或补充测试环境
 ---
 
 ## 职责

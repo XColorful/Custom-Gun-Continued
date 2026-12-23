@@ -1,6 +1,6 @@
 ---
 name: wiki-role
-description: Custom Gun Continued 的 Wiki 岗，开发时可检查变更项是否需要更新 Wiki，以及如何编写 Wiki
+description: Custom Gun Continued 系列的 Wiki 岗，开发时可检查变更项是否需要更新 Wiki，以及如何编写 Wiki
 ---
 
 ## 职责

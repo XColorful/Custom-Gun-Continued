@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组时间线
-> wiki 版本：`26.12.42`.6
+> wiki 版本：`26.12.43.1`.7
 
 ## 时间线节点
 
@@ -21,17 +21,13 @@
 - 2026-12-13（该时间无权威证明）：Custom Gun Continued [7bf929bb](https://github.com/XColorful/Custom-Gun-Continued/commit/7bf929bbd492a3ecb9d0de474c0255dda7cd8008) 完成 1.20.1-26.4 第一人称手臂盔甲渲染
 - 2026-12-13（该时间无权威证明）：Custom Gun Continued [cdf7af5d](https://github.com/XColorful/Custom-Gun-Continued/commit/cdf7af5d2539418b7e18235befc455c31268fb0a) 完成 1.20.4-26.4 内置 ItemPhysic 兼容
 - 2026-12-12：CGC Compat: FpModel 26.12.41.3 发布[GitHub Release](https://github.com/XColorful/CGC-Compat-FpModel/releases)（2026-12-12 12:47）/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/cgc-compat-fpmodel/files/10238266)（2026-12-12 12:55）
-- 2026-12-12：First-person Model 2.8.0 发布[CurseForge](https://www.curseforge.com/minecraft/mc-mods/first-person-model/files/10220154)（2026-12-12 12:43）/[Modrinth](https://modrinth.com/mod/first-person-model/version/2.8.0)，支持 26.4，含 [#676](https://github.com/tr7zw/FirstPersonModel/pull/676) 修复
-- 2026-12-11：First-person Model [#676](https://github.com/tr7zw/FirstPersonModel/pull/676) 于 2026-12-11 23:32 合并
+- 2026-12-12：First-person Model 2.8.0 发布[CurseForge](https://www.curseforge.com/minecraft/mc-mods/first-person-model/files/10220154)（2026-12-12 12:43）/[Modrinth](https://modrinth.com/mod/first-person-model/version/2.8.0)，支持 26.4
 - 2026-12-11：Custom Gun Continued 26.12.41.3 发布[GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.12.41.3)（2026-12-11 23:10）/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/10218113)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.12.41.3)，添加非内置 First-person Model 兼容
-- 2026-12-11：First-person Model [#676](https://github.com/tr7zw/FirstPersonModel/pull/676) 已得到项目作者回应确认（2026-12-11 20:15）
-- 2026-12-11：First-person Model [#676](https://github.com/tr7zw/FirstPersonModel/pull/676)（2026-12-11 20:13）提出重构时复制粘贴导致配置文件写错类别
 - 2026-12-10：ItemPhysic 1.8.18 26.4 发布[CurseForge](https://www.curseforge.com/minecraft/mc-mods/itemphysic/files/10188369)/[Modrinth](https://modrinth.com/mod/itemphysic/version/CIxfYmqF)
 - 2026-12-09：JEI 32.2.0.2 发布[Modrinth](https://modrinth.com/mod/jei/version/pedCH2XA)（2026-12-09 23:00），支持 26.4
 - 2026-12-09：Cloth Config API 26.4.162 发布[Modrinth](https://modrinth.com/mod/cloth-config/version/26.4.162+neoforge)（2026-12-09 16:19），支持 26.4
 - 2026-12-09：Custom BattleRoyale 0.5.7.1 发布[Modrinth](https://modrinth.com/mod/custom-battleroyale/version/0.5.7.1)（2026-12-09 14:12），支持 26.4
 - 2026-12-09：Custom Gun Continued 26.12.41.1 发布[GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.12.41.1)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.12.41.1)（2026-12-09 11:53），支持 26.4，此时 CurseForge 尚无 26.4 标签
-- 2026-12-09：籽岷发布 [26.4 MC新版本介绍视频](https://www.bilibili.com/video/BV1ssCaztEZ4/)（2026-12-09 09:51）
 - 2026-12-09：Entity Model Features 3.3.16 发布[Modrinth](https://modrinth.com/mod/entity-model-features/version/3.3.16-neoforge-26.4)（2026-12-09 08:29），支持 26.4
 - 2026-12-09：Architectury API 23.0.1 发布[Modrinth](https://modrinth.com/mod/architectury-api/version/23.0.1+neoforge)（2026-12-09 08:12），支持 26.4
 - 2026-12-09：Iris Shaders 1.12.3 发布[Modrinth](https://modrinth.com/mod/iris/version/1.12.3+26.4-fabric)，支持 26.4，仅 Fabric
@@ -226,7 +222,7 @@ OpenYSM，一把火，烧尽了幻想
 **王侯将相宁有种乎！**
 
 # English
-> wiki version: `26.12.42`.6
+> wiki version: `26.12.43.1`.7
 
 ## Timeline Milestones
 
@@ -246,17 +242,13 @@ Key milestones worth knowing to get the full picture of Custom Gun Continued:
 - 2026-12-13 (unverified timestamp): Custom Gun Continued [7bf929bb](https://github.com/XColorful/Custom-Gun-Continued/commit/7bf929bbd492a3ecb9d0de474c0255dda7cd8008) completes first-person arm armor rendering for 1.20.1–26.4.
 - 2026-12-13 (unverified timestamp): Custom Gun Continued [cdf7af5d](https://github.com/XColorful/Custom-Gun-Continued/commit/cdf7af5d2539418b7e18235befc455c31268fb0a) completes built-in ItemPhysic compatibility for 1.20.4–26.4.
 - 2026-12-12: CGC Compat: FpModel 26.12.41.3 is released on [GitHub Release](https://github.com/XColorful/CGC-Compat-FpModel/releases) (2026-12-12 12:47)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/cgc-compat-fpmodel/files/10238266) (2026-12-12 12:55).
-- 2026-12-12: First-person Model 2.8.0 is released on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/first-person-model/files/10220154) (2026-12-12 12:43)/[Modrinth](https://modrinth.com/mod/first-person-model/version/2.8.0), supporting 26.4, including the fix from [#676](https://github.com/tr7zw/FirstPersonModel/pull/676).
-- 2026-12-11: First-person Model [#676](https://github.com/tr7zw/FirstPersonModel/pull/676) is merged on 2026-12-11 23:32.
+- 2026-12-12: First-person Model 2.8.0 is released on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/first-person-model/files/10220154) (2026-12-12 12:43)/[Modrinth](https://modrinth.com/mod/first-person-model/version/2.8.0), supporting 26.4.
 - 2026-12-11: Custom Gun Continued 26.12.41.3 is released on [GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.12.41.3) (2026-12-11 23:10)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/10218113)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.12.41.3), adding non-built-in First-person Model compatibility.
-- 2026-12-11: First-person Model [#676](https://github.com/tr7zw/FirstPersonModel/pull/676) receives a confirming response from the project author (2026-12-11 20:15).
-- 2026-12-11: First-person Model [#676](https://github.com/tr7zw/FirstPersonModel/pull/676) (2026-12-11 20:13) raises that a copy-paste during a refactor caused the config file to be written under the wrong category.
 - 2026-12-10: ItemPhysic 1.8.18 for 26.4 is released on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/itemphysic/files/10188369)/[Modrinth](https://modrinth.com/mod/itemphysic/version/CIxfYmqF).
 - 2026-12-09: JEI 32.2.0.2 is released on [Modrinth](https://modrinth.com/mod/jei/version/pedCH2XA) (2026-12-09 23:00), supporting 26.4.
 - 2026-12-09: Cloth Config API 26.4.162 is released on [Modrinth](https://modrinth.com/mod/cloth-config/version/26.4.162+neoforge) (2026-12-09 16:19), supporting 26.4.
 - 2026-12-09: Custom BattleRoyale 0.5.7.1 is released on [Modrinth](https://modrinth.com/mod/custom-battleroyale/version/0.5.7.1) (2026-12-09 14:12), supporting 26.4.
 - 2026-12-09: Custom Gun Continued 26.12.41.1 is released on [GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.12.41.1)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.12.41.1) (2026-12-09 11:53), supporting 26.4; CurseForge had no 26.4 tag at the time.
-- 2026-12-09: ZiMin publishes the [Minecraft 26.4 new version introduction video](https://www.bilibili.com/video/BV1ssCaztEZ4/) (2026-12-09 09:51).
 - 2026-12-09: Entity Model Features 3.3.16 is released on [Modrinth](https://modrinth.com/mod/entity-model-features/version/3.3.16-neoforge-26.4) (2026-12-09 08:29), supporting 26.4.
 - 2026-12-09: Architectury API 23.0.1 is released on [Modrinth](https://modrinth.com/mod/architectury-api/version/23.0.1+neoforge) (2026-12-09 08:12), supporting 26.4.
 - 2026-12-09: Iris Shaders 1.12.3 is released on [Modrinth](https://modrinth.com/mod/iris/version/1.12.3+26.4-fabric), supporting 26.4, Fabric only.

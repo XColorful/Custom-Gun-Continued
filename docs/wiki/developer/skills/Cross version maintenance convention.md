@@ -1,7 +1,7 @@
 [English](#English)
 
 # 跨版本维护规范
-> wiki 版本：`26.12.43.1`.0
+> wiki 版本：`26.12.43.1`.1
 
 跨版本同步的流程与维护方式
 
@@ -51,7 +51,8 @@
 - 版本分支策略：不引入 Stonecutter
 - Stonecutter 策略：引入 Stonecutter
 
-#### Stonecutter 策略
+#### Stonecutter策略
+> 倾向于优化源码复用和统一构建
 
 1. Git 分支数：
 	- 可选，通常为单个 Git 分支
@@ -80,7 +81,12 @@
 	- Stonecutter 版本条件分支语法
 	- 在同一份代码中维护版本差异的方式
 
+相较于[版本分支策略](#版本分支策略)：
+- 无需跨 Git 分支维护多版本独立实现
+- 无需跨 GIt 分支构建
+
 #### 版本分支策略
+> 倾向于优化版本隔离和独立维护
 
 1. Git 分支数：
 	- 必须使用多个 Git 分支
@@ -108,7 +114,7 @@
 	- [版本区间注释](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide)约定
 	- 基于 Git 管理合并冲突的方式
 
-相较于 Stonecutter：
+相较于 [Stonecutter策略](#Stonecutter策略)：
 - Git 属于软件开发的通用技能
 - 保留 Java 可读性
 - 可灵活切换[版本区间注释](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide)，将版本差异隔离至各 Git 分支维护
@@ -153,7 +159,7 @@
 ## 项目应用示例
 
 # English
-> wiki version: `26.12.43.1`.0
+> wiki version: `26.12.43.1`.2
 
 Workflow and maintenance approach for cross-version synchronization
 
@@ -204,6 +210,7 @@ All cross-version maintenance approaches include 1 and 2; they mainly differ in 
 - Stonecutter strategy: Stonecutter introduced
 
 #### Stonecutter strategy
+> Leans toward optimizing source code reuse and unified builds
 
 1. Number of Git branches:
 	- Optional; usually a single Git branch
@@ -232,7 +239,12 @@ All cross-version maintenance approaches include 1 and 2; they mainly differ in 
 	- Stonecutter version conditional branch syntax
 	- Maintaining version differences in a single codebase
 
+Compared to the [version branch strategy](#version-branch-strategy):
+- No need to maintain independent multi-version implementations across Git branches
+- No need to build across Git branches
+
 #### Version branch strategy
+> Leans toward optimizing version isolation and independent maintenance
 
 1. Number of Git branches:
 	- Multiple Git branches required
@@ -260,7 +272,7 @@ All cross-version maintenance approaches include 1 and 2; they mainly differ in 
 	- [Version range comment](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide#English) conventions
 	- Managing merge conflicts based on Git
 
-Compared to Stonecutter:
+Compared to the [Stonecutter strategy](#stonecutter-strategy):
 - Git is a general software development skill
 - Preserves Java readability
 - [Version range comments](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide#English) can be switched flexibly to isolate version differences into each Git branch for maintenance

@@ -1,9 +1,9 @@
 [English](#English)
 
 # 模组系统设计
-> wiki 版本：`26.12.42`.0
+> wiki 版本：`26.12.43.1`.1
 
-Custom Gun Continued 的模组系统设计岗，可用于获取主要的系统设计相关联的文档，辅助重构或为实施新设计提供建议
+Custom Gun Continued 系列的模组系统设计岗，可用于获取主要的系统设计相关联的文档，辅助重构或为实施新设计提供建议
 > 对应 SKILL `mod-system-design`
 
 ## 职责
@@ -140,9 +140,9 @@ Custom Gun Continued 的模组系统设计岗，可用于获取主要的系统�
 - `docs/architecture/Home.md`：架构文档导航
 
 # English
-> wiki version: `26.12.42`.0
+> wiki version: `26.12.43.1`.1
 
-The mod system design role of Custom Gun Continued; provides documentation related to the main system designs, assisting refactoring or advising on new designs
+The mod system design role of the Custom Gun Continued series; provides documentation related to the main system designs, assisting refactoring or advising on new designs
 > Corresponding skill: `mod-system-design`
 
 ## Responsibilities

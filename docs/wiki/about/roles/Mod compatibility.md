@@ -1,9 +1,9 @@
 [English](#English)
 
 # 模组兼容
-> wiki 版本：`26.12.42`.0
+> wiki 版本：`26.12.43.1`.1
 
-Custom Gun Continued 的模组兼容岗，可用于获取模组兼容相关联的文档，辅助重构或为实施新兼容提供建议
+Custom Gun Continued 系列的模组兼容岗，可用于获取模组兼容相关联的文档，辅助重构或为实施新兼容提供建议
 > 对应 SKILL `mod-compatibility`
 
 ## 职责
@@ -28,9 +28,9 @@ Custom Gun Continued 的模组兼容岗，可用于获取模组兼容相关联�
 - [模组开发说明](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-development-instructions)：开发路线与兼容模组策略
 
 # English
-> wiki version: `26.12.42`.0
+> wiki version: `26.12.43.1`.1
 
-The mod compatibility role of Custom Gun Continued; provides related mod compatibility documentation to assist refactoring or implementation of new compatibility
+The mod compatibility role of the Custom Gun Continued series; provides related mod compatibility documentation to assist refactoring or implementation of new compatibility
 > Corresponding skill: `mod-compatibility`
 
 ## Responsibilities

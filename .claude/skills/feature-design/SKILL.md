@@ -1,6 +1,6 @@
 ---
 name: feature-design
-description: Custom Gun Continued 的功能设计岗，用于获取功能设计与实现方式的说明
+description: Custom Gun Continued 系列的功能设计岗，用于获取功能设计与实现方式的说明
 ---
 
 ## 职责

@@ -1,6 +1,6 @@
 ---
 name: cross-version-maintenance
-description: Custom Gun Continued 的跨版本维护岗，用于获取跨版本同步与版本差异处理，以及兼容封装的说明
+description: Custom Gun Continued 系列的跨版本维护岗，用于获取跨版本同步与版本差异处理，以及兼容封装的说明
 ---
 
 ## 职责
@@ -12,7 +12,7 @@ description: Custom Gun Continued 的跨版本维护岗，用于获取跨版本�
 
 ## 工作方式
 
-1. 读`docs/wiki/developer/Mod development instructions.md`中的「开发原理」「开发流程」，以及`docs/wiki/developer/Mod development skills.md`中的「跨版本开发规范」
+1. 读`docs/wiki/developer/Mod development instructions.md`中的「开发原理」「开发流程」，以及`docs/wiki/developer/Mod development skills.md`中的「跨版本开发规范」；同步改动时遵循`docs/wiki/developer/skills/Cross version maintenance convention.md`
 2. 新增跨版本兼容实现可借鉴已有的设计思想（参考`docs/wiki/developer/skills/Reusable isomorphic design.md`）
 3. 合并冲突或编译不过时，先检查是否已有兼容层，优先复用或效仿已有跨版本封装
 4. 实现跨版本维护方案，向后对齐 Javadoc

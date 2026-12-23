@@ -1,6 +1,6 @@
 ---
 name: mod-system-design
-description: Custom Gun Continued 的模组系统设计岗，可用于获取主要的系统设计相关联的文档，辅助重构或为实施新设计提供建议
+description: Custom Gun Continued 系列的模组系统设计岗，可用于获取主要的系统设计相关联的文档，辅助重构或为实施新设计提供建议
 ---
 
 ## 职责

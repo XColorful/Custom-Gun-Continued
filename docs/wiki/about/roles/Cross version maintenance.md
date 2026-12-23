@@ -1,9 +1,9 @@
 [English](#English)
 
 # 跨版本维护
-> wiki 版本：`26.12.42`.0
+> wiki 版本：`26.12.43.1`.2
 
-Custom Gun Continued 的跨版本维护岗，用于获取跨版本同步与版本差异处理，以及兼容封装的说明
+Custom Gun Continued 系列的跨版本维护岗，用于获取跨版本同步与版本差异处理，以及兼容封装的说明
 > 对应 SKILL `cross-version-maintenance`
 
 ## 职责
@@ -15,7 +15,7 @@ Custom Gun Continued 的跨版本维护岗，用于获取跨版本同步与版�
 
 ## 工作方式
 
-1. 读[模组开发说明](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-development-instructions)中的「开发原理」「开发流程」，以及[跨版本开发规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-development-skills#跨版本开发规范)
+1. 读[模组开发说明](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-development-instructions)中的「开发原理」「开发流程」，以及[跨版本开发规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-development-skills#跨版本开发规范)；同步改动时遵循[跨版本维护规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance-convention)
 2. 新增跨版本兼容实现可借鉴已有的设计思想（参考[可复用的同构设计](https://github.com/XColorful/Custom-Gun-Continued/wiki/Reusable-isomorphic-design)）
 3. 合并冲突或编译不过时，先检查是否已有兼容层，优先复用或效仿已有跨版本封装
 4. 实现跨版本维护方案，向后对齐 Javadoc
@@ -27,9 +27,9 @@ Custom Gun Continued 的跨版本维护岗，用于获取跨版本同步与版�
 - `docs/architecture/client/render/Home.md`：渲染体系的跨版本维护约定
 
 # English
-> wiki version: `26.12.42`.0
+> wiki version: `26.12.43.1`.2
 
-The cross-version maintenance role of Custom Gun Continued; provides guidance on cross-version syncing, version difference handling, and compatibility wrappers
+The cross-version maintenance role of the Custom Gun Continued series; provides guidance on cross-version syncing, version difference handling, and compatibility wrappers
 > Corresponding skill: `cross-version-maintenance`
 
 ## Responsibilities
@@ -41,7 +41,7 @@ The cross-version maintenance role of Custom Gun Continued; provides guidance on
 
 ## Workflow
 
-1. Read the "Development fundamentals" and "Development workflow" sections of [Mod development instructions](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-development-instructions#English), as well as the [Cross-version development conventions](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-development-skills#Cross-version-development-conventions)
+1. Read the "Development fundamentals" and "Development workflow" sections of [Mod development instructions](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-development-instructions#English), as well as the [Cross-version development conventions](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-development-skills#Cross-version-development-conventions); follow the [Cross-version maintenance convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance-convention#English) when syncing changes
 2. Borrow existing design ideas when adding cross-version compatibility implementations (see [Reusable isomorphic design](https://github.com/XColorful/Custom-Gun-Continued/wiki/Reusable-isomorphic-design#English))
 3. When hitting merge conflicts or compilation failures, first check whether a compatibility layer already exists and prefer reusing or following existing cross-version wrappers
 4. Implement the cross-version maintenance solution and sync Javadoc backward

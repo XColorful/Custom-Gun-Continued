@@ -1,9 +1,9 @@
 [English](#English)
 
 # 旧项目迁移岗
-> wiki 版本：`26.12.42`.0
+> wiki 版本：`26.12.43.1`.1
 
-Custom Gun Continued 的旧项目迁移岗，用于获取旧项目迁移说明，并为旧 TaCZ 扩展模组迁移及对照 TaCZ 提供索引
+Custom Gun Continued 系列的旧项目迁移岗，用于获取旧项目迁移说明，并为旧 TaCZ 扩展模组迁移及对照 TaCZ 提供索引
 > 对应 SKILL `legacy-project-migration-role`
 
 ## 职责
@@ -31,9 +31,9 @@ Custom Gun Continued 的旧项目迁移岗，用于获取旧项目迁移说明�
 - [移植复杂度与移植成本](https://github.com/XColorful/Custom-Gun-Continued/wiki/Port-complexity-and-port-cost)：评估迁移功能的跨版本移植成本
 
 # English
-> wiki version: `26.12.42`.0
+> wiki version: `26.12.43.1`.1
 
-The legacy project migration role of Custom Gun Continued; provides legacy project migration guidance, and indexes for migrating legacy TaCZ addon mods and comparing against TaCZ
+The legacy project migration role of the Custom Gun Continued series; provides legacy project migration guidance, and indexes for migrating legacy TaCZ addon mods and comparing against TaCZ
 > Corresponding skill: `legacy-project-migration-role`
 
 ## Responsibilities

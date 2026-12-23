@@ -1,9 +1,9 @@
 [English](#English)
 
 # 功能设计
-> wiki 版本：`26.12.42`.0
+> wiki 版本：`26.12.43.1`.1
 
-Custom Gun Continued 的功能设计岗，用于获取功能设计与实现方式的说明
+Custom Gun Continued 系列的功能设计岗，用于获取功能设计与实现方式的说明
 > 对应 SKILL `feature-design`
 
 ## 职责
@@ -26,9 +26,9 @@ Custom Gun Continued 的功能设计岗，用于获取功能设计与实现方�
 - [移植复杂度与移植成本](https://github.com/XColorful/Custom-Gun-Continued/wiki/Port-complexity-and-port-cost)：评估功能实现的跨版本移植成本
 
 # English
-> wiki version: `26.12.42`.0
+> wiki version: `26.12.43.1`.1
 
-The feature design role of Custom Gun Continued; provides guidance on feature design and implementation
+The feature design role of the Custom Gun Continued series; provides guidance on feature design and implementation
 > Corresponding skill: `feature-design`
 
 ## Responsibilities

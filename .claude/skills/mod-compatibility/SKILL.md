@@ -1,6 +1,6 @@
 ---
 name: mod-compatibility
-description: Custom Gun Continued 的模组兼容岗，可用于获取模组兼容相关联的文档，辅助重构或为实施新兼容提供建议
+description: Custom Gun Continued 系列的模组兼容岗，可用于获取模组兼容相关联的文档，辅助重构或为实施新兼容提供建议
 ---
 
 ## 职责

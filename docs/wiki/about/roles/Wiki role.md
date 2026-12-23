@@ -1,9 +1,9 @@
 [English](#English)
 
 # Wiki岗
-> wiki 版本：`26.12.42`.0
+> wiki 版本：`26.12.43.1`.1
 
-Custom Gun Continued 的 Wiki 岗，开发时可检查变更项是否需要更新 Wiki，以及如何编写 Wiki
+Custom Gun Continued 系列的 Wiki 岗，开发时可检查变更项是否需要更新 Wiki，以及如何编写 Wiki
 > 对应 SKILL `wiki-role`
 
 ## 职责
@@ -36,9 +36,9 @@ Custom Gun Continued 的 Wiki 分为源码仓库`docs/wiki/`目录和 GitHub`.wi
 - [模组岗位](https://github.com/XColorful/Custom-Gun-Continued/wiki/Mod-roles)：岗位职责总览
 
 # English
-> wiki version: `26.12.42`.0
+> wiki version: `26.12.43.1`.1
 
-The Wiki role of Custom Gun Continued; checks whether changes require Wiki updates and how to write the Wiki
+The Wiki role of the Custom Gun Continued series; checks whether changes require Wiki updates and how to write the Wiki
 > Corresponding skill: `wiki-role`
 
 ## Responsibilities

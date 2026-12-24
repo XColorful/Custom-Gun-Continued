@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组开发skills
-> wiki 版本：`26.12.43.1`.13
+> wiki 版本：`26.12.43.1`.14
 
 将开发技能带给新人。
 
@@ -35,7 +35,7 @@
 - [版本区间注释使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide)：分段维护是处理版本差异的主要手段
 - [代码风格规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Code-style-convention)：提高跨版本可读性的代码风格
 - [长任务开发规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Long-task-development-convention)：用开发流程驾驭瞬时移植复杂度，阶段性分解移植复杂度
-- [跨版本维护规范](Cross-version-maintenance-convention)：跨版本同步的流程与维护方式
+- [跨版本维护规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance-convention)：跨版本同步的流程与维护方式
 
 ## 进阶技能
 

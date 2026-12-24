@@ -1,7 +1,7 @@
 [English](#English)
 
 # 模组时间线
-> wiki 版本：`26.12.43.1`.7
+> wiki 版本：`26.12.43.1`.8
 
 ## 时间线节点
 
@@ -15,7 +15,16 @@
 
 ### 2026
 
+- 2026-12-24：CGC Mixin Tweaks [#1](https://github.com/XColorful/CGC-Mixin-Tweaks/pull/1)、CGC Mixin GunLib [#1](https://github.com/XColorful/CGC-Mixin-GunLib/pull/1)、CGC Mixin Overrider [#1](https://github.com/XColorful/CGC-Mixin-Overrider/pull/1)、CGC Mixin Mesh [#1](https://github.com/XColorful/CGC-Mixin-Mesh/pull/1) 开始 Agent 全自动开发与合并闭环
+- 2026-12-23：CGC Mixin Addon [#1](https://github.com/XColorful/CGC-Mixin-Addon/pull/1) 开始 Agent 全自动移植 TaCZ 生态试点
+- 2026-12-23（该时间无权威证明）：CGC Tactical Addon [31e09c1](https://github.com/XColorful/CGC-Tactical-Addon/commit/31e09c163838fdca21a6b5336f7ba8c36ec76f3d) 完成 Agent 跨版本维护 1.20.1-26.4 试点
+- 2026-12-23（该时间无权威证明）：Custom Gun Continued wiki 更新[跨版本维护规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance-convention)
+- 2026-12-22：CGC Tactical Addon 合并分支 [#16](https://github.com/XColorful/CGC-Tactical-Addon/pull/16)，标记人工已审阅批改试点代码
+- 2026-12-22（该时间无权威证明）：Custom Gun Continued wiki 更新[长任务开发规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Long-task-development-convention)
+- 2026-12-22（该时间无权威证明）：CGC Tactical Addon [644bf72f](https://github.com/XColorful/CGC-Tactical-Addon/commit/644bf72f8f64fe8591453da39fc856f9da69bf43) 开始 Agent 全自动生成效果试点
+- 2026-12-20（该时间无权威证明）：Custom Gun Continued wiki 更新[代码风格规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Code-style-convention)
 - 2026-12-18：Custom Gun Continued [#115](https://github.com/XColorful/Custom-Gun-Continued/pull/115) 添加模组岗位 wiki，提供模组开发分工复杂度参考
+- 2026-12-17（该时间无权威证明）：Custom Gun Continued wiki 更新[版本区间注释使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide)
 - 2026-12-16（该时间无权威证明）：Custom Gun Continued wiki 更新首个跨版本开发经验文档[ResourceLocation使用规范](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention)，是分析和降低移植成本最典型的案例之一
 - 2026-12-14：Custom Gun Continued 26.4 发布[GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.12.42)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/10282578)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.12.42)，修复 26.12.41.1 未能处理的 26.4 OpenGL/Vulkan 模板测试问题
 - 2026-12-13（该时间无权威证明）：Custom Gun Continued [7bf929bb](https://github.com/XColorful/Custom-Gun-Continued/commit/7bf929bbd492a3ecb9d0de474c0255dda7cd8008) 完成 1.20.1-26.4 第一人称手臂盔甲渲染
@@ -222,7 +231,7 @@ OpenYSM，一把火，烧尽了幻想
 **王侯将相宁有种乎！**
 
 # English
-> wiki version: `26.12.43.1`.7
+> wiki version: `26.12.43.1`.8
 
 ## Timeline Milestones
 
@@ -236,7 +245,16 @@ Key milestones worth knowing to get the full picture of Custom Gun Continued:
 
 ### 2026
 
+- 2026-12-24: CGC Mixin Tweaks [#1](https://github.com/XColorful/CGC-Mixin-Tweaks/pull/1), CGC Mixin GunLib [#1](https://github.com/XColorful/CGC-Mixin-GunLib/pull/1), CGC Mixin Overrider [#1](https://github.com/XColorful/CGC-Mixin-Overrider/pull/1), and CGC Mixin Mesh [#1](https://github.com/XColorful/CGC-Mixin-Mesh/pull/1) start a closed loop of fully automated AI-agent development and merging.
+- 2026-12-23: CGC Mixin Addon [#1](https://github.com/XColorful/CGC-Mixin-Addon/pull/1) pilots fully automated AI-agent porting of the TaCZ ecosystem.
+- 2026-12-23 (unverified timestamp): CGC Tactical Addon [31e09c1](https://github.com/XColorful/CGC-Tactical-Addon/commit/31e09c163838fdca21a6b5336f7ba8c36ec76f3d) completes the 1.20.1–26.4 AI-agent cross-version maintenance pilot.
+- 2026-12-23 (unverified timestamp): Custom Gun Continued wiki updates the [Cross-version maintenance convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Cross-version-maintenance-convention).
+- 2026-12-22: CGC Tactical Addon merges branch [#16](https://github.com/XColorful/CGC-Tactical-Addon/pull/16), marking the pilot code as reviewed and revised by a human.
+- 2026-12-22 (unverified timestamp): Custom Gun Continued wiki updates the [Long task development convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Long-task-development-convention).
+- 2026-12-22 (unverified timestamp): CGC Tactical Addon [644bf72f](https://github.com/XColorful/CGC-Tactical-Addon/commit/644bf72f8f64fe8591453da39fc856f9da69bf43) pilots fully automated AI-agent effect generation.
+- 2026-12-20 (unverified timestamp): Custom Gun Continued wiki updates the [Code style convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Code-style-convention).
 - 2026-12-18: Custom Gun Continued [#115](https://github.com/XColorful/Custom-Gun-Continued/pull/115) adds the mod roles wiki, providing a reference for the division-of-labor complexity of mod development.
+- 2026-12-17 (unverified timestamp): Custom Gun Continued wiki updates the [Version range comment usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/Version-range-comment-guide).
 - 2026-12-16 (unverified timestamp): Custom Gun Continued wiki publishes its first cross-version development experience document, [ResourceLocation usage convention](https://github.com/XColorful/Custom-Gun-Continued/wiki/ResourceLocation-usage-convention), one of the most representative cases for analyzing and reducing porting cost.
 - 2026-12-14: Custom Gun Continued 26.4 is released on [GitHub Release](https://github.com/XColorful/Custom-Gun-Continued/releases/tag/26.12.42)/[CurseForge](https://www.curseforge.com/minecraft/mc-mods/custom-gun-continued/files/10282578)/[Modrinth](https://modrinth.com/mod/custom-gun-continued/version/26.12.42), fixing the 26.4 OpenGL/Vulkan stencil test issue that 26.12.41.1 failed to handle.
 - 2026-12-13 (unverified timestamp): Custom Gun Continued [7bf929bb](https://github.com/XColorful/Custom-Gun-Continued/commit/7bf929bbd492a3ecb9d0de474c0255dda7cd8008) completes first-person arm armor rendering for 1.20.1–26.4.

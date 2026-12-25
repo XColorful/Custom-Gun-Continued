@@ -2,17 +2,15 @@ package dev.xcolorful.customgun.client.resource.assets.display.ammo;
 
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
-import dev.xcolorful.customgun.core.api.resource.ResourceTag;
 import dev.xcolorful.customgun.core.api.resource.assets.display.ammo._AmmoParticleTag;
 import dev.xcolorful.customgun.core.resource.ResourcePojo;
 import dev.xcolorful.customgun.core.util.JsonUtils;
-import net.minecraft.resources.ResourceLocation;
 
 import java.io.IOException;
 
 public final class _AmmoParticle extends ResourcePojo<_AmmoParticle> {
 
-    private ResourceLocation particleLocation;
+    private String particleOption;
     private float[] delta;
     private float speed = 0f;
     private int count = 1;
@@ -29,7 +27,7 @@ public final class _AmmoParticle extends ResourcePojo<_AmmoParticle> {
             while (reader.hasNext()) {
                 String key = reader.nextName();
                 switch (key) {
-                    case _AmmoParticleTag.PARTICLE_LOCATION, _AmmoParticleTag.PARTICLE_LOCATION_OLD1 -> pojo.particleLocation = JsonUtils.readResourceLocation(reader);
+                    case _AmmoParticleTag.PARTICLE_LOCATION, _AmmoParticleTag.PARTICLE_LOCATION_OLD1, _AmmoParticleTag.PARTICLE_LOCATION_OLD2 -> pojo.particleOption = JsonUtils.readString(reader);
                     case _AmmoParticleTag.DELTA -> pojo.delta = JsonUtils.readFloatArrayFast(reader, 3);
                     case _AmmoParticleTag.SPEED -> pojo.speed = JsonUtils.readFloat(reader);
                     case _AmmoParticleTag.COUNT -> pojo.count = JsonUtils.readInt(reader);
@@ -52,7 +50,7 @@ public final class _AmmoParticle extends ResourcePojo<_AmmoParticle> {
     @Override
     public void toJson(JsonWriter writer) throws IOException {
         writer.beginObject(); {
-            JsonUtils.writeResourceLocation(writer, _AmmoParticleTag.PARTICLE_LOCATION, this.particleLocation);
+            JsonUtils.writeString(writer, _AmmoParticleTag.PARTICLE_LOCATION, this.particleOption);
             JsonUtils.writeFloatArray(writer, _AmmoParticleTag.DELTA, this.delta);
             JsonUtils.writeFloat(writer, _AmmoParticleTag.SPEED, this.speed);
             JsonUtils.writeInt(writer, _AmmoParticleTag.COUNT, this.count);
@@ -70,7 +68,7 @@ public final class _AmmoParticle extends ResourcePojo<_AmmoParticle> {
     protected void validatePojo() {
         if (ENABLE_BACK_COMPATIBILITY) this.applyBackCompatibility();
 
-        boolean n1 = (this.particleLocation == null | this.delta == null);
+        boolean n1 = (this.particleOption == null | this.delta == null);
         if (n1) {
             this.setValid(false);
             return;
@@ -81,7 +79,7 @@ public final class _AmmoParticle extends ResourcePojo<_AmmoParticle> {
 
     @Override
     protected _AmmoParticle copyTo(final _AmmoParticle pojo) {
-        pojo.setParticleLocation(this.particleLocation);
+        pojo.setParticleOption(this.particleOption);
         float[] delta; {
             delta = this.delta != null ? this.delta.clone() : null;
         } pojo.setDelta(delta);
@@ -100,8 +98,8 @@ public final class _AmmoParticle extends ResourcePojo<_AmmoParticle> {
 
     // --------Getter & Setter--------
 
-    public ResourceLocation getParticleLocation() {
-        return particleLocation;
+    public String getParticleOption() {
+        return particleOption;
     }
     public float[] getDelta() {
         return delta;
@@ -116,8 +114,8 @@ public final class _AmmoParticle extends ResourcePojo<_AmmoParticle> {
         return lifetimeTicks;
     }
 
-    public void setParticleLocation(ResourceLocation particleLocation) {
-        this.particleLocation = particleLocation;
+    public void setParticleOption(String particleOption) {
+        this.particleOption = particleOption;
     }
     public void setDelta(float[] delta) {
         this.delta = delta;
@@ -136,7 +134,7 @@ public final class _AmmoParticle extends ResourcePojo<_AmmoParticle> {
 
     @Override
     public _AmmoParticle applyBackCompatibility() {
-        this.particleLocation = this.particleLocation == null ? ResourceTag.NULL_LOCATION : this.particleLocation;
+        this.particleOption = this.particleOption == null ? "" : this.particleOption;
         this.delta = this.delta == null ? new float[]{0f, 0f, 0f} : this.delta;
         return this;
     }

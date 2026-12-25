@@ -1,7 +1,5 @@
 package dev.xcolorful.customgun.client.resource.instance.assets;
 
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.animation.AnimationHelper;
 import dev.xcolorful.customgun.client.animation.ObjectAnimation;
@@ -27,10 +25,9 @@ import dev.xcolorful.customgun.client.resource.assets.model.BedrockModel;
 import dev.xcolorful.customgun.client.resource.assets.script.AssetsScript;
 import dev.xcolorful.customgun.core.api.item.gun.AmmoCountType;
 import dev.xcolorful.customgun.core.resource.instance.PojoInstance;
+import dev.xcolorful.customgun.core.util.ParticleUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
-import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -232,11 +229,7 @@ public final class GunDisplayInstance extends PojoInstance<GunDisplay> {
             @Nullable _AmmoParticle ammoParticle = ammoDisplayOverride.getAmmoParticle();
             if (ammoParticle != null) {
                 var particleRl = ammoParticle.getParticleLocation();
-                try {
-                    this.ammoParticleOptionsCache = ParticleArgument.readParticle(new StringReader(particleRl.toString()), BuiltInRegistries.PARTICLE_TYPE.asLookup());
-                } catch (CommandSyntaxException e) {
-                    CustomGun.LOGGER.debug("GunDisplayInstance: ParticleArgument.readParticle({}) failed", particleRl, e);
-                }
+                this.ammoParticleOptionsCache = ParticleUtils.parseParticle(particleRl.toString());
                 if (this.ammoParticleOptionsCache == null) {
                     CustomGun.LOGGER.debug("GunDisplayInstance: AmmoParticle {} not valid", particleRl);
                 }

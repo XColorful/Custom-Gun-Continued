@@ -1,7 +1,5 @@
 package dev.xcolorful.customgun.client.resource.instance.data;
 
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.init.ClientModEvent;
@@ -14,9 +12,8 @@ import dev.xcolorful.customgun.client.resource.assets.display.ammo._ShellDisplay
 import dev.xcolorful.customgun.client.resource.assets.model.BedrockModel;
 import dev.xcolorful.customgun.core.resource.data.index.AmmoIndex;
 import dev.xcolorful.customgun.core.resource.instance.PojoInstance;
-import net.minecraft.commands.arguments.ParticleArgument;
+import dev.xcolorful.customgun.core.util.ParticleUtils;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -99,11 +96,7 @@ public final class ClientAmmoIndexInstance extends PojoInstance<AmmoIndex> {
 
         _AmmoParticle ammoParticle = this.ammoDisplayCache.getAmmoParticle();
         var particleRl = ammoParticle.getParticleLocation();
-        try {
-            this.ammoParticleOptionsCache = ParticleArgument.readParticle(new StringReader(particleRl.toString()), BuiltInRegistries.PARTICLE_TYPE.asLookup());
-        } catch (CommandSyntaxException e) {
-            CustomGun.LOGGER.debug("ClientAmmoIndexInstance: ParticleArgument.readParticle({}) failed", particleRl, e);
-        }
+        this.ammoParticleOptionsCache = ParticleUtils.parseParticle(particleRl.toString());
         if (this.ammoParticleOptionsCache == null) {
             CustomGun.LOGGER.debug("ClientAmmoIndexInstance: AmmoParticle {} not valid", particleRl);
         }

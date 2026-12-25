@@ -4,11 +4,15 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.core.api.minecraft.IMcRegistry;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.commands.arguments.ParticleArgument;
+import net.minecraft.commands.arguments.ValidationWrapper;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.world.flag.FeatureFlagSet;
 import org.jetbrains.annotations.Nullable;
 
 public class ParticleUtils {
@@ -33,21 +37,21 @@ public class ParticleUtils {
      */
     public static @Nullable ParticleOptions parseParticle(String particleString) {
         try {
-            return ParticleArgument.readParticle(new StringReader(particleString),
+//            return ParticleArgument.readParticle(new StringReader(particleString),
                     // [1.20.1, 1.21.1)
 //                    BuiltInRegistries.PARTICLE_TYPE.asLookup()
                     // [1.21.1, 26.4)
-                    CustomGun.getRegistryAccess()
-            );
+//                    CustomGun.getRegistryAccess()
+//            );
 
             // [26.4, )
             // 26.4 起 readParticle 改为实例方法且需要 ParseContext
-//            return ParticleArgument.INSTANCE.parse(new StringReader(particleString),
-//                    new ParseContext.Simple(PermissionSet.NO_PERMISSIONS,
-//                            CustomGun.getRegistryAccess(),
-//                            FeatureFlagSet.of(),
-//                            ValidationWrapper.Provider.IMMEDIATE)
-//            );
+            return ParticleArgument.INSTANCE.parse(new StringReader(particleString),
+                    new ParseContext.Simple(PermissionSet.NO_PERMISSIONS,
+                            CustomGun.getRegistryAccess(),
+                            FeatureFlagSet.of(),
+                            ValidationWrapper.Provider.IMMEDIATE)
+            );
         } catch (CommandSyntaxException e) {
             return null;
         }

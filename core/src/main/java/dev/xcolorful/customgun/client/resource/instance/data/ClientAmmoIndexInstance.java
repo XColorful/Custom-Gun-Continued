@@ -1,7 +1,5 @@
 package dev.xcolorful.customgun.client.resource.instance.data;
 
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.init.ClientModEvent;
@@ -14,12 +12,8 @@ import dev.xcolorful.customgun.client.resource.assets.display.ammo._ShellDisplay
 import dev.xcolorful.customgun.client.resource.assets.model.BedrockModel;
 import dev.xcolorful.customgun.core.resource.data.index.AmmoIndex;
 import dev.xcolorful.customgun.core.resource.instance.PojoInstance;
-import net.minecraft.commands.ParseContext;
-import net.minecraft.commands.arguments.ParticleArgument;
-import net.minecraft.commands.arguments.ValidationWrapper;
+import dev.xcolorful.customgun.core.util.ParticleUtils;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.server.permissions.PermissionSet;
-import net.minecraft.world.flag.FeatureFlagSet;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -101,19 +95,10 @@ public final class ClientAmmoIndexInstance extends PojoInstance<AmmoIndex> {
         this.ammoParticleLoaded = true;
 
         _AmmoParticle ammoParticle = this.ammoDisplayCache.getAmmoParticle();
-        var particleRl = ammoParticle.getParticleLocation();
-        try {
-            // 26.4 起 readParticle 改为实例方法且需要 ParseContext
-            this.ammoParticleOptionsCache = ParticleArgument.INSTANCE.parse(new StringReader(particleRl.toString()),
-                    new ParseContext.Simple(PermissionSet.NO_PERMISSIONS,
-                            CustomGun.getRegistryAccess(),
-                            FeatureFlagSet.of(),
-                            ValidationWrapper.Provider.IMMEDIATE));
-        } catch (CommandSyntaxException e) {
-            CustomGun.LOGGER.debug("ClientAmmoIndexInstance: ParticleArgument.readParticle({}) failed", particleRl, e);
-        }
+        String particleOption = ammoParticle.getParticleOption();
+        this.ammoParticleOptionsCache = ParticleUtils.parseParticle(particleOption);
         if (this.ammoParticleOptionsCache == null) {
-            CustomGun.LOGGER.debug("ClientAmmoIndexInstance: AmmoParticle {} not valid", particleRl);
+            CustomGun.LOGGER.debug("ClientAmmoIndexInstance: AmmoParticle {} not valid", particleOption);
         }
     }
 

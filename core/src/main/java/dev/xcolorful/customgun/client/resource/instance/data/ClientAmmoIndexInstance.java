@@ -95,10 +95,10 @@ public final class ClientAmmoIndexInstance extends PojoInstance<AmmoIndex> {
         this.ammoParticleLoaded = true;
 
         _AmmoParticle ammoParticle = this.ammoDisplayCache.getAmmoParticle();
-        var particleRl = ammoParticle.getParticleLocation();
-        this.ammoParticleOptionsCache = ParticleUtils.parseParticle(particleRl.toString());
+        String particleOption = ammoParticle.getParticleOption();
+        this.ammoParticleOptionsCache = ParticleUtils.parseParticle(particleOption);
         if (this.ammoParticleOptionsCache == null) {
-            CustomGun.LOGGER.debug("ClientAmmoIndexInstance: AmmoParticle {} not valid", particleRl);
+            CustomGun.LOGGER.debug("ClientAmmoIndexInstance: AmmoParticle {} not valid", particleOption);
         }
     }
 

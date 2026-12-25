@@ -228,10 +228,10 @@ public final class GunDisplayInstance extends PojoInstance<GunDisplay> {
             this.tracerColorCache = ammoDisplayOverride.getTracerColor();
             @Nullable _AmmoParticle ammoParticle = ammoDisplayOverride.getAmmoParticle();
             if (ammoParticle != null) {
-                var particleRl = ammoParticle.getParticleLocation();
-                this.ammoParticleOptionsCache = ParticleUtils.parseParticle(particleRl.toString());
+                String particleOption = ammoParticle.getParticleOption();
+                this.ammoParticleOptionsCache = ParticleUtils.parseParticle(particleOption);
                 if (this.ammoParticleOptionsCache == null) {
-                    CustomGun.LOGGER.debug("GunDisplayInstance: AmmoParticle {} not valid", particleRl);
+                    CustomGun.LOGGER.debug("GunDisplayInstance: AmmoParticle {} not valid", particleOption);
                 }
             }
         }

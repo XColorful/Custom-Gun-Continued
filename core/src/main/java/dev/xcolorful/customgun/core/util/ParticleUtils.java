@@ -3,6 +3,7 @@ package dev.xcolorful.customgun.core.util;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.core.api.minecraft.IMcRegistry;
 import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -18,8 +19,13 @@ public class ParticleUtils {
      * @return 粒子选项
      */
     public static @Nullable ParticleOptions getParticle(ResourceLocation particleLocation) {
-        @Nullable ParticleType<?> particleType = CustomGun.getMcRegistry().getParticleType(particleLocation);
-        if (particleType instanceof SimpleParticleType simpleParticleType) return simpleParticleType;
+        IMcRegistry mcRegistry = CustomGun.getMcRegistry();
+
+        @Nullable ParticleType<?> particleType = mcRegistry.getParticleType(particleLocation);
+        if (particleType instanceof SimpleParticleType simpleParticleType) {
+            return simpleParticleType;
+        }
+
         return null;
     }
     /**

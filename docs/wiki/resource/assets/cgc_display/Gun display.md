@@ -1,7 +1,7 @@
 [English](#English)
 
 # 枪械显示
-> wiki 版本：`26.10.29`.6
+> wiki 版本：`26.12.43.1`.7
 
 - `model_location`/`model`（ResourceLocation）：
 - `model_transform`/`transform`（\_ModelTransform）：
@@ -53,7 +53,7 @@
 - `ammo_count_type`/`ammo_count`（AmmoCountType）：
 - `ammo_display_override`/`ammo_override`（\_AmmoDisplayOverride）：
 	- `ammo_particle`/`particle`（\_AmmoParticle）：
-		- `particle_location`/`name`（ResourceLocation）：
+		- `particle_option`/`name`/`particle_location`（String）：
 		- `delta`（float[]）：
 		- `speed`（float）：
 		- `count`（int）：
@@ -144,7 +144,7 @@
 	"ammo_count_type": "",
 	"ammo_display_override": {
 		"ammo_particle": {
-			"particle_location": "namespace:location",
+			"particle_option": "minecraft:dust 1.0 0.0 0.0 1.0",
 			"delta": [0.0, 0.0, 0.0],
 			"speed": 0.0,
 			"count": 0,
@@ -183,7 +183,7 @@
 ```
 
 # English
-> wiki version: `26.10.29`.6
+> wiki version: `26.12.43.1`.7
 
 - `model_location`/`model`(ResourceLocation):
 - `model_transform`/`transform`(\_ModelTransform):
@@ -235,7 +235,7 @@
 - `ammo_count_type`/`ammo_count`(AmmoCountType):
 - `ammo_display_override`/`ammo_override`(\_AmmoDisplayOverride):
 	- `ammo_particle`/`particle`(\_AmmoParticle):
-		- `particle_location`/`name`(ResourceLocation):
+		- `particle_option`/`name`/`particle_location`(String):
 		- `delta`(float[]):
 		- `speed`(float):
 		- `count`(int):
@@ -326,7 +326,7 @@
 	"ammo_count_type": "",
 	"ammo_display_override": {
 		"ammo_particle": {
-			"particle_location": "namespace:location",
+			"particle_option": "minecraft:dust 1.0 0.0 0.0 1.0",
 			"delta": [0.0, 0.0, 0.0],
 			"speed": 0.0,
 			"count": 0,

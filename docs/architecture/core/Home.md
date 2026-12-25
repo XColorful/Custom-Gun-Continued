@@ -231,6 +231,7 @@
 - NetworkUtils：`FriendlyByteBuf`相关兼容封装
 	- 对于已封装的 `FriendlyByteBuf`操作，必须使用此处
 	- 未封装的方法直接调用 `FriendlyByteBuf`即可
+- ParticleUtils：粒子相关兼容封装
 - RayTraceUtils：射线检测工具
 - ResourceUtils：资源相关兼容封装
 - ScriptUtils：LuaJ工具
@@ -471,6 +472,7 @@ Module division based on the `dev.xcolorful.customgun.core` top-level package
 - NetworkUtils: Compatibility wrappers for `FriendlyByteBuf`
 	- Wrapped `FriendlyByteBuf` operations must use this utility
 	- Operations without wrappers should call `FriendlyByteBuf` directly
+- ParticleUtils: Compatibility wrappers for particle
 - RayTraceUtils: Ray trace utilities
 - ResourceUtils: Compatibility wrappers for resource
 - ScriptUtils: LuaJ utilities

@@ -1,7 +1,7 @@
 [English](#English)
 
 # 子弹显示
-> wiki 版本：`0.0.0`.0
+> wiki 版本：`26.12.43.1`.2
 
 - `model_location`/`model`（ResourceLocation）：
 - `model_transform`/`transform`（\_ModelTransform）：
@@ -13,9 +13,18 @@
 - `slot_texture_location`/`slot`（ResourceLocation）：
 ---
 - `ammo_entity_display`/`ammo_entity`（\_AmmoEntityDisplay）：
+	- `model_location`/`model`（ResourceLocation）：
+	- `texture_location`/`texture`（ResourceLocation）：
 - `shell_display`/`shell`（\_ShellDisplay）：
+	- `model_location`/`model`（ResourceLocation）：
+	- `texture_location`/`texture`（ResourceLocation）：
 ---
 - `ammo_particle`/`particle`（\_AmmoParticle）：
+	- `particle_option`/`name`/`particle_location`（String）：
+	- `delta`（float[]）：
+	- `speed`（float）：
+	- `count`（int）：
+	- `lifetime_ticks`/`life_time`（int）：
 - `tracer_color`（Color）：
 
 ```json
@@ -41,7 +50,7 @@
 	},
 	
 	"ammo_particle": {
-		"particle_location": "namespace:location",
+		"particle_option": "minecraft:dust 1.0 0.0 0.0 1.0",
 		"delta": [0.0, 0.0, 0.0],
 		"speed": 0.0,
 		"count": 0,
@@ -52,7 +61,7 @@
 ```
 
 # English
-> wiki version: `0.0.15`.1
+> wiki version: `26.12.43.1`.2
 
 - `model_location`/`model`(ResourceLocation):
 - `model_transform`/`transform`(\_ModelTransform):
@@ -64,9 +73,18 @@
 - `slot_texture_location`/`slot`(ResourceLocation):
 
 - `ammo_entity_display`/`ammo_entity`(\_AmmoEntityDisplay):
+	- `model_location`/`model`(ResourceLocation):
+	- `texture_location`/`texture`(ResourceLocation):
 - `shell_display`/`shell`(\_ShellDisplay):
+	- `model_location`/`model`(ResourceLocation):
+	- `texture_location`/`texture`(ResourceLocation):
 
 - `ammo_particle`/`particle`(\_AmmoParticle):
+	- `particle_option`/`name`/`particle_location`(String):
+	- `delta`(float[]):
+	- `speed`(float):
+	- `count`(int):
+	- `lifetime_ticks`/`life_time`(int):
 - `tracer_color`(Color):
 
 ```json
@@ -92,7 +110,7 @@
 	},
 	
 	"ammo_particle": {
-		"particle_location": "namespace:location",
+		"particle_option": "minecraft:dust 1.0 0.0 0.0 1.0",
 		"delta": [0.0, 0.0, 0.0],
 		"speed": 0.0,
 		"count": 0,

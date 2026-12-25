@@ -36,9 +36,9 @@ public class ParticleUtils {
         try {
             return ParticleArgument.readParticle(new StringReader(particleString),
                     // [1.20.1, 1.21.1)
-                    BuiltInRegistries.PARTICLE_TYPE.asLookup()
+//                    BuiltInRegistries.PARTICLE_TYPE.asLookup()
                     // [1.21.1, 26.4)
-//                    CustomGun.getRegistryAccess()
+                    CustomGun.getRegistryAccess()
             );
 
             // [26.4, )

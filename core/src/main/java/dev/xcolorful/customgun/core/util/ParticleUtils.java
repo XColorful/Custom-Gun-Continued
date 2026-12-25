@@ -8,7 +8,7 @@ import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 public class ParticleUtils {
@@ -17,7 +17,7 @@ public class ParticleUtils {
      * @param particleLocation 简单粒子的资源位置
      * @return 粒子选项
      */
-    public static @Nullable ParticleOptions getParticle(ResourceLocation particleLocation) {
+    public static @Nullable ParticleOptions getParticle(Identifier particleLocation) {
         IMcRegistry mcRegistry = CustomGun.getMcRegistry();
 
         @Nullable ParticleType<?> particleType = mcRegistry.getParticleType(particleLocation);

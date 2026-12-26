@@ -31,7 +31,9 @@ public class ParticleUtils {
      * @param particleString 可以用粒子资源位置（同 {@link #getParticle}），也可以带参解析
      * @return 粒子选项
      */
-    public static @Nullable ParticleOptions parseParticle(String particleString) {
+    public static @Nullable ParticleOptions parseParticle(@Nullable String particleString) {
+        if (particleString == null || particleString.isEmpty()) return null;
+
         try {
             return ParticleArgument.readParticle(new StringReader(particleString),
                     // [1.20.1, 1.21.1)

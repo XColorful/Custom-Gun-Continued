@@ -7,6 +7,8 @@ import dev.xcolorful.customgun.client.particle.AmmoParticleSpawner;
 import dev.xcolorful.customgun.client.resource.instance.assets.GunDisplayInstance;
 import dev.xcolorful.customgun.client.resource.instance.data.ClientAmmoIndexInstance;
 import dev.xcolorful.customgun.client.resource.instance.data.ClientGunIndexInstance;
+import dev.xcolorful.customgun.core.api.entity.IGunProjectile;
+import dev.xcolorful.customgun.core.api.entity.projectile.IGunProjectileGetter;
 import dev.xcolorful.customgun.core.entity.projectile.GunProjectile;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
@@ -54,7 +56,10 @@ public abstract class GunProjectileMixin implements IClientGunProjectile {
         GunProjectile gunProjectile = (GunProjectile) (Object) this;
         if (!gunProjectile.level().isClientSide()) return;
 
-        AmmoParticleSpawner.addParticle(gunProjectile, gunProjectile);
+        @Nullable IGunProjectile iGunProjectile = IGunProjectileGetter.fromGunProjectile(gunProjectile);
+        if (iGunProjectile == null) return;
+
+        AmmoParticleSpawner.addParticle(iGunProjectile, gunProjectile);
     }
 
     // --------IClientGunProjectile--------

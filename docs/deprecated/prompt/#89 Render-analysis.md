@@ -1323,3 +1323,49 @@ XiaoColorful
 - 索引 / 决策：[benchmark/Home.md](docs/architecture/client/render/benchmark/Home.md)、[PLAN.md](docs/architecture/client/render/PLAN.md)
 
 未验证项：无 Oculus 端日志未打印拒绝分支（无直接运行时日志证明是 `out` 类不匹配，但字节码与无 `active` 输出互相吻合）；Oculus 1.8.0 行为仍沿用项目既有文档与 1.7.0 字节码。
+
+# 
+
+```
+又加测了一轮，日志也在D:\Temp-File\更新
+继续更新文档，看起来效果可能比CGC要好，需要再分析跟CGC的差异和提升点
+```
+
+# 
+
+我先查看新一批数据和日志，确认是哪个端、什么配置，再对比 CGC 的差异。
+
+新端 `tacz5` 是无 Oculus、无 Embeddium 的纯净环境，日志确认 AR Lite 已激活。接下来把它纳入对比并分析它与 CGC 的差距。
+
+已把新端 `tacz5`（无 Oculus、无 Embeddium 的纯净渲染器）纳入分析并更新全部文档；未提交。
+
+## 1. 新端结果：AR Lite 首次真正生效
+
+五份日志 mod 列表只有 `minecraft, tacz, mixinextras, forge, simplebedrockmodel, tacz_ar_lite`，**五份都打印 `TaCZ-AR-lite active: GL 4.0 indexed indirect, 29 parts in first draw`**。
+
+|端|持枪 ak47|单枪渲染增量（配对）|1% low|均值变异系数|
+|---|---:|---:|---:|---:|
+|CGC 26.12.42|**1060.2 ± 14.3 FPS**|**0.1913 ms**（中位 0.1895）|**482.0**|1.35%|
+|TaCZ 1.2.0|627.3 ± 15.0 FPS|0.8459 ms|333.1|2.39%|
+|AR Lite 纯净渲染器|**991.6 ± 2.6 FPS**|**0.2483 ms**（中位 0.2531）|381.6|**0.27%**|
+
+- **对 TaCZ**：AR Lite 持枪 +364.3 FPS（1.58×，53.4σ），单枪渲染成本降低 **70.7% / 3.41×**，1% low +48.5 FPS（1.15×）。
+- **对 CGC**：CGC 仍快 **+68.6 FPS（+6.9%，10.5σ）**；单枪渲染增量低 **0.0571 ms（−23.0%，5.6σ，成本比 1.30×）**；1% low 高 **26.3%（482.0 vs 381.6）**。空手 / 切换槽位 / 清空三个步骤五端差异均在 1σ 内。
+- 因此「AR Lite 比 CGC 好」的数据依据不成立；AR Lite 唯一占优的是**跨次稳定性**（CV 0.27% vs 1.35%），而 CGC 端还带 Oculus/Embeddium/cgccshader，稳定性差异可能部分来自模组栈噪声。
+
+## 2. 与 CGC 的差异与提升点
+
+- **为什么仍慢 0.057 ms**：AR Lite 保留 TaCZ 整棵部件树递归，每帧逐部件算变换、写 128 B 姿态块（29 部件 ≈3.7 KB）、写 3×3 法线矩阵、逐部件 6 平面视锥判断、逐部件 mesh 匹配，每次 flush 还要保存/恢复 7 个 GL 绑定；CGC 的静态块不逐部件算姿态/法线/包围盒，法线烘焙在模型空间、着色器按姿态求一次逆转置。
+- **CGC 可借鉴 / 待验证项**：
+  1. **优先补同环境复测**：CGC 带 Oculus+Embeddium+cgccshader 仍赢 AR Lite 纯净端；同环境（无 Oculus/Embeddium）CGC 上限可能更高、均值离散度可能更低。
+  2. **换弹 / 检视动画段**：AR Lite「几何永不重烘、只更新姿态块」在动画帧可能比 CGC 脏子树重烘更平；本轮只测静止持枪，需用 F12 换弹段对比后决定是否引入每骨骼姿态块。
+  3. **烘焙期退化面剔除**（AR Lite AK-47 顶点 11856→8016，−32.4%）：纯烘焙期 CPU、风险低，但本场景 CPU 受限；低优先，仅光影 / GPU 受限场景值得 A/B。
+  4. **不建议**引入逐部件视锥剔除或改为姿态块单 draw：AR Lite 实测净结果更慢，分块 draw 当前不是瓶颈。
+- 间隔分析更新到 n=25：间隔 vs 持枪帧数 Pearson +0.005 / Spearman −0.076；纯净端 5 次间隔 18.3–76.5 s，持枪恒为 989–995 FPS，无离群点；第 5 次严格间隔仍无提升。
+
+## 3. 更新文件
+
+- [26.12.42 报告](docs/architecture/client/render/benchmark/26.12.42/测试数据计算报告.md)（五端对照 + 与 CGC 差异 / 提升点）
+- [analyze.py](docs/architecture/client/render/benchmark/26.12.42/analyze.py)、[五端对比图](docs/architecture/client/render/benchmark/26.12.42/测试数据总览-1-五端对比.png)、[间隔与性能图](docs/architecture/client/render/benchmark/26.12.42/测试数据总览-2-间隔与性能.png)
+- [AR Lite 参照](docs/architecture/client/render/refactor/reference-arlite-0.3.0.md)（纯净端生效结果、差距分析、V1 已验证、新增 V5 同环境 CGC 复测）
+- [benchmark/Home.md](docs/architecture/client/render/benchmark/Home.md)、[PLAN.md](docs/architecture/client/render/PLAN.md)

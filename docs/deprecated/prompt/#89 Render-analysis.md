@@ -1116,3 +1116,143 @@ AR 的**合批**有同样的限制：批次键是（layer, `RenderType`），而
 不用给 AR 加接口，它已经暴露了栈式 API：`AcceleratedEntityRenderingFeature.useVanillaPipeline()` / `resetPipeline()`，物品与文字各有同名方法；TaCZ 的 `ARCompatImpl#disableAcceleration()` 就是三个一起 push。在区域前后 push/pop，区域内的 ModelPart / 物品 / 文字渲染器就回落到原版路径。三个注意点：push 必须在取 `VertexConsumer` 之前；同一帧同一 `RenderType` 若已被 AR 取过，回落段会变成「延迟 + 即时」两个 draw，顺序要自己保证；AR 的类只能在确认已加载后触达（TaCZ 用独立 Impl 类 + mixin plugin 门控）。
 
 文档改动仍未提交。
+
+# 
+---
+
+```
+现在又测了渲染benchmark
+- 按相同模式写26.12.42的报告，需要含图表可视化
+- 在./refactor补上一个新的arlite的reference文档
+- 需要研究是否是arlite的原理不支持老设备/性能没有提升的原因
+
+ar lite演示视频里提到的说法是：
+
+旧显卡也能试试
+macOS实验性支持
+需OpenGL4.1核心上下文
+Windows已验证OpenGL4.0接口限制 旧显卡与Mac待实机验证
+
+间接绘制/每个合格根节点绘制一次
+换弹时，枪身顶点不用每帧重传
+网格不变时，只更新姿态和光照等数据
+开启光影或遇到半透明材质时，交回TaCZ渲染。
+
+AK-47/骨骼视锥剔除
+部件完全离开画面，
+就跳过它的绘制。
+整把枪离屏，提交量归零。
+
+虚空检视/1024x640/关闭垂直同步与帧率上限
+同一把AK-47，换三套配置。
+配置 首次启动 再次启动 合并FPS P99帧时
+TaCZ原版 848.0 819.7 833.8 2.21ms
+TaCZ+AR 951.2 956.5 953.9 2.08ms
+TaCZ+Lite 1072.0 996.3 1034.2 1.70ms
+每次启动测两遍，每种配置约28.8秒。FPS按总帧间隔数除以总时长计算。
+RTX 4070 Laptop/Windows/隐藏窗口/视距2区块/无光影 仅供参考
+
+Cube压测/额外预热2,000帧/每档再预热200帧
+同一档，升序和降序的耗时也有差别。
+追加Cube TaCZ原版 TaCZ+AR TaCZ+Lite
+64 333.6/312.4 110.6/103.9 81.5/101.7
+128 320.8/344.2 127.5/101.0 42.6/105.7
+256 393.0/424.8 115.8/108.2 50.6/75.8
+512 562.0/597.9 134.6/134.2 54.8/101.9
+1,024 814.4/873.3 169.7/162.7 67.1/115.3
+2,048 1,441.2/1,585.5 216.3/222.8 52.4/134.0
+4,096 2,586.7/2,776.5 339.3/350.5 74.9/167.9
+8,192 4,978.1/5,050.1 556.4/662.2 85.5/340.3
+左为升序，右为降序/每档17组的中位数，单位为微秒/离屏绘制含同步 耗时越低越好
+
+世界实体/相邻、同网格、同材质
+同款枪可以一起画。
+64把AK-47
+64->16次绘制
+不同材质仍分开画，姿态可以一起上传。
+Lite开光合批对照/每个姿态块可容纳128个部件/AK-47每批4把
+
+视频后续还给了64把AK-47同屏，但即使是CSGO极限场景也最多10把AK高模同屏，合批是CGC方案里否认的优化项故不列出
+
+以下视频评论对话提到的相关信息/技术也需要对CGC现有渲染重构方案对比/参考，需要给出1.20.1/26.2/26.4的可行性，其中26.4改动较大，还需要考虑CGC Compat Shader里的各个改动是否影响
+
+XiaoColorful
+TaCZ性能拉跨主要就一个每帧算顶点的问题，加上规避光照干扰就应该有近4倍的性能提升
+生存会有同时放一大堆箱子的场景能吃到合批收益，但是PVP同时多个玩家拿同一把枪（同材质）大概是没有的（最多就取到玩家数量），没必要刻意放大来凸显合批收益（不过去掉每帧重算后，合批能带来的那一点点收益确实就成相对的开销大头了）
+另外1660Super（从tacz 630.8看出来确实比你4070laptop拉）1920x1080 超平坦虚空2视距ak就有1017fps，照理来说你要是真不每帧重算了应该性能要高更多点
+还有就是AR在1660S完全跑不出优化（但还是比你视频里TaCZ+AR跑的帧数高），AI分析AR源码仓库研究出来的问题就不说了一堆问题，AR源码仓库专门加了个防AI读源码的.md，要么是心虚要么就是扯淡
+帧开销和优化方案相关文档在 https://github.com/XColorful/Custom-Gun-Continued/tree/core1.20.1/docs/architecture/client/render
+可以参考下更具体的分析开销成本，更严谨一点，不然哪个地方对最终结果贡献了负优化都可能不知道/没排查
+
+介导猫猫
+ 对的，再加上一个间接绘制就够了，加速渲染的计算着色器纯滚木
+
+介导猫猫
+ 我测了一下，我在cpu处理和瞄准镜上比你慢一点，瞄准镜我有点不想动，事故高发地，然后cpu上我再看看动画计算有没有别的路径扣吧
+我搞这东西本质上就是完全受不了ar的设计理念
+一个是计算着色器，在实体数量多到一定程度的时候才开始有收益，少量实体纯负优化，但是说实际游玩屏幕里哪能有多少实体，屏幕外的我Entity Culling直接剔了呗，我那么麻烦又增加cpu提交又让gpu多耗时的，最重要的是直接卡gl4.6，你没4.6直接低人一等，不给你用，低端显卡，移动端你说人少影响不大就算了，整个macos全拦外面了
+第二个是TaCZ的人也是牛逼，一看有加速渲染了，一丢丢优化他都不给你做，好呀，现在你用不了AR，或者有负优化了，那不开玩笑呢，和一个胡乱塞一块的优化模组当兄弟模组是真的没话说
+第三个是我不知道加速渲染想加速谁，就和TaCZ同加载器同版本，他还去加速别的一大堆玩意，那你都去加速那么多东西了，你给人其他版本其他加载器也优化了呗，说到底不还是就是想着搞TaCZ吗，然后搞一堆花里胡哨的玩意
+
+XiaoColorful
+ 回复 @介导猫猫 :顶点计算就是在cpu的开销，加速渲染把全量顶点变换移到gpu上，所以gpu有剩余的时候cpu的这个开销去掉了
+直接cpu算完一次存起来，照样能去掉，就是首帧还是tacz原版性能
+只涉及cpu的话就显卡无关，不会有1660s完全没优化这种事情了[藏狐]
+
+介导猫猫
+ 回复 @XiaoColorful :少量实体情况下cpu有驱动提交开销，这时候是两头亏的
+
+XiaoColorful
+ 测试方式也在github文档里有，你按我相同场景和你的都测出来比较才是差异（1024x640是什么分辨率啊？）
+至于你说不敢改瞄具，因为我是整个重写tacz（直接是一个新模组cgc）所以随便改，这也是一个优势了[doge]
+
+介导猫猫
+ 回复 @XiaoColorful : 具体为什么瞄准镜会出那么多问题懒得研究了，打算优化一下tacz1.2.0的瞄准镜猎奇的全屏后处理算了，另外你可以试试给支持的设备上间接绘制的，不是很能保证更快，但是说这玩意我在优化另一个项目上屡试不爽
+```
+
+# 
+
+我先查看现有 benchmark 报告、新数据和相关仓库结构。
+
+接下来我会解包 simplebedrockmodel 源码，查看 FirstPersonRenderHandler 的第一人称渲染实现，确认传入的 bufferSource 类型。
+
+已确认数据与关键源码线索（AR Lite 的 Oculus 兼容门槛）。下面生成 26.12.42 的分析脚本与图表。
+
+基准报告与图表已生成；接下来补写 AR Lite 的外部参照文档。
+
+已完成三部分工作，均未提交、未推送。
+
+## 产出文件
+
+- [26.12.42 测试数据计算报告](docs/architecture/client/render/benchmark/26.12.42/测试数据计算报告.md)
+- [analyze.py](docs/architecture/client/render/benchmark/26.12.42/analyze.py)（复算 + 出图，输出 [三端对比图](docs/architecture/client/render/benchmark/26.12.42/测试数据总览-1-三端对比.png)）
+- [AR Lite 0.3.0 外部参照](docs/architecture/client/render/refactor/reference-arlite-0.3.0.md)
+- 索引同步：[benchmark/Home.md](docs/architecture/client/render/benchmark/Home.md)、[refactor/Home.md](docs/architecture/client/render/refactor/Home.md)、[PLAN.md](docs/architecture/client/render/PLAN.md)
+
+## 基准结论（GTX 1660 SUPER / 1080p / 不开光影，n=4）
+
+| 指标 | CGC 26.12.42 | TaCZ 1.2.0 | TaCZ + AR Lite 0.3.0 |
+|---|---:|---:|---:|
+| 空手基准 | 1339.6 FPS | 1346.2 FPS | 1309.3 FPS |
+| 第一人称 ak47 | **1065.2 ± 10.4 FPS** | 631.3 ± 13.9 FPS | 644.1 ± 56.8 FPS（含离群点） |
+| 单枪渲染增量（配对中位） | **0.1902 ms** | 0.8409 ms | 0.8527 ms |
+| 1% low（持枪） | 480.9 FPS | 334.2 FPS | 341.5 FPS |
+
+- CGC 单枪渲染成本降低 **77.2%**（均值 0.1923 vs 0.8416 ms，**4.38×**；中位 4.42×），整帧 1.69×，1% low 1.44×。
+- 切换槽位 / 清空快捷栏：三端均在噪声内，CGC 无回归。
+- AR Lite 端与 TaCZ 持平偏负（成本倒数 0.99×），无可测收益。
+
+## AR Lite 为什么没有提升（不是老设备原理问题）
+
+- **不是 GPU 能力**：1660 SUPER 是 GL 4.6 设备，满足 AR Lite 的 GL 4.0 索引间接 + 16 KiB UBO 门槛；真正被挡的是 GL < 4.0 老设备、移动端 GLES/FCL，Mac 需 4.1 核心上下文（作者未实机验证）。
+- **实际原因是 Oculus 缓冲源门槛**：本批三端都装了 Oculus 1.8.0。Oculus 的 batched entity rendering 在关卡渲染期间把 `RenderBuffers.bufferSource()` 换成 `FullyBufferedMultiBufferSource`（`BufferSource` 的子类）；AR Lite 的 `GunPipeline.begin` 用 `source.getClass() != MultiBufferSource.BufferSource.class` **精确类比较**，全部根节点被静默拒绝并回到 TaCZ 原路径，因此不打印 `active` 也不报错。第一人称同样命中（`renderItemInHand` 传入的正是这个缓冲源）。
+- 该结论来自 AR Lite 0.3.0 源码与本地 Oculus 1.7.0 字节码，以及「性能等于 TaCZ」的实测吻合；**本批未留存 AR Lite 日志，Oculus 1.8.0 未在本批实例上复验**。建议复测：去掉 Oculus（仅 Embeddium）跑一次，日志出现 `TaCZ-AR-lite active` 即证实。
+
+## 与视频 / 评论技术的对比及 1.20.1 / 26.2 / 26.4 可行性
+
+-reference 文档中逐条核对了视频数据、Cube 压测、64→16 合批、compute vs 间接绘制、瞄具 / 光影回退等说法，并给出技术矩阵：
+
+- 核心（模型空间网格 + 每实例姿态）已被 CGC B1-a/B1-b 覆盖；AR Lite 的每部件 128 B 姿态块是同一思路的不同切法，CGC 残留在 draw / 模板 / delegate，不需要再引入。
+- 退化面剔除：纯烘焙期，三版本均可行，但只减 GPU 顶点不减 draw，低优先。
+- 骨骼视锥剔除 / 跨枪实例化合批 / GL 4.0 间接绘制：1.20.1 条件可行但分别落在 CGC 已判定低价值或已否决的 B2 / C / D 区域；26.2/26.4 没有裸 GL 入口，且外部 draw 走原版顺序索引缓冲，扩 mixin 成本高，不采纳。
+- 26.4 已用 `BakedDrawSink` + 常驻 `GpuBuffer` 外部 draw + `PreparedRenderType.pipelineProvider` 实现等价能力。CGC Compat Shader 的 26.4 改动（管线 program 派发、Iris GL/Vulkan 管线模板状态、render pass 模板保留、深度采样 aspect 收窄、手部两遍过滤）**不影响现有 B1 路径**；但任何新增管线 / draw 必须从原 `RenderType` 派生或显式派发，并把 `stencilTest` 留在 `DepthStencilState` 里，裸 GL 间接绘制会绕过这些补丁导致开光影后瞄具模板失效，Vulkan 下更不可用。

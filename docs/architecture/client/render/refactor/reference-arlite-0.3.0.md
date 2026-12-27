@@ -70,18 +70,21 @@ flowchart LR
 
 ### 数据
 
-[26.12.42 报告](../benchmark/26.12.42/测试数据计算报告.md)：GTX 1660 SUPER / i5-9400F / 1080p165；五端都不开光影包，每端 5 次（第 5 次严格保证第 1、2 步间隔 >1 分钟）。`cgc1` / `tacz1` / `tacz3` 含 Oculus 1.8.0 + Embeddium 0.3.31；`tacz4` 无 Oculus、仍有 Embeddium；`tacz5` 无 Oculus、无 Embeddium（纯净渲染器）。
+[26.12.42 报告](../benchmark/26.12.42/测试数据计算报告.md)：GTX 1660 SUPER / i5-9400F / 1080p165；六端都不开光影包，每端 5 次（第 5 次严格保证第 1、2 步间隔 >1 分钟；`cgc3` 另有第 6 次，`cgc3 (4)` 缺第 1 步）。`cgc1` / `tacz1` / `tacz3` 含 Oculus 1.8.0 + Embeddium 0.3.31；`cgc3` / `tacz5` 无 Oculus、无 Embeddium（纯净渲染器）；`tacz4` 无 Oculus、仍有 Embeddium。
 
 |端|第一人称 ak47|单枪渲染增量（配对中位）|结论|
 |---|---:|---:|---|
-|CGC 26.12.42|1060.2 ± 14.3 FPS|0.1895 ms（均值 0.1913）|比 TaCZ 成本 4.53×（均值 4.42×）|
+|CGC 26.12.42（含 Oculus+Embeddium）|1060.2 ± 14.3 FPS|0.1895 ms（均值 0.1913）|比 TaCZ 成本 4.53×（均值 4.42×）|
+|**CGC 26.12.42（纯净渲染器）**|**1055.3 ± 25.7 FPS**（n=6）|**0.1970 ms**（均值 0.1984，n=5）|**4.35×（均值 4.26×）；与含模组端一致（0.4σ / 0.8σ）；仍领先 AR Lite 纯净端**|
 |TaCZ 1.2.0|627.3 ± 15.0 FPS|0.8576 ms（均值 0.8459）|基线（含 Oculus）|
 |TaCZ + AR Lite（含 Oculus）|638.2 ± 50.9 FPS（含 728.3 离群）|0.8623 ms|**0.99×，未激活**|
 |TaCZ + AR Lite（无 Oculus）|672.1 ± 36.7 FPS（含 736.7 离群）|0.7686 ms|**1.12×，去掉 Oculus 的持枪开销，AR Lite 未激活**|
 |**TaCZ + AR Lite（纯净渲染器）**|**991.6 ± 2.6 FPS**（989–995）|**0.2531 ms**（均值 0.2483）|**3.39×（均值 3.41×），AR Lite 生效；CGC 仍快 6.9%、单枪成本低 23.0%、1% low 高 26.3%**|
 
 - 纯净端相对 TaCZ：持枪 +364.3 FPS（53.4σ，1.58×），单枪渲染帧时间 −70.7%，1% low +48.5 FPS（1.15×）。
-- 纯净端相对 CGC：持枪 −68.6 FPS（CGC +6.9%，10.5σ），单枪增量 0.2483 vs 0.1913 ms（CGC 低 23.0%，5.6σ），1% low 381.6 vs 482.0（CGC 高 26.3%，1.26×）；空手 / 切换槽位 / 清空三个步骤五端差异均在 1σ 内。**「AR Lite 比 CGC 好」不成立**；AR Lite 唯一占优的是跨次均值稳定性（变异系数 0.27% vs CGC 1.35%，CGC 端还带 Oculus / Embeddium / cgccshader，可能受模组栈噪声影响）。
+- 纯净端相对 CGC（含模组）：持枪 −68.6 FPS（CGC +6.9%，10.5σ），单枪增量 0.2483 vs 0.1913 ms（CGC 低 23.0%，5.6σ），1% low 381.6 vs 482.0（CGC 高 26.3%，1.26×）。
+- **同环境（都无 Oculus / Embeddium）**：CGC 纯净 1055.3 ± 25.7 FPS vs AR Lite 纯净 991.6 ± 2.6 FPS（CGC +63.7 FPS，+6.4%，6.0σ）；单枪增量 0.1984 vs 0.2483 ms（CGC 低 20.1%，4.4σ，成本比 1.25×）；1% low 401.6 vs 381.6（CGC +5.2%，4.1σ）。空手 / 切换槽位 / 清空三步骤同环境差异基本在噪声内（切换槽位 CGC 纯净 +16 FPS ≈ 2.0σ 的小波动）。**「AR Lite 比 CGC 好」不成立**；AR Lite 唯一占优的是跨次均值稳定性（CV 0.27% vs CGC 纯净 2.43% / CGC 含模组 1.35%）。
+- CGC 纯净端与含模组端平均性能一致（1055.3 vs 1060.2 FPS、0.1984 vs 0.1913 ms）；1% low 绝对值 401.6 vs 482.0 是因为 `cgc3` 整套步骤的 1% low 都更低（空手 429.6 vs 537.7、切换槽位 452.9 vs 565.2、清空 463.1 vs 605.4），属 vanilla 渲染器与 Embeddium/Oculus 环境差异，不是 CGC 持枪路径变差。
 
 ### 生效与未生效的原因
 
@@ -91,16 +94,16 @@ flowchart LR
 4. **被拒绝时没有任何日志**：`LiteRenderer.ready()` 只看光影包是否启用，不打印 `inactive`；`active` 只在首次成功间接绘制时打印，因此「装了插件、日志无报错、性能等于 TaCZ」正是被静默拒绝的表现。要测 AR Lite 必须使用既无 Oculus 也无 Embeddium / Sodium 快速委托的纯净渲染器。
 5. **与宣传口径的差异**：AR Lite 自己的 833.8 → 1034.2 FPS 是 RTX 4070 Laptop、隐藏窗口 1024×640、无 Oculus / Embeddium；本批纯净端 1660S、1080p 全屏、完整客户端循环测得 991.6 FPS，量级一致但不可直接换算。
 
-### 为什么 AR Lite 仍比 CGC 慢 0.057 ms
+### 为什么 AR Lite 同环境仍比 CGC 慢 0.050 ms
 
 - **AR Lite 的更重逐部件 CPU 工作**：AR Lite 保留 TaCZ 整棵部件树递归，每帧逐部件计算变换、写 128 B 姿态块（AK-47 29 部件 ≈ 3.7 KB）、逐部件写 3×3 法线矩阵、逐部件做 6 平面视锥判断、逐部件比较 mesh 缓存；每次 flush 还要保存 / 恢复 7 个 GL 绑定并上传姿态块。CGC 的静态块不再逐部件算姿态 / 法线 / 包围盒，法线在烘焙时存模型空间、着色器按姿态求一次逆转置，也不做逐部件剔除；代价是 CGC 分块 draw 次数更多，但本场景 draw 不是瓶颈。
 - **AR Lite 的收益**：每根节点 1 条 `glDrawElementsIndirect`、网格首次烘焙后顶点永不变；退化面剔除使 AK-47 顶点 11856 → 8016（−32.4%）。本场景 GPU 不是瓶颈，剔除只花烘焙期 CPU；换弹 / 检视等动画帧 AR Lite 也不重烘几何（只更新姿态块），这是 CGC 分块重烘的对标点，但本轮只测静止持枪，未能体现。
-- **完整拆分与 CGC 提升点见 [26.12.42 报告第 4 节](../benchmark/26.12.42/测试数据计算报告.md)**：优先补「CGC 纯净渲染器（无 Oculus / Embeddium）」同环境复测；其次评估换弹段的姿态块方案是否比脏子树重烘更平、以及低优先的烘焙期退化面剔除；不建议引入逐部件视锥剔除或改为姿态块单 draw（当前净结果更慢）。
-- **环境提醒**：CGC 的 1060.2 FPS 是在带 Oculus / Embeddium / cgccshader 的条件下取得；上一轮同环境对比显示 Oculus 在持枪路径约增加 0.07–0.10 ms，对 CGC 不利。因此 CGC 相对 AR Lite 的真实领先可能更大，同环境复测是下一步最有价值的验证。
+- **其余 CGC 提升点见 [26.12.42 报告第 4 节](../benchmark/26.12.42/测试数据计算报告.md)**：同环境复测已完成（见下条）；其次评估换弹段的姿态块方案是否比脏子树重烘更平、以及低优先的烘焙期退化面剔除；不建议引入逐部件视锥剔除或改为姿态块单 draw（当前净结果更慢）；AR Lite 的跨次 CV 0.27% 对 CGC 纯净 2.43% 只作观察项，n=5–6 不足以判定原因。
+- **同环境复测已补齐**：`cgc3`（仅 `cgccpackloader` + `customgun`，无 cgccshader / Embeddium / Oculus）与 `tacz5` 同为纯净渲染器。CGC 纯净端 1055.3 FPS / 0.1984 ms，与含模组端一致，并仍领先 AR Lite 纯净端 6.4% / 单枪成本 20.1% / 1% low 5.2%；此前「CGC 带模组导致领先被低估」的猜测不成立（均值层面无拖累），1% low 的差距在含模组对比中主要来自环境。
 
 ### 第 1、2 步间隔与离群点
 
-n=25 下间隔与持枪帧数 Pearson +0.005 / Spearman −0.076，与单枪增量 +0.014 / +0.086；纯净端 5 次间隔 18.3–76.5 s，持枪始终 989–995 FPS（无离群点）；第 5 次严格 >1 min 间隔未提高性能；离群点仍是 `tacz3 (4)`（33.5 s）与 `tacz4 (3)`（51.8 s）。详见 [26.12.42 报告第 5 节](../benchmark/26.12.42/测试数据计算报告.md)。
+n=30 下间隔与持枪帧数 Pearson −0.041 / Spearman −0.100，与单枪增量 +0.064 / +0.096；AR Lite 纯净端 5 次间隔 18.3–76.5 s，持枪始终 989–995 FPS（无离群点）；第 5 次严格 >1 min 间隔未带来一致收益；离群点仍是 `tacz3 (4)`（33.5 s）与 `tacz4 (3)`（51.8 s）。`cgc3` 单端 +0.94 由第 5 次（67.5 s、1103 FPS）单点驱动，第 6 次（32.2 s）回落到 1034.9，不可外推。详见 [26.12.42 报告第 5 节](../benchmark/26.12.42/测试数据计算报告.md)。
 
 ## 四、视频与评论逐条对照
 
@@ -114,7 +117,7 @@ n=25 下间隔与持枪帧数 Pearson +0.005 / Spearman −0.076，与单枪增�
 |计算着色器少量实体负优化、GL 4.6 拦 Mac / 老卡|与 [AR 1.0.16 参照](./reference-ar-1.0.16.md) 的 0.15–0.2 ms/帧固定税一致|CGC 不做 compute；26.2+ 的提交模型也不允许裸 compute 插入|
 |1660S 1080p 虚空 AK 1017 FPS，「真不每帧重算应更高」|`26.11.35.1-9` CGC 1017.7 FPS；本批 CGC 1060.2 FPS（增量 0.1913 ms），AR Lite 纯净端 991.6 FPS（增量 0.2483 ms）|CGC 仍快 6.9%、单枪成本低 23.0%、1% low 高 26.3%；AR Lite 仅跨次 CV 更低|
 |AR 在 1660S 跑不出优化（完整版）|`26.11.35.1` / `-4` 已记录完整 AR 固定成本；本批未重测完整 AR|与 AR Lite 无直接关系；完整 AR 的 compute / GL 4.6 门槛见原参照文档|
-|纯净渲染器端的 AR Lite|`tacz5` 五份日志无 Oculus / Embeddium，均出现 `active: 29 parts`；991.6 FPS 对 TaCZ 提升 3.41×，对 CGC 仍慢 6.9%|要测 AR Lite 必须用纯净渲染器；CGC 端另有 Oculus / Embeddium，真实差距可能更大|
+|纯净渲染器端的 AR Lite|`tacz5` 五份日志无 Oculus / Embeddium，均出现 `active: 29 parts`；991.6 FPS 对 TaCZ 提升 3.41×；同环境 CGC 纯净端 1055.3 FPS / 0.1984 ms|同环境 CGC 仍领先 6.4% / 单枪成本 20.1% / 1% low 5.2%；AR Lite 仅跨次 CV 更低|
 |「不敢动瞄具，瞄准镜事故高发」/ 全屏后处理|AR Lite 对带镜、模板、委托、粒子窗口保留即时绘制（不参与跨枪合批），未识别的状态回退 TaCZ|CGC 瞄具已重写；26.4 的 Compat Shader 专门补 Iris GL / Vulkan 管线模板状态，新渲染路径不能绕过（见下节）|
 |生存放一堆箱子能吃到合批，PVP 同款枪收益有限，不必刻意放大|与 CGC B2 否决理由一致|维持 B2 否决；不顺带重开|
 
@@ -154,7 +157,7 @@ CGC Compat Shader（`CGC-Compat-Shader-iris-26.4neoforge`）里与渲染路径�
 
 1. AR Lite 0.3.0 是 **B1 的轻量独立实现**：静态网格 + 128 B 姿态块 + 每根节点间接绘制 + 可选相邻同款实例化；它把完整 AR 的 GL 4.6 / compute 门槛降到 GL 4.0，但不覆盖光影（直接回退 TaCZ）。
 2. 对 CGC 而言，它**没有提供 B1 之外的新增收益**：核心（模型空间网格、每实例矩阵、光照解耦）已被 B1-a / B1-b / B1-c 覆盖；它的 D（骨骼剔除、退化面）与 C（跨枪合批）分别落在 CGC 已判定低价值 / 已否决（B2）的区域。
-3. 1660S 纯净端（无 Oculus / Embeddium）AR Lite 已生效：持枪 991.6 ± 2.6 FPS、单枪增量 0.2483 ms（对 TaCZ 3.41×），但仍慢于 CGC 的 1060.2 FPS / 0.1913 ms / 1% low 482.0（CGC 单枪成本低 23.0%、1% low 高 26.3%）；AR Lite 仅跨次均值稳定性（CV 0.27% vs 1.35%）占优。含 Oculus / Embeddium 的端因全缓冲源 `source.getClass()` / `SodiumBufferBuilder` 的 `out.getClass()` 精确类检查被静默拒绝，与老设备 GPU 能力无关（1660S 为 GL 4.6）。
+3. 1660S 纯净端（无 Oculus / Embeddium）AR Lite 已生效：持枪 991.6 ± 2.6 FPS、单枪增量 0.2483 ms（对 TaCZ 3.41×）；**同环境** CGC 纯净端 1055.3 ± 25.7 FPS（n=6）/ 0.1984 ms（n=5 配对）/ 1% low 401.6，仍领先 AR Lite 6.4%（6.0σ）、单枪成本低 20.1%（4.4σ）、1% low 高 5.2%（4.1σ）；AR Lite 仅跨次均值稳定性（CV 0.27% vs CGC 纯净 2.43%）占优。CGC 含模组端 1060.2 / 0.1913 ms 与纯净端一致。含 Oculus / Embeddium 的端因全缓冲源 `source.getClass()` / `SodiumBufferBuilder` 的 `out.getClass()` 精确类检查被静默拒绝，与老设备 GPU 能力无关（1660S 为 GL 4.6）。
 4. 跨版本：1.20.1 的 B1 已落地，无需改动；26.2 / 26.4 的 B1 已用常驻 `GpuBuffer` 外部 draw 实现同样的「静态网格 + 每实例姿态」，没有裸 GL 间接绘制的可行入口；26.4 的 `pipelineProvider`、OIT 与 CGC Compat Shader 的 Iris GL / Vulkan 模板补丁进一步要求新路径都走原版管线与 `DepthStencilState`。
 
 ## 七、待验证点
@@ -165,11 +168,11 @@ CGC Compat Shader（`CGC-Compat-Shader-iris-26.4neoforge`）里与渲染路径�
 |V2|Embeddium 0.3.31 的 `BufferSourceMixin` 运行时是否总把 `getBuffer` 换成 `SodiumBufferBuilder`？|已在 0.3.31 jar 字节码确认 `@ModifyReturnValue`；可加拒绝日志 / 打印 `out.getClass()` 做运行时直证|**机制已确认**（日志确认 mixin 已混入；AR Lite 无 active 输出与之吻合，但未打拒绝日志）|
 |V3|CGC 烘焙期退化面剔除能省多少？|在 GPU 受限 / 光影场景 A/B 对比顶点数与帧时间|**未测**（当前 draw 优先，低优先）|
 |V4|26.2 / 26.4 若要做每部件姿态 UBO 或实例化，收益是否盖过管线兼容成本？|需先有第一人称脏块烘焙占大头的实测依据；否则不做|**未测**（当前无依据）|
-|V5|CGC 在纯净渲染器（无 Oculus / Embeddium）下的帧时间与稳定性？|同 `tacz5` 环境跑 CGC，对比 1060.2 FPS / 0.1913 ms / CV 1.35%|**未做**（同环境对照是下一步最有价值的验证）|
+|V5|CGC 在纯净渲染器（无 Oculus / Embeddium）下的帧时间与稳定性？|同 `tacz5` 环境跑 CGC，对比 1060.2 FPS / 0.1913 ms / CV 1.35%|**已验证**：`cgc3` 1055.3 FPS（n=6）/ 0.1984 ms（与含模组一致）；同环境仍领先 AR Lite 6.4% / 单枪成本 20.1% / 1% low 5.2%；CV 2.43%|
 
 ## 八、数据边界
 
 - AR Lite 的 833.8 → 1034.2 FPS、Cube 压测与 64 枪合批数据来自它自己的仓库：RTX 4070 Laptop、隐藏窗口 1024×640 或离屏绘制，**没有 Oculus / Embeddium**；本批纯净端是 1660S、1080p 全屏、同样无 Oculus / Embeddium（991.6 FPS），含 Oculus / Embeddium 的端则未激活。两组数据不可直接换算。
 - AR Lite 的 Cube / 检视数字是客户端循环或离屏计时，不是正常游玩整帧；作者也在 README / STRESS 中注明离群、升序 / 降序差异未隔离。
-- 1660S 本批有两轮运行日志：`tacz4 (1..5)`（无 Oculus、有 Embeddium）无任何 `TaCZ-AR-lite active` 输出，Embeddium 0.3.31 字节码确认 `getBuffer` 返回 `SodiumBufferBuilder`；`tacz5 (1..5)`（无 Oculus、无 Embeddium）五份均出现 `active: 29 parts`，性能显著提升。未加拒绝分支日志做运行时直证（受拒绝端）。
+- 1660S 本批运行日志：`tacz4 (1..5)`（无 Oculus、有 Embeddium）无任何 `TaCZ-AR-lite active` 输出，Embeddium 0.3.31 字节码确认 `getBuffer` 返回 `SodiumBufferBuilder`；`tacz5 (1..5)`（无 Oculus、无 Embeddium）五份均出现 `active: 29 parts`。`cgc3`（CGC 纯净渲染器）无日志留存，`cgc3` 共 6 次、`cgc3 (4)` 缺第 1 步（第 1 步 / 配对 / 间隔 n=5，第 2–4 步 n=6）。未加拒绝分支日志做运行时直证（受拒绝端）。
 - Oculus 字节码核对使用本地 1.7.0 jar；1.8.0 的同类行为来自项目既有文档（`FullyBufferedMultiBufferSource` / `UnflushableWrapper` / `endBatch(RenderType)` 空实现），未在本批 Oculus 端日志上直接复验（本批日志只覆盖无 Oculus 的 `tacz4` / `tacz5`）。

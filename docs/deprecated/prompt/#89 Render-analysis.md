@@ -1369,3 +1369,81 @@ XiaoColorful
 - [analyze.py](docs/architecture/client/render/benchmark/26.12.42/analyze.py)、[五端对比图](docs/architecture/client/render/benchmark/26.12.42/测试数据总览-1-五端对比.png)、[间隔与性能图](docs/architecture/client/render/benchmark/26.12.42/测试数据总览-2-间隔与性能.png)
 - [AR Lite 参照](docs/architecture/client/render/refactor/reference-arlite-0.3.0.md)（纯净端生效结果、差距分析、V1 已验证、新增 V5 同环境 CGC 复测）
 - [benchmark/Home.md](docs/architecture/client/render/benchmark/Home.md)、[PLAN.md](docs/architecture/client/render/PLAN.md)
+
+# 
+
+```
+加测了，继续更新相关文档
+```
+
+# 
+
+我先查看这次新增的数据、日志以及工作区当前状态，再据此更新文档。
+
+接下来按六端（含 CGC 纯净渲染器）写入 26.12.42 测试数据计算报告，随后再核对 analyze.py 与图表。
+
+已把新增的 CGC 纯净渲染器端 `cgc3`（仅 `cgccpackloader` + `customgun`，无 cgccshader / Embeddium / Oculus）纳入分析并更新文档；未提交。
+
+## 1. 新端 `cgc3` 结果（n=5；`cgc3 (4)` 缺第 1 步，第 1 步与配对 n=4）
+
+| 指标 | CGC 含 Oculus+Embeddium | CGC 纯净渲染器 | AR Lite 纯净渲染器 |
+|---|---:|---:|---:|
+| 空手基准 | 1330.1 ± 28.4 FPS | 1336.5 ± 28.2 FPS（n=4） | 1316.0 ± 29.8 FPS |
+| 第一人称 ak47 | 1060.2 ± 14.3 FPS | **1059.4 ± 26.5 FPS** | 991.6 ± 2.6 FPS |
+| 单枪渲染增量 | 0.1913 ± 0.0109 ms | **0.1953 ± 0.0164 ms**（中位 0.1923） | 0.2483 ± 0.0200 ms（中位 0.2531） |
+| 1% low（持枪） | 482.0 FPS | **402.8 ± 10.6 FPS** | 381.6 ± 5.9 FPS |
+| 持枪 CV | 1.35% | 2.50% | 0.27% |
+
+- **CGC 纯净端 ≈ 含模组端**：持枪 1059.4 vs 1060.2 FPS（0.06σ），单枪增量 0.1953 vs 0.1913 ms（0.4σ）。1% low 绝对值 402.8 vs 482.0 是因为 `cgc3` 空手/切换槽位/清空 1% low 也同步更低（431/454/463 vs 538/565/605），属 vanilla 渲染器与 Embeddium/Oculus 环境差异，不是 CGC 持枪路径变差。
+- **同环境（都无 Oculus/Embeddium）CGC vs AR Lite**：CGC 仍领先 **+67.8 FPS（+6.8%，5.7σ）**，单枪渲染成本低 **21.3%（0.0530 ms，4.4σ，1.27×）**，1% low 高 **5.6%（3.9σ）**。此前含模组对比时的 1% low 26.3% 差距，在同环境下缩小到 5.6%，主要来自环境。
+- AR Lite 仅跨次均值稳定性占优（CV 0.27% vs CGC 纯净 2.50%）；CGC 纯净端第 5 次 1103.0（+4.1%）与第 2 次 1031.2 拉高方差，n=5 不足以判定原因。
+
+## 2. 间隔分析更新（n=29）
+
+- 间隔 vs 持枪帧数：Pearson **−0.023** / Spearman **−0.089**；vs 单枪增量：+0.046 / +0.086；剔除离群点后（n=27）偏离中位 +0.049 / +0.002。仍无正相关。
+- `cgc3` 单端正相关（Pearson +0.96 / Spearman +0.80）是**第 5 次单点驱动**：第 5 次间隔 67.5 s、持枪 1103.0 FPS（5 次最高）；同族 `cgc1` 最长间隔第 5 次反而最低，`tacz1` 为负相关，`tacz5` 18–77 s 间隔下恒为 989–995 FPS，不可外推。
+- 离群点仍为 `tacz3 (4)`（33.5 s）与 `tacz4 (3)`（51.8 s），均非最长间隔；`cgc3` / `tacz5` 无 >10% 离群点。
+
+## 3. 更新的文档
+
+- [26.12.42 报告](docs/architecture/client/render/benchmark/26.12.42/测试数据计算报告.md)（六端表、同环境关键对照、差异与提升点重写）
+- [analyze.py](docs/architecture/client/render/benchmark/26.12.42/analyze.py)（支持 cgc3 与缺步文件，输出六端统计）
+- 图表：[六端对比](docs/architecture/client/render/benchmark/26.12.42/测试数据总览-1-六端对比.png)、[间隔与性能](docs/architecture/client/render/benchmark/26.12.42/测试数据总览-2-间隔与性能.png)，已移除旧五端图
+- [AR Lite 参照](docs/architecture/client/render/refactor/reference-arlite-0.3.0.md)（同环境复测结论、V5 已验证）
+- [benchmark/Home.md](docs/architecture/client/render/benchmark/Home.md)、[PLAN.md](docs/architecture/client/render/PLAN.md)
+
+# 
+
+```
+补了第六次，再更新
+```
+
+# 
+
+我先查看第六次新增了哪些端的文件，再重新计算并更新文档。
+
+已纳入 `cgc3` 第六次运行并更新全部相关文档；未提交。
+
+## 第六次结果与更新后的统计
+
+`cgc3` 第六次（14:55:57–14:57:28）：空手 1323.7、持枪 **1034.9**、切换槽位 1259.2、清空 1335.0 FPS；第 1、2 步间隔 32.2 s。`cgc3` 现为第 1 步 n=5（`cgc3 (4)` 缺第 1 步）、第 2–4 步 n=6、配对增量 n=5。
+
+| 指标 | CGC 含 Oculus+Embeddium | CGC 纯净渲染器 | AR Lite 纯净渲染器 |
+|---|---:|---:|---:|
+| 空手基准 | 1330.1 ± 28.4 FPS | 1333.9 ± 25.1 FPS（n=5） | 1316.0 ± 29.8 FPS |
+| 第一人称 ak47 | 1060.2 ± 14.3 FPS | **1055.3 ± 25.7 FPS（n=6）** | 991.6 ± 2.6 FPS |
+| 单枪渲染增量 | 0.1913 ± 0.0109 ms | **0.1984 ± 0.0158 ms**（中位 0.1970） | 0.2483 ± 0.0200 ms（中位 0.2531） |
+| 1% low（持枪） | 482.0 ± 22.8 FPS | **401.6 ± 10.0 FPS** | 381.6 ± 5.9 FPS |
+| 持枪 CV | 1.35% | 2.43% | 0.27% |
+
+- **CGC 纯净端 vs 含模组端**：持枪 −4.9 FPS（0.4σ），单枪增量 +0.0071 ms（0.8σ）——去掉 cgccshader / Embeddium / Oculus 对 CGC 平均持枪性能无实质影响。
+- **同环境 CGC 纯净 vs AR Lite 纯净**：CGC 仍领先 **+63.7 FPS（+6.4%，6.0σ）**，单枪渲染成本低 **20.1%（0.0499 ms，4.4σ，1.25×）**，1% low 高 **5.2%（20.0 FPS，4.1σ）**。1% low 差距从含模组对比的 26.3% 缩到 5.2%，大部分来自环境；结论未变：「AR Lite 比 CGC 好」不成立，AR Lite 仅跨次稳定性（CV 0.27% vs 2.43%）占优。
+- **间隔分析 n=30**：间隔 vs 持枪帧数 Pearson −0.041 / Spearman −0.100，仍无正相关；`cgc3` 单端的 +0.94 仍由第 5 次（67.5 s、1103.0 FPS）单点驱动，第 6 次（32.2 s）回落到 1034.9，不支持间隔提升性能；离群点仍为 `tacz3 (4)`、`tacz4 (3)`。
+
+## 更新的文档
+
+- [26.12.42 报告](docs/architecture/client/render/benchmark/26.12.42/测试数据计算报告.md)（31 个文本、六端表与同环境对照、n=30 间隔分析）
+- [analyze.py](docs/architecture/client/render/benchmark/26.12.42/analyze.py)（间隔图支持第 6 次与动态 n）
+- 图表：[六端对比](docs/architecture/client/render/benchmark/26.12.42/测试数据总览-1-六端对比.png)、[间隔与性能](docs/architecture/client/render/benchmark/26.12.42/测试数据总览-2-间隔与性能.png)
+- [AR Lite 参照](docs/architecture/client/render/refactor/reference-arlite-0.3.0.md)（同步最新数字与 V5）
+- [benchmark/Home.md](docs/architecture/client/render/benchmark/Home.md)、[PLAN.md](docs/architecture/client/render/PLAN.md)

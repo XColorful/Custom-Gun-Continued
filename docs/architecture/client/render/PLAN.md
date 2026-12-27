@@ -73,7 +73,7 @@
     - 根据 26.3 实现情况，可能调整为由 1.20.1-26.1.2 等低版本适配高版本的渲染模式
 6. 满配枪械（`26.11.35.1-3`）把每枪 draw 数抬到 9 次、瞄具模板成为第一人称最大单项，当时据此判定 **B2 的跨实例合批是 multi 达标的必要条件**；**后续实测推翻了该前提**——合批组键是纹理（`RenderType`），不同枪的枪体互不合并，收益只对同款重复展示成立，B2 已否决并回退（见下）
 7. CGC 26.11.36 的端间对比见 [`26.11.35.1-9`](./benchmark/26.11.35.1-9/测试数据计算报告.md)：同批空手基线两端相等，单枪渲染帧时间降低 74.5%，单枪帧时间 1.61×，1% low 1.41×
-8. TaCZ-AR-lite 0.3.0：B1 的轻量独立实现（GL 4.0 索引间接绘制，无 compute）；`26.12.42` 纯净渲染器端（无 Oculus / Embeddium）实测生效：持枪 991.6 FPS、单枪增量 0.2483 ms（对 TaCZ 3.41×），仍慢于 CGC 的 1060.2 FPS / 0.1913 ms / 1% low 482.0（CGC 单枪成本低 23.0%）；含 Oculus / Embeddium 的端因全缓冲源 / `SodiumBufferBuilder` 精确类检查未激活。机制、差距与 1.20.1 / 26.2 / 26.4 可行性见 [`refactor/reference-arlite-0.3.0.md`](./refactor/reference-arlite-0.3.0.md)
+8. TaCZ-AR-lite 0.3.0：B1 的轻量独立实现（GL 4.0 索引间接绘制，无 compute）；`26.12.42` 纯净渲染器端实测生效：持枪 991.6 FPS / 单枪增量 0.2483 ms（对 TaCZ 3.41×）；同环境 CGC 纯净端 1055.3 FPS（n=6）/ 0.1984 ms（n=5 配对），仍领先 6.4% / 单枪成本低 20.1% / 1% low 高 5.2%（AR Lite 仅跨次 CV 0.27% vs 2.43% 占优）；含 Oculus / Embeddium 的端因全缓冲源 / `SodiumBufferBuilder` 精确类检查未激活。机制、差距与 1.20.1 / 26.2 / 26.4 可行性见 [`refactor/reference-arlite-0.3.0.md`](./refactor/reference-arlite-0.3.0.md)
 
 ---
 

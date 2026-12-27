@@ -73,7 +73,7 @@
     - 根据 26.3 实现情况，可能调整为由 1.20.1-26.1.2 等低版本适配高版本的渲染模式
 6. 满配枪械（`26.11.35.1-3`）把每枪 draw 数抬到 9 次、瞄具模板成为第一人称最大单项，当时据此判定 **B2 的跨实例合批是 multi 达标的必要条件**；**后续实测推翻了该前提**——合批组键是纹理（`RenderType`），不同枪的枪体互不合并，收益只对同款重复展示成立，B2 已否决并回退（见下）
 7. CGC 26.11.36 的端间对比见 [`26.11.35.1-9`](./benchmark/26.11.35.1-9/测试数据计算报告.md)：同批空手基线两端相等，单枪渲染帧时间降低 74.5%，单枪帧时间 1.61×，1% low 1.41×
-8. TaCZ-AR-lite 0.3.0：B1 的轻量独立实现（GL 4.0 索引间接绘制，无 compute）；`26.12.42` 里 1660S 无收益是 Oculus 全缓冲源的精确 `BufferSource` 类门槛导致静默回退 TaCZ，不是老设备原理问题；机制、重合度与 1.20.1 / 26.2 / 26.4 可行性见 [`refactor/reference-arlite-0.3.0.md`](./refactor/reference-arlite-0.3.0.md)
+8. TaCZ-AR-lite 0.3.0：B1 的轻量独立实现（GL 4.0 索引间接绘制，无 compute）；`26.12.42` 里 1660S 无收益是 Embeddium 快速委托返回 `SodiumBufferBuilder` 与 Oculus 全缓冲源分别命中 AR Lite 的精确 `BufferBuilder` / `BufferSource` 类检查（无 Oculus 端仍被 Embeddium 拒绝），不是老设备原理问题；机制、重合度与 1.20.1 / 26.2 / 26.4 可行性见 [`refactor/reference-arlite-0.3.0.md`](./refactor/reference-arlite-0.3.0.md)
 
 ---
 

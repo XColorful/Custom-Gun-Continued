@@ -1,23 +1,28 @@
 # -*- coding: utf-8 -*-
-"""解析 26.12.42（CGC 26.12.42 / TaCZ 1.2.0 / TaCZ + AR Lite 0.3.0）的 Afterburner 数据。
+"""解析 26.12.42（CGC / TaCZ / TaCZ+AR Lite 有 Oculus / TaCZ+AR Lite 无 Oculus）的 Afterburner 数据。
 
-数据来源（1.20.1 / Forge 47.4.23，三端都不开光影包）：
-- `cgc1 (1..4).txt`   CGC 26.12.42，4 步
-- `tacz1 (1..4).txt`  TaCZ 1.2.0-hotfix2，同一 4 步协议
-- `tacz3 (1..4).txt`  TaCZ 1.2.0-hotfix2 + TaCZ-AR-lite 0.3.0，同一 4 步协议
+数据来源（1.20.1 / Forge 47.4.23，四端都不开光影包）：
+- `cgc1 (1..5).txt`   CGC 26.12.42，4 步
+- `tacz1 (1..5).txt`  TaCZ 1.2.0-hotfix2，同一 4 步协议（含 Oculus）
+- `tacz3 (1..5).txt`  TaCZ + TaCZ-AR-lite 0.3.0（含 Oculus）
+- `tacz4 (1..5).txt`  TaCZ + TaCZ-AR-lite 0.3.0（无 Oculus，仍有 Embeddium）
 - 测试环境与采集步骤见 `标准.txt`
 
 4 步：空快捷栏 / 第一人称 tacz:ak47 / 切换槽位（快捷栏 1 显示枪械物品槽贴图）/ 清空快捷栏。
+第 5 次测试严格保证第 1、2 步之间间隔超过 1 分钟。
 
 口径：帧时间 = 1000 / FPS；均值为重复样本的均值 ± 1 样本标准差。
 每个数据文件 = 一次独立的游戏启动 + 进档，跨文件差异含进程级噪声。
 「单枪渲染帧时间」= 同一文件内（第 2 步帧时间 − 第 1 步帧时间），即归因到枪械渲染的那部分；
 配对差与「均值之差」在线性均值上相等，标准差按配对样本计算（消除了启动间基线漂移）。
+「第 1、2 步间隔」= 第 1 步结束（完成时间戳）到第 2 步开始（完成时间戳 − 录制时长）之间的秒数。
 """
 import os
 import re
 import statistics
 import sys
+import datetime
+import math
 
 import matplotlib
 matplotlib.use("Agg")
@@ -42,8 +47,13 @@ STEPS = ["空手（基准）", "第一人称 ak47", "切换槽位", "清空快�
 ENDS = [
     ("CGC 26.12.42", "cgc1", "#b8442f"),
     ("TaCZ 1.2.0", "tacz1", "#2f6db3"),
-    ("TaCZ + AR Lite 0.3.0", "tacz3", "#2f8f6b"),
+    ("TaCZ + AR Lite（含 Oculus）", "tacz3", "#2f8f6b"),
+    ("TaCZ + AR Lite（无 Oculus）", "tacz4", "#d08a2e"),
 ]
+
+
+def parse_ts(s):
+    return datetime.datetime.strptime(s, "%d-%m-%Y, %H:%M:%S")
 
 
 def parse_af(path):
@@ -55,7 +65,7 @@ def parse_af(path):
         if proc.lower() != "javaw.exe":
             continue
         out.append({
-            "ts": ts, "frames": int(frames), "seconds": float(secs),
+            "ts": parse_ts(ts), "frames": int(frames), "seconds": float(secs),
             "fps": float(avg), "min": float(mn), "max": float(mx),
             "low1": float(low1), "low01": float(low01),
         })
@@ -67,6 +77,7 @@ def group_files(prefix):
         (f for f in os.listdir(BASE) if re.fullmatch(prefix + r" \(\d+\)\.txt", f)),
         key=lambda f: int(re.search(r"\((\d+)\)", f).group(1)))
     per_step = [[] for _ in STEPS]
+    runs = []
     pairs = []
     for name in files:
         recs = parse_af(os.path.join(BASE, name))
@@ -76,7 +87,18 @@ def group_files(prefix):
             recs[i]["file"] = name
             per_step[i].append(recs[i])
         pairs.append(recs)
-    return per_step, pairs
+        r1, r2 = recs[0], recs[1]
+        # 第 1 步结束 -> 第 2 步开始
+        gap = (r2["ts"] - r1["ts"]).total_seconds() - r2["seconds"]
+        e2e = (r2["ts"] - r1["ts"]).total_seconds()
+        n = int(re.search(r"\((\d+)\)", name).group(1))
+        runs.append({
+            "run": n, "file": name, "gap": gap, "e2e": e2e,
+            "fps1": r1["fps"], "fps2": r2["fps"],
+            "inc": 1000.0 / r2["fps"] - 1000.0 / r1["fps"],
+            "low1": r2["low1"], "low01": r2["low01"],
+        })
+    return per_step, runs, pairs
 
 
 def stats(recs):
@@ -110,6 +132,31 @@ def median_delta(pairs, a=1, b=0):
     return statistics.median(d)
 
 
+def pearson(x, y):
+    mx, my = statistics.mean(x), statistics.mean(y)
+    num = sum((a - mx) * (b - my) for a, b in zip(x, y))
+    den = math.sqrt(sum((a - mx) ** 2 for a in x) * sum((b - my) ** 2 for b in y))
+    return num / den if den else float("nan")
+
+
+def _rank(v):
+    s = sorted(range(len(v)), key=lambda i: v[i])
+    r = [0.0] * len(v)
+    i = 0
+    while i < len(s):
+        j = i
+        while j + 1 < len(s) and v[s[j + 1]] == v[s[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            r[s[k]] = (i + j) / 2 + 1
+        i = j + 1
+    return r
+
+
+def spearman(x, y):
+    return pearson(_rank(x), _rank(y))
+
+
 def fmt(s):
     return (f"{s['fps']:7.1f} ± {s['fps_sd']:5.1f} FPS | {s['ft']:6.4f} ± {s['ft_sd']:6.4f} ms | "
             f"1% low {s['low1']:6.1f} ± {s['low1_sd']:4.1f} | 0.1% low {s['low01']:6.1f} | n={s['n']}")
@@ -125,55 +172,100 @@ def combo(*terms):
 
 def main():
     results = {}
+    all_runs = []
     for label, prefix, _ in ENDS:
-        results[prefix] = group_files(prefix)
-        per_step, pairs = results[prefix]
+        per_step, runs, pairs = group_files(prefix)
+        results[prefix] = (per_step, runs, pairs)
         print(f"\n## {label}")
         for name, recs in zip(STEPS, per_step):
             print(f"  {name:<16} {fmt(stats(recs))}")
         inc, inc_sd, vals = paired_delta(pairs)
         print(f"  单枪渲染增量      {inc:6.4f} ± {inc_sd:6.4f} ms  （各文件：{', '.join(f'{v:.4f}' for v in vals)}）")
+        print("  每次运行：")
+        fps2 = [r["fps2"] for r in runs]
+        med = statistics.median(fps2)
+        mean = statistics.mean(fps2)
+        sd = statistics.stdev(fps2)
+        for r in runs:
+            r["end"] = label
+            r["prefix"] = prefix
+            r["dev_med_pct"] = 100.0 * (r["fps2"] - med) / med
+            r["z"] = (r["fps2"] - mean) / sd if sd else 0.0
+            print(f"    ({r['run']}) 间隔 {r['gap']:5.1f}s（端到端 {r['e2e']:3.0f}s） "
+                  f"空手 {r['fps1']:6.1f} -> 持枪 {r['fps2']:6.1f} FPS，增量 {r['inc']:.4f} ms，"
+                  f"偏离中位 {r['dev_med_pct']:+5.1f}%，z={r['z']:+.2f}")
+            all_runs.append(r)
 
-    c, t, a = (results[p][0] for p in ("cgc1", "tacz1", "tacz3"))
-    cp, tp, ap = (results[p][1] for p in ("cgc1", "tacz1", "tacz3"))
+    c, t, a_oc, a_no = (results[p][0] for p in ("cgc1", "tacz1", "tacz3", "tacz4"))
+    cp, tp, aocp, anop = (results[p][2] for p in ("cgc1", "tacz1", "tacz3", "tacz4"))
     cs = [stats(x) for x in c]
     ts = [stats(x) for x in t]
-    as_ = [stats(x) for x in a]
+    aos = [stats(x) for x in a_oc]
+    ans = [stats(x) for x in a_no]
 
     c_inc, c_inc_sd, _ = paired_delta(cp)
     t_inc, t_inc_sd, _ = paired_delta(tp)
-    a_inc, a_inc_sd, a_vals = paired_delta(ap)
-    c_med, t_med, a_med = (median_delta(x) for x in (cp, tp, ap))
+    ao_inc, ao_inc_sd, ao_vals = paired_delta(aocp)
+    an_inc, an_inc_sd, an_vals = paired_delta(anop)
+    c_med, t_med, ao_med, an_med = (median_delta(x) for x in (cp, tp, aocp, anop))
 
-    print("\n## 第一人称 ak47（第 2 步）三端对照")
-    for label, s in (("CGC 26.12.42", cs[1]), ("TaCZ 1.2.0", ts[1]), ("TaCZ + AR Lite", as_[1])):
-        print(f"  {label:<16} {s['fps']:7.1f} ± {s['fps_sd']:5.1f} FPS | {s['ft']:.4f} ± {s['ft_sd']:.4f} ms | "
+    print("\n## 第一人称 ak47（第 2 步）四端对照")
+    for label, s in (("CGC", cs[1]), ("TaCZ", ts[1]), ("AR Lite（含 Oculus）", aos[1]), ("AR Lite（无 Oculus）", ans[1])):
+        print(f"  {label:<22} {s['fps']:7.1f} ± {s['fps_sd']:5.1f} FPS | {s['ft']:.4f} ± {s['ft_sd']:.4f} ms | "
               f"1% low {s['low1']:6.1f} ± {s['low1_sd']:4.1f}")
 
-    se_ct = combo(se(cs[1], "fps_sd"), se(ts[1], "fps_sd"))
-    se_at = combo(se(as_[1], "fps_sd"), se(ts[1], "fps_sd"))
-    print(f"  持枪帧 CGC−TaCZ        {cs[1]['fps'] - ts[1]['fps']:+.1f} FPS（{abs(cs[1]['fps'] - ts[1]['fps']) / se_ct:.1f}σ，"
-          f"整帧 {ts[1]['ft'] / cs[1]['ft']:.2f}×，帧时间 {cs[1]['ft'] - ts[1]['ft']:+.4f} ms）")
-    print(f"  持枪帧 AR Lite−TaCZ    {as_[1]['fps'] - ts[1]['fps']:+.1f} FPS（{abs(as_[1]['fps'] - ts[1]['fps']) / se_at:.1f}σ）")
-    excl = [v for v in as_[1]["fps_vals"] if v < 700]
-    print(f"  AR Lite 持枪帧剔除 728.3 离群   均值 {statistics.mean(excl):.1f} ± {statistics.stdev(excl):.1f} FPS，"
-          f"中位数 {statistics.median(as_[1]['fps_vals']):.1f}（TaCZ 中位数 {statistics.median(ts[1]['fps_vals']):.1f}）")
+    def compare(name, s, inc, inc_sd):
+        se_fps = combo(se(s, "fps_sd"), se(ts[1], "fps_sd"))
+        print(f"  {name}: 持枪帧 {s['fps'] - ts[1]['fps']:+.1f} FPS（{abs(s['fps'] - ts[1]['fps']) / se_fps:.1f}σ），"
+              f"帧时间 {s['ft'] - ts[1]['ft']:+.4f} ms，单枪增量 {inc:.4f} ± {inc_sd:.4f} ms，"
+              f"相对 TaCZ 成本倒数 {t_inc / inc:.2f}×")
+
+    compare("CGC−TaCZ", cs[1], c_inc, c_inc_sd)
+    compare("AR(Oculus)−TaCZ", aos[1], ao_inc, ao_inc_sd)
+    compare("AR(无 Oculus)−TaCZ", ans[1], an_inc, an_inc_sd)
+    se_an = combo(se(ans[1], "fps_sd"), se(aos[1], "fps_sd"))
+    print(f"  AR(无 Oculus)−AR(有 Oculus): 持枪帧 {ans[1]['fps'] - aos[1]['fps']:+.1f} FPS"
+          f"（{abs(ans[1]['fps'] - aos[1]['fps']) / se_an:.1f}σ），空手 {ans[0]['fps'] - aos[0]['fps']:+.1f} FPS")
     print(f"  1% low 帧 CGC/TaCZ     {cs[1]['low1']:.1f} / {ts[1]['low1']:.1f}（{cs[1]['low1'] / ts[1]['low1']:.2f}×）")
+    print(f"  配对中位数            CGC {c_med:.4f} / TaCZ {t_med:.4f} / AR(O) {ao_med:.4f} / AR(无O) {an_med:.4f} ms；"
+          f"成本倒数 CGC {t_med / c_med:.2f}× / AR(含O) {t_med / ao_med:.2f}× / AR(无O) {t_med / an_med:.2f}×")
 
-    print("\n## 单枪渲染帧时间（持枪 − 空手，配对）")
-    se_inc_ct = combo(c_inc_sd / 2, t_inc_sd / 2)
-    se_inc_at = combo(a_inc_sd / 2, t_inc_sd / 2)
-    print(f"  CGC       {c_inc:.4f} ± {c_inc_sd:.4f} ms；比 TaCZ 成本 {t_inc / c_inc:.2f}×（−{100 * (1 - c_inc / t_inc):.1f}%），"
-          f"差 {c_inc - t_inc:+.4f} ± {se_inc_ct:.4f} ms（{abs(c_inc - t_inc) / se_inc_ct:.1f}σ）")
-    print(f"  TaCZ      {t_inc:.4f} ± {t_inc_sd:.4f} ms")
-    print(f"  AR Lite   {a_inc:.4f} ± {a_inc_sd:.4f} ms（各文件 {', '.join(f'{v:.4f}' for v in a_vals)}）；"
-          f"剔除离群 {statistics.mean([v for v in a_vals if v > 0.7]):.4f} ms，"
-          f"比 TaCZ 成本 {t_inc / statistics.mean([v for v in a_vals if v > 0.7]):.2f}×")
-    print(f"  持枪整帧倍数 CGC/TaCZ {ts[1]['ft'] / cs[1]['ft']:.2f}×；AR Lite/TaCZ {ts[1]['ft'] / as_[1]['ft']:.2f}×（均值口径）")
-    print(f"  配对中位数        CGC {c_med:.4f} / TaCZ {t_med:.4f} / AR Lite {a_med:.4f} ms；"
-          f"成本倒数 CGC {t_med / c_med:.2f}× / AR Lite {t_med / a_med:.2f}×")
+    # 第 1、2 步间隔分析
+    print("\n## 第 1、2 步间隔与性能")
+    gaps = [r["gap"] for r in all_runs]
+    print(f"  间隔（第1步结束→第2步开始）：min {min(gaps):.1f} / 中位 {statistics.median(gaps):.1f} / max {max(gaps):.1f} s")
+    for key, label in (("fps2", "持枪帧数"), ("inc", "单枪渲染增量"), ("fps1", "空手帧数"),
+                       ("dev_med_pct", "持枪帧偏离本端中位"), ("low1", "持枪 1% low"), ("low01", "持枪 0.1% low")):
+        y = [r[key] for r in all_runs]
+        print(f"  gap vs {label:<12}: Pearson {pearson(gaps, y):+.3f}，Spearman {spearman(gaps, y):+.3f}（n=20）")
+    clean = [r for r in all_runs if abs(r["z"]) < 1.5]
+    g2 = [r["gap"] for r in clean]
+    print(f"  剔除 2 个离群点后（n={len(clean)}）：gap vs 持枪帧偏离中位 "
+          f"Pearson {pearson(g2, [r['dev_med_pct'] for r in clean]):+.3f}，"
+          f"Spearman {spearman(g2, [r['dev_med_pct'] for r in clean]):+.3f}")
+    for label, prefix, _ in ENDS:
+        sub = [r for r in all_runs if r["prefix"] == prefix]
+        print(f"  {label:<22} gap {[round(r['gap'], 1) for r in sub]} | "
+              f"fps2 {[round(r['fps2'], 1) for r in sub]} | "
+              f"Pearson(gap,fps2) {pearson([r['gap'] for r in sub], [r['fps2'] for r in sub]):+.3f} "
+              f"Spearman {spearman([r['gap'] for r in sub], [r['fps2'] for r in sub]):+.3f}")
+    print(f"  持枪帧 >= 端中位 +10% 的离群点：")
+    for r in all_runs:
+        if r["dev_med_pct"] >= 10:
+            print(f"    {r['prefix']} ({r['run']}): {r['fps2']:.1f} FPS（{r['dev_med_pct']:+.1f}%），"
+                  f"间隔 {r['gap']:.1f}s，增量 {r['inc']:.4f} ms，z={r['z']:+.2f}")
+    print("  第 5 次（严格间隔 >1 分钟）与 1–4 次：")
+    for label, prefix, _ in ENDS:
+        sub = [r for r in all_runs if r["prefix"] == prefix]
+        r5 = [r for r in sub if r["run"] == 5][0]
+        r14 = [r for r in sub if r["run"] != 5]
+        print(f"    {label:<22} 1–4 次持枪均 {statistics.mean(r['fps2'] for r in r14):.1f}，第5次 {r5['fps2']:.1f}"
+              f"（间隔 {r5['gap']:.1f}s）；1–4 增量均 {statistics.mean(r['inc'] for r in r14):.4f}，第5次 {r5['inc']:.4f}")
 
-    plot(cs, ts, as_, c_inc, c_inc_sd, t_inc, t_inc_sd, a_inc, a_inc_sd, (c_med, t_med, a_med))
+    plot(cs, ts, aos, ans,
+         (c_inc, c_inc_sd, c_med), (t_inc, t_inc_sd, t_med),
+         (ao_inc, ao_inc_sd, ao_med), (an_inc, an_inc_sd, an_med))
+    plot_intervals(all_runs)
 
 
 def setup_font():
@@ -186,28 +278,28 @@ def setup_font():
     plt.rcParams["axes.spines.right"] = False
 
 
-def plot(cs, ts, as_, c_inc, c_inc_sd, t_inc, t_inc_sd, a_inc, a_inc_sd, meds):
+def plot(cs, ts, aos, ans, cinfo, tinfo, aoinfo, aninfo):
     setup_font()
-    fig, axes = plt.subplots(3, 1, figsize=(12, 13.2))
-    fig.suptitle("CGC 26.12.42 / TaCZ 1.2.0 / TaCZ + AR Lite 0.3.0（Afterburner，n=4，不开光影）",
+    fig, axes = plt.subplots(3, 1, figsize=(12, 14.0))
+    fig.suptitle("CGC 26.12.42 / TaCZ 1.2.0 / TaCZ + AR Lite 0.3.0（Afterburner，n=5，不开光影）",
                  fontsize=14, x=0.02, ha="left")
 
     colors = [e[2] for e in ENDS]
-    series = [cs, ts, as_]
+    series = [cs, ts, aos, ans]
 
-    def grouped(ax, keys, xlabel, title, use_ft=False, fmt="{:.1f}"):
+    def grouped(ax, xlabel, title, use_ft=False, fmt="{:.1f}"):
         n = len(STEPS)
-        width = 0.25
+        width = 0.2
         for k, (stats_list, color) in enumerate(zip(series, colors)):
             for i in range(n):
                 s = stats_list[i]
                 val = s["ft"] if use_ft else s["fps"]
                 err = s["ft_sd"] if use_ft else s["fps_sd"]
-                off = (k - 1) * width
+                off = (k - 1.5) * width
                 ax.barh(i + off, val, width * 0.92, xerr=err, color=color,
-                        capsize=2, error_kw=dict(lw=0.8))
-                ax.annotate(fmt.format(val), (val, i + off), xytext=(4, 0),
-                            textcoords="offset points", va="center", fontsize=8)
+                        capsize=2, error_kw=dict(lw=0.7))
+                ax.annotate(fmt.format(val), (val, i + off), xytext=(3, 0),
+                            textcoords="offset points", va="center", fontsize=7)
         ax.set_yticks(range(n))
         ax.set_yticklabels(STEPS, fontsize=10)
         ax.invert_yaxis()
@@ -225,45 +317,116 @@ def plot(cs, ts, as_, c_inc, c_inc_sd, t_inc, t_inc_sd, a_inc, a_inc_sd, meds):
         for i in range(1, n):
             ax.axhline(i - 0.5, color="#dddddd", lw=0.6, zorder=0)
 
-    grouped(axes[0], None, "帧数 (FPS)", "A. 四步帧数（越高越好）")
-    grouped(axes[1], None, "帧时间 (ms)", "B. 四步帧时间（越低越好）", use_ft=True, fmt="{:.3f}")
+    grouped(axes[0], "帧数 (FPS)", "A. 四步帧数（越高越好）")
+    grouped(axes[1], "帧时间 (ms)", "B. 四步帧时间（越低越好）", use_ft=True, fmt="{:.3f}")
 
     ax = axes[2]
     perf = [
-        ("空手基线帧数", cs[0]["fps"] / ts[0]["fps"], as_[0]["fps"] / ts[0]["fps"]),
-        ("第一人称整帧", cs[1]["fps"] / ts[1]["fps"], as_[1]["fps"] / ts[1]["fps"]),
-        ("第一人称 1% low", cs[1]["low1"] / ts[1]["low1"], as_[1]["low1"] / ts[1]["low1"]),
-        ("单枪渲染成本倒数（中位数）", meds[1] / meds[0], meds[1] / meds[2]),
+        ("空手基线帧数", cs[0]["fps"] / ts[0]["fps"], aos[0]["fps"] / ts[0]["fps"], ans[0]["fps"] / ts[0]["fps"]),
+        ("第一人称整帧", cs[1]["fps"] / ts[1]["fps"], aos[1]["fps"] / ts[1]["fps"], ans[1]["fps"] / ts[1]["fps"]),
+        ("第一人称 1% low", cs[1]["low1"] / ts[1]["low1"], aos[1]["low1"] / ts[1]["low1"], ans[1]["low1"] / ts[1]["low1"]),
+        ("单枪渲染成本倒数（中位数）", tinfo[2] / cinfo[2], tinfo[2] / aoinfo[2], tinfo[2] / aninfo[2]),
     ]
     ys = np.arange(len(perf))
-    h = 0.36
-    ax.barh(ys - h / 2, [p[1] for p in perf], h, color=colors[0], label="CGC 26.12.42")
-    ax.barh(ys + h / 2, [p[2] for p in perf], h, color=colors[2], label="TaCZ + AR Lite 0.3.0")
-    for y, (label, cv, av) in zip(ys, perf):
-        ax.annotate(f"{cv:.2f}×", (cv, y - h / 2), xytext=(4, 0),
-                    textcoords="offset points", va="center", fontsize=9)
-        ax.annotate(f"{av:.2f}×", (av, y + h / 2), xytext=(4, 0),
-                    textcoords="offset points", va="center", fontsize=9)
+    h = 0.25
+    ax.barh(ys - h, [p[1] for p in perf], h, color=colors[0], label=ENDS[0][0])
+    ax.barh(ys, [p[2] for p in perf], h, color=colors[2], label=ENDS[2][0])
+    ax.barh(ys + h, [p[3] for p in perf], h, color=colors[3], label=ENDS[3][0])
+    for y, (label, cv, ov, nv) in zip(ys, perf):
+        for off, v in ((-h, cv), (0, ov), (h, nv)):
+            ax.annotate(f"{v:.2f}×", (v, y + off), xytext=(3, 0),
+                        textcoords="offset points", va="center", fontsize=8)
     ax.axvline(1.0, color=colors[1], ls="--", lw=1.2)
-    ax.annotate("TaCZ 1.00×", (1.0, -0.72), xytext=(4, 0), textcoords="offset points",
+    ax.annotate("TaCZ 1.00×", (1.0, -0.85), xytext=(4, 0), textcoords="offset points",
                 va="center", fontsize=9, color=colors[1])
     ax.set_yticks(ys)
     ax.set_yticklabels([p[0] for p in perf], fontsize=10)
-    ax.set_ylim(len(perf) - 0.5, -0.95)
-    ax.set_xlim(0, max(max(p[1], p[2]) for p in perf) * 1.35)
+    ax.set_ylim(len(perf) - 0.5, -1.1)
+    ax.set_xlim(0, max(max(p[1], p[2], p[3]) for p in perf) * 1.32)
     ax.set_xlabel("相对 TaCZ 1.2.0 的性能（倍，越高越好）", fontsize=9)
     ax.set_title("C. 相对性能（TaCZ = 1.00×；单枪渲染成本倒数 = TaCZ 配对增量中位数 / 本端，避免离群点）",
                  loc="left", fontsize=11)
     ax.grid(axis="x", alpha=0.25)
-    ax.legend(loc="lower right", frameon=False, fontsize=9)
+    ax.legend(loc="lower right", frameon=False, fontsize=8)
 
     fig.legend(handles=[Patch(color=c, label=e[0]) for e, c in zip(ENDS, colors)],
-               loc="upper right", ncol=3, frameon=False, fontsize=10)
-    fig.tight_layout(rect=[0, 0, 1, 0.945])
-    out = os.path.join(BASE, "测试数据总览-1-三端对比.png")
+               loc="upper right", ncol=2, frameon=False, fontsize=9)
+    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    out = os.path.join(BASE, "测试数据总览-1-四端对比.png")
     fig.savefig(out, dpi=130)
     plt.close(fig)
     print(f"\n图已生成：{out}")
+
+
+def plot_intervals(all_runs):
+    setup_font()
+    colors = {e[1]: e[2] for e in ENDS}
+    labels = {e[1]: e[0] for e in ENDS}
+    fig, axes = plt.subplots(3, 1, figsize=(12, 13.0), gridspec_kw={"height_ratios": [1, 1, 1]})
+    fig.suptitle("第 1、2 步间隔与性能 / 离群点（n=20，间隔 = 第 1 步结束 → 第 2 步开始）",
+                 fontsize=14, x=0.02, ha="left")
+
+    gaps = [r["gap"] for r in all_runs]
+    r1 = pearson(gaps, [r["fps2"] for r in all_runs])
+    rho1 = spearman(gaps, [r["fps2"] for r in all_runs])
+    ax = axes[0]
+    for prefix, color in colors.items():
+        sub = [r for r in all_runs if r["prefix"] == prefix]
+        ax.scatter([r["gap"] for r in sub], [r["fps2"] for r in sub], s=46, color=color,
+                   label=labels[prefix], zorder=3)
+    for r in all_runs:
+        if r["dev_med_pct"] >= 10:
+            ax.annotate(f"{r['prefix']} ({r['run']})：{r['fps2']:.1f} FPS / {r['gap']:.1f}s",
+                        (r["gap"], r["fps2"]), xytext=(6, 4), textcoords="offset points", fontsize=8)
+    ax.set_xlabel("第 1、2 步间隔 (s)", fontsize=9)
+    ax.set_ylabel("第一人称 ak47 帧数 (FPS)", fontsize=9)
+    ax.set_title(f"A. 间隔 vs 持枪帧数（Pearson {r1:+.2f}，Spearman {rho1:+.2f}）", loc="left", fontsize=11)
+    ax.grid(alpha=0.25)
+    ax.legend(fontsize=8, frameon=False, ncol=2)
+
+    ax = axes[1]
+    for prefix, color in colors.items():
+        sub = [r for r in all_runs if r["prefix"] == prefix]
+        ax.scatter([r["gap"] for r in sub], [r["dev_med_pct"] for r in sub], s=46, color=color,
+                   label=labels[prefix], zorder=3)
+    for r in all_runs:
+        if r["dev_med_pct"] >= 10:
+            ax.annotate(f"{r['prefix']} ({r['run']})：{r['dev_med_pct']:+.1f}% / {r['gap']:.1f}s",
+                        (r["gap"], r["dev_med_pct"]), xytext=(6, -12), textcoords="offset points", fontsize=8)
+    ax.axhline(0, color="#999999", lw=0.8, ls="--")
+    ax.set_xlabel("第 1、2 步间隔 (s)", fontsize=9)
+    ax.set_ylabel("持枪帧数偏离本端中位 (%)", fontsize=9)
+    r2 = pearson(gaps, [r["dev_med_pct"] for r in all_runs])
+    rho2 = spearman(gaps, [r["dev_med_pct"] for r in all_runs])
+    ax.set_title(f"B. 间隔 vs 持枪帧数偏离中位（Pearson {r2:+.2f}，Spearman {rho2:+.2f}）", loc="left", fontsize=11)
+    ax.grid(alpha=0.25)
+
+    ax = axes[2]
+    runs = [1, 2, 3, 4, 5]
+    width = 0.2
+    for k, (label, prefix, color) in enumerate(ENDS):
+        sub = {r["run"]: r for r in all_runs if r["prefix"] == prefix}
+        vals = [sub[n]["dev_med_pct"] for n in runs]
+        xs = [i + (k - 1.5) * width for i in range(len(runs))]
+        bars = ax.bar(xs, vals, width * 0.92, color=color, label=label)
+        for x, n, v in zip(xs, runs, vals):
+            note = f"{sub[n]['gap']:.0f}s"
+            ax.annotate(note, (x, v if v >= 0 else 0), xytext=(0, 3 if v >= 0 else -11),
+                        textcoords="offset points", ha="center", fontsize=6.5)
+    ax.axhline(0, color="#666666", lw=0.9)
+    ax.set_xticks(range(len(runs)))
+    ax.set_xticklabels([f"第 {n} 次" + ("" if n != 5 else "\n（严格 >1 min）") for n in runs], fontsize=9)
+    ax.set_ylabel("持枪帧数偏离本端中位 (%)", fontsize=9)
+    ax.set_title("C. 各端第 1–5 次持枪帧偏离中位（柱上数字 = 第 1、2 步间隔秒数；离群点在第 3/4 次而非第 5 次）",
+                 loc="left", fontsize=11)
+    ax.grid(axis="y", alpha=0.25)
+    ax.legend(fontsize=7.5, frameon=False, ncol=2, loc="upper left")
+
+    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    out = os.path.join(BASE, "测试数据总览-2-间隔与性能.png")
+    fig.savefig(out, dpi=130)
+    plt.close(fig)
+    print(f"图已生成：{out}")
 
 
 if __name__ == "__main__":

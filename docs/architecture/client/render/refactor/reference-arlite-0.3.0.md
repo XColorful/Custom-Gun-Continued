@@ -42,7 +42,7 @@ flowchart LR
 |9|**整把枪离屏**：`visible()` 返回空时不写姿态、不入队、不绘制；重新入镜复用原网格|`LiteRenderer.draw`|
 |10|**0.3.0 跨枪合批**：只在世界实体阶段，收集普通裁切材质的枪；连续且 mesh / RenderType / 可见集合 / 部件数都相同的根节点合并为一条实例化命令；第一人称、带镜、委托、粒子窗口、模板 / 裁剪测试保持即时（仍走 Lite 的网格 + 间接绘制，只是不顺延）|`ModelMixin` 的 `defer` 条件、`DrawList.append`、`LiteRenderer.draw`|
 |11|**资源上限**：32 MiB 几何 + 256 个根节点；满载时淘汰 ≥250 ms 未用的网格；放不下的模型 250 ms 内回退 TaCZ 且不重试烘焙|`LiteRenderer.mesh`|
-|12|**回退 TaCZ**：光影包生效、非标准缓冲、半透明、非白色顶点色、自定义 Cube 类、GUI / 未知状态、单根 >128 部件或估算 >262 144 顶点、GL 能力 / 布局不符、首次间接绘制出错；运行期异常暂停到资源重载|`LiteRenderer.register / ready / draw / flushPending`、`GunPipeline.begin`|
+|12|**回退 TaCZ**：光影包生效、非标准缓冲（含 Oculus 全缓冲源 / Embeddium `SodiumBufferBuilder` 的精确类检查）、半透明、非白色顶点色、自定义 Cube 类、GUI / 未知状态、单根 >128 部件或估算 >262 144 顶点、GL 能力 / 布局不符、首次间接绘制出错；运行期异常暂停到资源重载|`LiteRenderer.register / ready / draw / flushPending`、`GunPipeline.begin`|
 
 ### 它和 TaCZ 原路径的分工
 
@@ -64,34 +64,37 @@ flowchart LR
 |8|间接绘制 / 无多重间接 / 无 compute|无（CGC 用原版 draw）|**不重合**：间接绘制只是提交形式，不消除顶点成本；CGC 26.2+ 也没有裸 GL 接口|
 |9|光影 / 半透明回退 TaCZ|CGC 光影双路径（烘焙 / 退回即时）|**不重合**：AR Lite 直接放弃光影收益；CGC 的目标包含开光影|
 
-**结论**：AR Lite ≈ **B1 的轻量实现 + 少量 D + 可选 C**。它证明「只做网格复用 + 姿态更新就能把单枪从 ~0.84 ms 降到 0.19 ms 量级」与 CGC 的 4.38× 单枪收益一致；它没有提供 B1 之外的量级收益。
+**结论**：AR Lite ≈ **B1 的轻量实现 + 少量 D + 可选 C**。它证明「只做网格复用 + 姿态更新就能把单枪从 ~0.84 ms 降到 0.19 ms 量级」与 CGC 的 4.42× 单枪收益一致；它没有提供 B1 之外的量级收益。
 
 ## 三、1660S 批次里 AR Lite 没提升的原因（不是老设备原理）
 
 ### 数据
 
-[26.12.42 报告](../benchmark/26.12.42/测试数据计算报告.md)：GTX 1660 SUPER / i5-9400F / 1080p165 / 三端均装 Oculus 1.8.0（**不开光影包**）。
+[26.12.42 报告](../benchmark/26.12.42/测试数据计算报告.md)：GTX 1660 SUPER / i5-9400F / 1080p165；四端都不开光影包，每端 5 次（第 5 次严格保证第 1、2 步间隔 >1 分钟）。`cgc1` / `tacz1` / `tacz3` 含 Oculus 1.8.0，`tacz4` 无 Oculus；四端均含 Embeddium 0.3.31。
 
 |端|第一人称 ak47|单枪渲染增量（配对中位）|结论|
 |---|---:|---:|---|
-|CGC 26.12.42|1065.2 ± 10.4 FPS|0.1902 ms|比 TaCZ 成本 4.42×|
-|TaCZ 1.2.0|631.3 ± 13.9 FPS|0.8409 ms|基线|
-|TaCZ + AR Lite 0.3.0|644.1 ± 56.8 FPS（含 728.3 离群；剔除后 616.1 ± 10.4）|0.8527 ms|**0.99×，无收益**|
+|CGC 26.12.42|1060.2 ± 14.3 FPS|0.1895 ms|比 TaCZ 成本 4.53×（均值 4.42×）|
+|TaCZ 1.2.0|627.3 ± 15.0 FPS|0.8576 ms|基线（含 Oculus）|
+|TaCZ + AR Lite（含 Oculus）|638.2 ± 50.9 FPS（含 728.3 离群；剔除后 615.6 ± 8.6）|0.8623 ms|**0.99×，无收益**|
+|TaCZ + AR Lite（无 Oculus）|672.1 ± 36.7 FPS（含 736.7 离群；剔除后 656.0）|0.7686 ms|**1.12×，来自去掉 Oculus 的持枪路径开销，不是 AR Lite**|
 
 ### 不是 GPU 能力 / 老设备
 
 - `LiteRenderer.register` 只检查：`gl.OpenGL40`、`glDrawElementsIndirect`、`glBindBufferBase`、`GL_MAX_UNIFORM_BLOCK_SIZE >= 16 KiB`、着色器属性 / uniform 布局。GTX 1660 SUPER（Turing，驱动 621.47）是 GL 4.6 设备，全部满足。
 - 0.3.0 的「旧显卡 / macOS 待实机验证」是作者未做实机（README、VERIFICATION 均写明：只在 Windows 上用 LWJGL `maxVersion=4.0` 限制验证过公开能力，未验证原生 GL 4.0 老显卡、Mac、FCL）；不是 1660S 被原理排除。真正会被门槛挡住的是桌面 GL < 4.0 的设备（如仅支持 GL 3.3 的老 Intel 核显）、以及 FCL 等移动端 GLES / 翻译层环境；macOS 需要 GL 4.1 核心上下文，仍在 4.1 范围内，只是实验性。
 
-### 实际门槛：Oculus 的缓冲源包装使 `GunPipeline.begin` 静默拒绝
+### 实际门槛：Oculus 全缓冲源 + Embeddium 快速委托（两层精确类检查）
 
-1. 本批三端都装了 Oculus 1.8.0，即使没开光影包。Oculus 的 batched entity rendering 是 `required: true` 的常驻 mixin：`RenderBuffers.bufferSource()` 在关卡渲染期间（`beginLevelRendering` 计数 > 0，**不看光影包是否启用**）返回 `FullyBufferedMultiBufferSource`。
-2. `FullyBufferedMultiBufferSource extends MultiBufferSource.BufferSource`，但 AR Lite 的 `GunPipeline.begin` 用的是**精确类比较**：`source.getClass() != MultiBufferSource.BufferSource.class → return false`。因此所有根节点都不进入 `Batch`，静默走回 TaCZ 原路径。
-3. 第一人称也命中同一条件：1.20.1 的 `GameRenderer.renderItemInHand` 传入 `this.renderBuffers.bufferSource()`；SBM 的 `FirstPersonRenderHandler.onRenderHand` 把 `RenderHandEvent.getMultiBufferSource()` 原样交给 `renderFirstPerson`。Oculus 下这个源就是全缓冲子类。
-4. `LiteRenderer.ready()` 只检查 `shader != null && !OculusCompat.isUsingRenderPack()`；`isUsingRenderPack()` 只反映「光影包是否启用」，无光影包时为 false，所以不会出现 `inactive` 日志；`TaCZ-AR-lite active: GL 4.0 indexed indirect` 只在首次成功间接绘制时打印，按该机制本批也不会打印（需复测日志确认）。表现就是「装了插件、日志无报错、性能等于 TaCZ」。
-5. 对比：AR Lite 自己的复测（`TaCZ-AR-lite-benchmarks`）没有装 Oculus / Embeddium；RTX 4070 Laptop、隐藏窗口 1024×640，测得 833.8 → 1034.2 FPS。与 1660S 1080p 全屏 + Oculus 的测试口径不同，不能直接比较。
+1. **运行日志证据**：`tacz4` 的五份日志（`debug (1..5).log`，本次未入库；启动时间与 `tacz4 (1..5).txt` 一一对应）mod 列表都是 `[minecraft, mixinextras, tacz, tacz_ar_lite, forge, simplebedrockmodel, embeddium, rubidium]`，**没有 Oculus**（日志 1、5 还打印 `oculus (version 1.8.0 -> MISSING)`）；五份日志都**没有任何 `TaCZ-AR-lite active` / `dev.taczarlite.GunPipeline` 输出**，说明这五次里 AR Lite 都没有完成首次间接提交。五份日志也都确认 Embeddium 的 `features.render.immediate.buffer_builder.fast_delegate.BufferSourceMixin` 混入了 `MultiBufferSource$BufferSource`。
+2. **Oculus 门槛（`tacz1` / `tacz3`）**：Oculus 的 batched entity rendering 是 `required: true` 的常驻 mixin：`RenderBuffers.bufferSource()` 在关卡渲染期间（`beginLevelRendering` 计数 > 0，**不看光影包是否启用**）返回 `FullyBufferedMultiBufferSource`。AR Lite 的 `GunPipeline.begin` 用**精确类比较** `source.getClass() != MultiBufferSource.BufferSource.class → return false`，所有根节点被拒绝。1.20.1 的 `GameRenderer.renderItemInHand` 传入的也是这个 `renderBuffers.bufferSource()`，SBM `FirstPersonRenderHandler` 把 `RenderHandEvent.getMultiBufferSource()` 原样交给 `renderFirstPerson`，第一人称同样命中。
+3. **Embeddium 门槛（四端都有，`tacz4` 的单一门槛）**：反编译 Embeddium 0.3.31 的 `BufferSourceMixin`，它用 `@ModifyReturnValue(method = "getBuffer", at = @At("RETURN"))` 在返回时把 `BufferBuilder` 换成 `SodiumBufferBuilder`（`implements VertexConsumer`，**不是** `BufferBuilder` 子类）。AR Lite 的 `GunPipeline.begin` 同时要求 `out.getClass() != BufferBuilder.class → return false`，因此即使没有 Oculus，也会在第一步就被静默拒绝。
+4. **没有日志的原因**：`LiteRenderer.ready()` 只检查 `shader != null && !OculusCompat.isUsingRenderPack()`；`isUsingRenderPack()` 只反映「光影包是否启用」，无光影包时为 false，不会打印 `inactive`；`TaCZ-AR-lite active` 只在首次成功间接绘制时打印，被上述精确类检查拒绝时不打印任何日志。表现就是「装了插件、日志无报错、性能等于 TaCZ」。
+5. **对 `tacz4` 数据的解释**：`tacz4` 与 `tacz1` 的空手基线相等（1336.9 vs 1335.8 FPS、0.748 vs 0.749 ms），但持枪增量低 0.07–0.10 ms（均值 0.7430 vs 0.8459 ms；剔除离群点后 0.7781 vs 0.8459 ms）。由于 AR Lite 未激活，这个差只能归因于去掉 Oculus 后的持枪渲染开销（Oculus 的缓冲 / 手部包装在枪体提交时才显形），不是 AR Lite 的收益；无 Oculus 端距离 CGC 的 0.19 ms 仍差约 4 倍。
+6. **第 5 次严格预热与间隔**：四端第 5 次间隔 70.8–82.5 s，持枪帧数没有提高（CGC 1040.3、TaCZ 611.3、AR 含 Oculus 614.3、AR 无 Oculus 665.4 FPS），无 Oculus 端也没有出现 `active` 日志；`26.12.42` 报告中第 1、2 步间隔与持枪帧数无正相关（n=20：Pearson +0.15 / Spearman −0.05），两个离群点的间隔分别为 33.5 s 与 51.8 s，都不是最长间隔。
+7. **与宣传口径的差异**：AR Lite 自己的复测（`TaCZ-AR-lite-benchmarks`）没有装 Oculus / Embeddium；RTX 4070 Laptop、隐藏窗口 1024×640，测得 833.8 → 1034.2 FPS。与 1660S 1080p 全屏 + Oculus / Embeddium 的测试口径不同，不能直接比较。
 
-> 验证方式：在无 Oculus（仅 Embeddium）的 1660S 实例重跑 TaCZ + AR Lite，日志应出现 `TaCZ-AR-lite active`；或在 `GunPipeline.begin` 的拒绝分支临时打日志。本文结论来自 AR Lite 0.3.0 源码与 Oculus 1.7.0 字节码（本地缓存），未拿到本批 1660S 实例的运行日志。
+> 验证方式：在**既无 Oculus 也无 Embeddium（Sodium 快速委托）**的 1660S 实例（原版渲染器）重跑 TaCZ + AR Lite，日志应出现 `TaCZ-AR-lite active`；或在 `GunPipeline.begin` 的拒绝分支临时打日志区分是 `source` 还是 `out` 类不匹配。本批结论来自 AR Lite 0.3.0 源码、Embeddium 0.3.31 字节码、Oculus 1.7.0 字节码与 `tacz4` 五份运行日志；Oculus 1.8.0 的同类行为沿用项目既有文档，未在本批实例上直接反编译。
 
 ## 四、视频与评论逐条对照
 
@@ -103,8 +106,9 @@ flowchart LR
 |世界实体阶段同款合批：64→16 次、每批 4 把 AK|`DrawList` + `gl_InstanceID`；仅连续同网格 / 同材质 / 同可见集合；STRESS 自测相对关闭合批 −21.6%|与 CGC B2 同一收益边界（同款重复），B2 已否决；且第一人称不参与，本批场景本就不受益|
 |「+一个间接绘制就够了，计算着色器纯滚木」|部分成立：TaCZ 的主要成本是 CPU 逐顶点变换；但「间接绘制」单独并不消除它，前提是网格缓存 + 姿态更新|CGC 已用 B1 消掉顶点生成；再上间接绘制 / compute 都没有可消除的成本，反而增加固定开销与兼容面|
 |计算着色器少量实体负优化、GL 4.6 拦 Mac / 老卡|与 [AR 1.0.16 参照](./reference-ar-1.0.16.md) 的 0.15–0.2 ms/帧固定税一致|CGC 不做 compute；26.2+ 的提交模型也不允许裸 compute 插入|
-|1660S 1080p 虚空 AK 1017 FPS，「真不每帧重算应更高」|对应 `26.11.35.1-9` 的 CGC 1017.7 FPS；本批 CGC 1065.2 FPS、增量 0.1923 ms|CGC 残留是 draw / 模板 / delegate，不是顶点重算；AR Lite 即便生效也要付姿态上传 + 逐骨骼剔除 + 间接 draw，不能低于 B1|
+|1660S 1080p 虚空 AK 1017 FPS，「真不每帧重算应更高」|对应 `26.11.35.1-9` 的 CGC 1017.7 FPS；本批 CGC 1060.2 FPS（n=5）、增量 0.1913 ms|CGC 残留是 draw / 模板 / delegate，不是顶点重算；AR Lite 即便生效也要付姿态上传 + 逐骨骼剔除 + 间接 draw，不能低于 B1|
 |AR 在 1660S 跑不出优化（完整版）|`26.11.35.1` / `-4` 已记录完整 AR 固定成本；本批未重测完整 AR|与 AR Lite 无直接关系；完整 AR 的 compute / GL 4.6 门槛见原参照文档|
+|不带 Oculus 的 AR Lite 端|本批 `tacz4` 五份日志无 Oculus、有 Embeddium，无任何 AR Lite 激活日志；Embeddium `BufferSourceMixin` 返回 `SodiumBufferBuilder` 被 `out.getClass() != BufferBuilder.class` 拒绝|要测 AR Lite 需同时去掉 Oculus 与 Embeddium / Sodium 快速委托|
 |「不敢动瞄具，瞄准镜事故高发」/ 全屏后处理|AR Lite 对带镜、模板、委托、粒子窗口保留即时绘制（不参与跨枪合批），未识别的状态回退 TaCZ|CGC 瞄具已重写；26.4 的 Compat Shader 专门补 Iris GL / Vulkan 管线模板状态，新渲染路径不能绕过（见下节）|
 |生存放一堆箱子能吃到合批，PVP 同款枪收益有限，不必刻意放大|与 CGC B2 否决理由一致|维持 B2 否决；不顺带重开|
 
@@ -144,21 +148,21 @@ CGC Compat Shader（`CGC-Compat-Shader-iris-26.4neoforge`）里与渲染路径�
 
 1. AR Lite 0.3.0 是 **B1 的轻量独立实现**：静态网格 + 128 B 姿态块 + 每根节点间接绘制 + 可选相邻同款实例化；它把完整 AR 的 GL 4.6 / compute 门槛降到 GL 4.0，但不覆盖光影（直接回退 TaCZ）。
 2. 对 CGC 而言，它**没有提供 B1 之外的新增收益**：核心（模型空间网格、每实例矩阵、光照解耦）已被 B1-a / B1-b / B1-c 覆盖；它的 D（骨骼剔除、退化面）与 C（跨枪合批）分别落在 CGC 已判定低价值 / 已否决（B2）的区域。
-3. 1660S 批次里 AR Lite 无提升**不是老设备原理问题**，而是 Oculus 常驻的全缓冲源包装让 `GunPipeline.begin` 的精确 `BufferSource` 类检查拒绝了全部根节点，静默回退 TaCZ；1660S 的 GL 4.6 完全满足 AR Lite 的 GL 4.0 要求。
+3. 1660S 批次里 AR Lite 无提升**不是老设备原理问题**：四端都装 Embeddium，`tacz4` 日志确认无 Oculus 也没有 AR Lite 激活输出；Embeddium 的 `BufferSourceMixin` 把 `getBuffer` 返回值换成 `SodiumBufferBuilder`，被 `GunPipeline.begin` 的 `out.getClass() != BufferBuilder.class` 拒绝；含 Oculus 的端还会先被全缓冲源的 `source.getClass()` 检查拒绝。两处都是静默回退 TaCZ，1660S 的 GL 4.6 完全满足 AR Lite 的 GL 4.0 要求。`tacz4` 的少量提升来自去掉 Oculus 的持枪路径开销。
 4. 跨版本：1.20.1 的 B1 已落地，无需改动；26.2 / 26.4 的 B1 已用常驻 `GpuBuffer` 外部 draw 实现同样的「静态网格 + 每实例姿态」，没有裸 GL 间接绘制的可行入口；26.4 的 `pipelineProvider`、OIT 与 CGC Compat Shader 的 Iris GL / Vulkan 模板补丁进一步要求新路径都走原版管线与 `DepthStencilState`。
 
 ## 七、待验证点
 
 |ID|问题|判定方式|状态|
 |---|---|---|---|
-|V1|1660S 去掉 Oculus 后 AR Lite 是否生效并相对 TaCZ 有收益？|仅装 Embeddium 重跑 TaCZ + AR Lite，日志出现 `TaCZ-AR-lite active`，对比本批单枪增量|**未验证**（本文按源码推断；本批无运行日志）|
-|V2|本批 Oculus 1.8.0 的全缓冲源行为是否与本地 1.7.0 字节码一致？|反编译 1.8.0 的 `MixinRenderBuffers` / `FullyBufferedMultiBufferSource`；或运行时打印 `source.getClass()`|**未验证**（项目文档已确认 1.8.0 的 `endBatch(RenderType)` 空实现与 `UnflushableWrapper`）|
+|V1|1660S 同时去掉 Oculus 与 Embeddium 后 AR Lite 是否生效并相对 TaCZ 有收益？|原版渲染器重跑 TaCZ + AR Lite，日志出现 `TaCZ-AR-lite active`，对比本批单枪增量|**部分验证**：`tacz4`（无 Oculus、仍有 Embeddium）日志无 active、无收益；去掉 Embeddium 的实测仍**未做**|
+|V2|Embeddium 0.3.31 的 `BufferSourceMixin` 运行时是否总把 `getBuffer` 换成 `SodiumBufferBuilder`？|已在 0.3.31 jar 字节码确认 `@ModifyReturnValue`；可加拒绝日志 / 打印 `out.getClass()` 做运行时直证|**机制已确认**（日志确认 mixin 已混入；AR Lite 无 active 输出与之吻合，但未打拒绝日志）|
 |V3|CGC 烘焙期退化面剔除能省多少？|在 GPU 受限 / 光影场景 A/B 对比顶点数与帧时间|**未测**（当前 draw 优先，低优先）|
 |V4|26.2 / 26.4 若要做每部件姿态 UBO 或实例化，收益是否盖过管线兼容成本？|需先有第一人称脏块烘焙占大头的实测依据；否则不做|**未测**（当前无依据）|
 
 ## 八、数据边界
 
-- AR Lite 的 833.8 → 1034.2 FPS、Cube 压测与 64 枪合批数据来自它自己的仓库：RTX 4070 Laptop、隐藏窗口 1024×640 或离屏绘制，**没有 Oculus**；本批是 1660S、1080p 全屏、含 Oculus。两组数据不可换算。
+- AR Lite 的 833.8 → 1034.2 FPS、Cube 压测与 64 枪合批数据来自它自己的仓库：RTX 4070 Laptop、隐藏窗口 1024×640 或离屏绘制，**没有 Oculus / Embeddium**；本批是 1660S、1080p 全屏、含 Embeddium（前三端另含 Oculus）。两组数据不可换算。
 - AR Lite 的 Cube / 检视数字是客户端循环或离屏计时，不是正常游玩整帧；作者也在 README / STRESS 中注明离群、升序 / 降序差异未隔离。
-- 1660S 本批 AR Lite 结论基于「源码精确类检查 + Oculus 缓冲源包装」的推导与「性能等于 TaCZ」的实测一致；未取得该实例的 `TaCZ-AR-lite active` 日志。
-- Oculus 字节码核对使用本地 1.7.0 jar；1.8.0 的同类行为来自项目既有文档，未在本批实例上复验。
+- 1660S 本批 AR Lite 结论有 `tacz4 (1..5)` 五份运行日志支持：无 Oculus、有 Embeddium、无任何 `TaCZ-AR-lite active` / `GunPipeline` 输出；Embeddium 0.3.31 字节码确认 `getBuffer` 返回 `SodiumBufferBuilder`。未加拒绝分支日志做运行时直证。
+- Oculus 字节码核对使用本地 1.7.0 jar；1.8.0 的同类行为来自项目既有文档（`FullyBufferedMultiBufferSource` / `UnflushableWrapper` / `endBatch(RenderType)` 空实现），未在本批 Oculus 端日志上直接复验（本批日志只覆盖无 Oculus 的 `tacz4`）。

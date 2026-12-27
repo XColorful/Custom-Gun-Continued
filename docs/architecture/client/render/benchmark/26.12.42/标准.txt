@@ -25,6 +25,12 @@ TaCZ端3（forge47.4.23）：
 - ./mods/tacz-forge-1.20.1-1.2.0-hotfix2.jar
 - ./tacz/tacz_default_gun/
 
+TaCZ端4（forge47.4.23）：
+- ./mods/embeddium-0.3.31+mc1.20.1.jar
+- ./mods/TaCZ-AR-lite-forge-1.20.1-0.3.0.jar
+- ./mods/tacz-forge-1.20.1-1.2.0-hotfix2.jar
+- ./tacz/tacz_default_gun/
+
 测试方式：
 - TaCZ端关闭枪械HUD（对齐CGC），CGC端tacz_default_gun补TaCZ内置第一人称animations动画（对齐TaCZ）
 - MSI Afterburner基准全局热键保存的Benckmark.txt
@@ -46,3 +52,4 @@ TaCZ端3（forge47.4.23）：
 - 不用F3的原因：开F3后裸渲染FPS在800~900，改用Afterburner能到1300左右
 - 每种测试方式都是提前做好地图，保证启动游戏第一次进存档就是测试条件及角色朝向
 - TaCZ卸掉tacz:ak47内置枪托
+- 各端第5次测试严格保证第1、2步之间间隔超过1分钟，充分预热

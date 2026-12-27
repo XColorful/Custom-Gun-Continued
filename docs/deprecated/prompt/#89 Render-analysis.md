@@ -1256,3 +1256,70 @@ XiaoColorful
 - 退化面剔除：纯烘焙期，三版本均可行，但只减 GPU 顶点不减 draw，低优先。
 - 骨骼视锥剔除 / 跨枪实例化合批 / GL 4.0 间接绘制：1.20.1 条件可行但分别落在 CGC 已判定低价值或已否决的 B2 / C / D 区域；26.2/26.4 没有裸 GL 入口，且外部 draw 走原版顺序索引缓冲，扩 mixin 成本高，不采纳。
 - 26.4 已用 `BakedDrawSink` + 常驻 `GpuBuffer` 外部 draw + `PreparedRenderType.pipelineProvider` 实现等价能力。CGC Compat Shader 的 26.4 改动（管线 program 派发、Iris GL/Vulkan 管线模板状态、render pass 模板保留、深度采样 aspect 收窄、手部两遍过滤）**不影响现有 B1 路径**；但任何新增管线 / draw 必须从原 `RenderType` 派生或显式派发，并把 `stencilTest` 留在 `DepthStencilState` 里，裸 GL 间接绘制会绕过这些补丁导致开光影后瞄具模板失效，Vulkan 下更不可用。
+
+# 
+
+```
+现在加测了第5次严格保证预热，以及不带oculus的端
+日志见D:\Temp-File\
+需要拿之前的数据分析第1、2步间隔是否跟性能有关系，以及跟离群点的关联，并更新相关文档
+```
+
+# 
+
+我先查看 `D:\Temp-File` 里的新日志与数据，再把第 1、2 步间隔和离群点关联起来做统计分析。
+
+接下来把 Embeddium 0.3.31 下载到临时目录并列出几个相关的 mixin 类，核对它们是否会干扰 AR Lite 接管 `BufferSource`。
+
+新日志显示了一个关键事实：无 Oculus 的端里 AR Lite 依然没有日志，而环境里仍有 Embeddium。接下来把第 5 次、无 Oculus 端和间隔分析整合进脚本与图表。
+
+已把第 5 次（严格 >1 min 间隔）与无 Oculus 端全部纳入分析，并更新相关文档；未提交。
+
+## 1. 第 1、2 步间隔与性能 / 离群点的关系
+
+用全部 20 次运行（4 端 × 5 次）重算了「第 1 步结束 → 第 2 步开始」的间隔：
+
+| 间隔 vs | Pearson | Spearman |
+|---|---:|---:|
+| 持枪帧数 | +0.148 | −0.047 |
+| 单枪渲染增量 | −0.137 | +0.068 |
+| 持枪帧偏离本端中位 | −0.138 | −0.149 |
+| 持枪 0.1% low | +0.496 | +0.396 |
+
+- **间隔与持枪性能没有正相关**；剔除离群点后（n=18）偏离中位相关仍为 −0.17。分端看方向也不一致（CGC −0.26、TaCZ −0.75、AR 含 Oculus −0.27、AR 无 Oculus +0.42，后者主要由离群点撑起）。
+- **两个离群点与间隔无关**：`tacz3 (4)` 728.3 FPS 间隔 33.5 s，`tacz4 (3)` 736.7 FPS 间隔 51.8 s，都不是各自端最长间隔；共同特征是单枪增量更低（0.609 / 0.603 ms）且 1% low 更高（381.0 / 382.7）。
+- **第 5 次严格预热没有提高性能**：四端第 5 次间隔 70.8–82.5 s，持枪帧数为 CGC 1040.3、TaCZ 611.3、AR 含 Oculus 614.3、AR 无 Oculus 665.4 FPS，均在中位附近或偏低（CGC / TaCZ 是各自 5 次最低）。
+- 唯一弱正相关是持枪 0.1% low（r=+0.50），但该指标跨文件波动极大，不足以作为间隔影响性能的证据。
+
+## 2. 新增数据结论（n=5）
+
+| 端 | 第一人称 ak47 | 单枪渲染增量（配对中位） |
+|---|---:|---:|
+| CGC 26.12.42 | **1060.2 ± 14.3 FPS** | **0.1895 ms**（均值 0.1913） |
+| TaCZ 1.2.0（含 Oculus） | 627.3 ± 15.0 FPS | 0.8576 ms |
+| TaCZ + AR Lite（含 Oculus） | 638.2 ± 50.9 FPS | 0.8623 ms（0.99×） |
+| TaCZ + AR Lite（无 Oculus） | 672.1 ± 36.7 FPS | 0.7686 ms（1.12×） |
+
+- CGC 单枪渲染成本比：均值 **4.42×**、中位 **4.53×**（单枪帧时间 −77.4%），整帧 1.69×，1% low 1.45×。
+- 无 Oculus 端比 TaCZ 高 44.8 FPS（2.5σ），但空手基线完全相同，差异全在持枪步（约 0.07–0.10 ms），是**去掉 Oculus 的持枪路径开销**，不是 AR Lite 的收益。
+
+## 3. AR Lite 无效的原因更正
+
+五份无 Oculus 日志（时间戳与 `tacz4 (1..5)` 一一对应）显示：
+
+- mod 列表为 `[minecraft, mixinextras, tacz, tacz_ar_lite, forge, simplebedrockmodel, embeddium, rubidium]`，确认无 Oculus；
+- **五份日志都没有任何 `TaCZ-AR-lite active` / `GunPipeline` 输出**；
+- 五份日志都应用了 Embeddium 的 `fast_delegate.BufferSourceMixin`。反编译 Embeddium 0.3.31 后确认该 mixin 用 `@ModifyReturnValue(getBuffer)` 返回 `SodiumBufferBuilder`（不是 `BufferBuilder`），被 AR Lite 的 `out.getClass() != BufferBuilder.class` 精确类检查静默拒绝；
+- 含 Oculus 的端还会先被 `source.getClass() != MultiBufferSource.BufferSource.class` 拒绝（Oculus 全缓冲源）。
+
+即四端都因 Embeddium、前三端另因 Oculus 导致 AR Lite 从未激活；1660S 的 GL 4.6 完全满足其 GL 4.0 要求。要测 AR Lite 的真实收益，需要同时去掉 Oculus 与 Embeddium / Sodium 快速委托。
+
+## 4. 更新的文档
+
+- [26.12.42 报告](docs/architecture/client/render/benchmark/26.12.42/测试数据计算报告.md)（重写为 4 端 × n=5，新增间隔分析章节）
+- [analyze.py](docs/architecture/client/render/benchmark/26.12.42/analyze.py)（支持 4 端 × 5 次 + 间隔相关性 + 两张图）
+- 图表：[四端对比](docs/architecture/client/render/benchmark/26.12.42/测试数据总览-1-四端对比.png)、[间隔与性能](docs/architecture/client/render/benchmark/26.12.42/测试数据总览-2-间隔与性能.png)
+- [AR Lite 参照](docs/architecture/client/render/refactor/reference-arlite-0.3.0.md)（更正为 Embeddium + Oculus 双门槛，补日志证据与新数据）
+- 索引 / 决策：[benchmark/Home.md](docs/architecture/client/render/benchmark/Home.md)、[PLAN.md](docs/architecture/client/render/PLAN.md)
+
+未验证项：无 Oculus 端日志未打印拒绝分支（无直接运行时日志证明是 `out` 类不匹配，但字节码与无 `active` 输出互相吻合）；Oculus 1.8.0 行为仍沿用项目既有文档与 1.7.0 字节码。

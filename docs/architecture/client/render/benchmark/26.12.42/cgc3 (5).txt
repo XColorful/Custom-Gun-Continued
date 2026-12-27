@@ -1,0 +1,24 @@
+27-12-2026, 14:44:39 javaw.exe benchmark completed, 14761 frames rendered in 10.734 s
+                     Average framerate  : 1375.1 FPS
+                     Minimum framerate  : 1304.8 FPS
+                     Maximum framerate  : 1436.0 FPS
+                     1% low framerate   :  439.7 FPS
+                     0.1% low framerate :  367.2 FPS
+27-12-2026, 14:45:57 javaw.exe benchmark completed, 11634 frames rendered in 10.547 s
+                     Average framerate  : 1103.0 FPS
+                     Minimum framerate  : 1051.8 FPS
+                     Maximum framerate  : 1135.5 FPS
+                     1% low framerate   :  419.8 FPS
+                     0.1% low framerate :  385.9 FPS
+27-12-2026, 14:46:14 javaw.exe benchmark completed, 13663 frames rendered in 10.484 s
+                     Average framerate  : 1303.2 FPS
+                     Minimum framerate  : 1209.6 FPS
+                     Maximum framerate  : 1376.8 FPS
+                     1% low framerate   :  455.3 FPS
+                     0.1% low framerate :  383.8 FPS
+27-12-2026, 14:46:44 javaw.exe benchmark completed, 14514 frames rendered in 10.578 s
+                     Average framerate  : 1372.0 FPS
+                     Minimum framerate  : 1258.5 FPS
+                     Maximum framerate  : 1475.3 FPS
+                     1% low framerate   :  481.4 FPS
+                     0.1% low framerate :  404.3 FPS

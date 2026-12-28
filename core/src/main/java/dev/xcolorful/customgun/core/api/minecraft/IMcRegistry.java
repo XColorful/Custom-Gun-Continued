@@ -25,7 +25,12 @@ public interface IMcRegistry {
     @Nullable ResourceLocation getParticleTypeRl(ParticleType<?> particleType);
     @Nullable MobEffect getMobEffect(ResourceLocation rl);
     /**
-     * @since 1.21.1 返回{@code Holder<MobEffect>}
+     * 返回类型随版本分支变化，调用方请使用 {@code var}
+     * <ul>
+     *     <li>[1.20.1, 1.21.1) {@code MobEffect}</li>
+     *     <li>[1.21.1, ) {@code Holder<MobEffect>}</li>
+     * </ul>
+     * {@link net.minecraft.world.effect.MobEffectInstance} 构造函数首参也是相同的变化
      */
     @Nullable Holder<MobEffect> getMobEffect_orHolder(ResourceLocation rl);
     @Nullable ResourceLocation getMobEffectRl(MobEffect mobEffect);

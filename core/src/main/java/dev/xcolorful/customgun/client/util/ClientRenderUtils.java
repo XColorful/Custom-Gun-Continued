@@ -113,6 +113,7 @@ public class ClientRenderUtils {
      *     <li>[1.21.6, 26.1.x) {@code apply(boolean, PoseStack.Pose)}，传入 {@code poseStack.last()}，且自带 (-0.5,-0.5,-0.5) 平移</li>
      *     <li>[26.1.x, ) {@code ItemTransform} 包路径移到 cuboid，{@code apply} 签名与语义同上</li>
      * </ul>
+     * 如需保留 1.21.6 原版 (-0.5,-0.5,-0.5) 平移，改用 {@link #applyItemTransform_1_21_6}
      */
     public static void applyItemTransform(@Nullable ItemTransform transform,
                                           boolean leftHand,
@@ -121,6 +122,23 @@ public class ClientRenderUtils {
 
         // [1.20.1, 1.21.6)
         transform.apply(leftHand, poseStack);
+
+        // [1.21.6, )
+//        transform.apply(leftHand, poseStack.last());
+//        poseStack.translate(0.5F, 0.5F, 0.5F);
+    }
+    /**
+     * 含 (-0.5,-0.5,-0.5) 平移
+     * <li>没有什么特殊需求一般就用 {@link #applyItemTransform}</li>
+     */
+    public static void applyItemTransform_1_21_6(@Nullable ItemTransform transform,
+                                                 boolean leftHand,
+                                                 PoseStack poseStack) {
+        if (transform == null) return;
+
+        // [1.20.1, 1.21.6)
+        transform.apply(leftHand, poseStack);
+        poseStack.translate(-0.5F, -0.5F, -0.5F);
 
         // [1.21.6, )
 //        transform.apply(leftHand, poseStack.last());

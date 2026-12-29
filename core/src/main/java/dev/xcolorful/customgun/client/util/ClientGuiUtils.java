@@ -139,8 +139,8 @@ public class ClientGuiUtils {
 //            /* [1.21.4, )
 
             guiGraphics.blit(
-                    RenderType::guiTextured, // [1.21.4, 1.21.6)
-//                    RenderPipelines.GUI_TEXTURED, // [1.21.6, 26.4)
+//                    RenderType::guiTextured, // [1.21.4, 1.21.6)
+                    RenderPipelines.GUI_TEXTURED, // [1.21.6, 26.4)
 //                    GuiPipeline.TEXTURED, // [26.4, )
                     textureLocation,
                     startX, startY,

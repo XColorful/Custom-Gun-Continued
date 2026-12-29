@@ -1,7 +1,7 @@
 [English](#English)
 
 # 枪械显示
-> wiki 版本：`26.12.43.1`.7
+> wiki 版本：`26.12.43.1`.8
 
 - `model_location`/`model`（ResourceLocation）：
 - `model_transform`/`transform`（\_ModelTransform）：
@@ -53,7 +53,7 @@
 - `ammo_count_type`/`ammo_count`（AmmoCountType）：
 - `ammo_display_override`/`ammo_override`（\_AmmoDisplayOverride）：
 	- `ammo_particle`/`particle`（\_AmmoParticle）：
-		- `particle_option`/`name`/`particle_location`（String）：
+		- `particle_option`/`particle_location`/`name`（String）：
 		- `delta`（float[]）：
 		- `speed`（float）：
 		- `count`（int）：
@@ -183,7 +183,7 @@
 ```
 
 # English
-> wiki version: `26.12.43.1`.7
+> wiki version: `26.12.43.1`.8
 
 - `model_location`/`model`(ResourceLocation):
 - `model_transform`/`transform`(\_ModelTransform):
@@ -235,7 +235,7 @@
 - `ammo_count_type`/`ammo_count`(AmmoCountType):
 - `ammo_display_override`/`ammo_override`(\_AmmoDisplayOverride):
 	- `ammo_particle`/`particle`(\_AmmoParticle):
-		- `particle_option`/`name`/`particle_location`(String):
+		- `particle_option`/`particle_location`/`name`(String):
 		- `delta`(float[]):
 		- `speed`(float):
 		- `count`(int):

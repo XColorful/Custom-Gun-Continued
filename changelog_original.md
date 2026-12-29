@@ -1,5 +1,14 @@
 ### 26.12
 
+#### 26.12.43.2
+美术：
+- 修复配方过滤数据旧目录名
+- 枪械显示、子弹显示中子弹粒子支持粒子参数
+- `particle_location`新字段名为`particle_option`
+
+开发者：
+- 修复`ColorUtils.ARGB32#toAlpha`
+
 #### 26.12.43.1
 开发者：
 - 添加跨版本统一的`ItemTransform`解析

@@ -246,10 +246,14 @@ public class ClientGuiUtils {
                                    int startX, int startY,
                                    int width, int height,
                                    int rgb) {
-            guiGraphics.renderOutline( // outline(
-                    startX, startY,
-                    width, height,
-                    rgb);
+            /*
+            1.21.10 只有 submitOutline
+            延迟到 renderDeferredElements 才绘制，不等价于原 renderOutline 语义
+             */
+            guiGraphics.fill(startX, startY, startX + width, startY + 1, rgb);
+            guiGraphics.fill(startX, startY + height - 1, startX + width, startY + height, rgb);
+            guiGraphics.fill(startX, startY + 1, startX + 1, startY + height - 1, rgb);
+            guiGraphics.fill(startX + width - 1, startY + 1, startX + width, startY + height - 1, rgb);
         }
     }
 }

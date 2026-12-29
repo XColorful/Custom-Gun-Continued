@@ -193,5 +193,23 @@ public class ClientGuiUtils {
                     itemStack,
                     startX, startY);
         }
+
+        public static void fill(GuiGraphics guiGraphics,
+                                int startX, int startY,
+                                int width, int height,
+                                int rgb) {
+            guiGraphics.fill(startX, startY,
+                    width, height,
+                    rgb);
+        }
+        public static void outline(GuiGraphics guiGraphics,
+                                   int startX, int startY,
+                                   int width, int height,
+                                   int rgb) {
+            guiGraphics.renderOutline( // outline(
+                    startX, startY,
+                    width, height,
+                    rgb);
+        }
     }
 }

@@ -111,6 +111,46 @@ public class ClientGuiUtils {
                     uWidth, vHeight,
                     textureWidth, textureHeight);
         }
+        public static void blitGuiTexture(GuiGraphics guiGraphics,
+                                          ResourceLocation textureLocation,
+                                          int startX, int startY,
+                                          int width, int height,
+                                          int uOffset, int vOffset,
+                                          int uWidth, int vHeight,
+                                          int textureWidth, int textureHeight,
+                                          int rgb) {
+//            /* [1.20.1, 1.21.4)
+            guiGraphics.setColor(
+                    ColorUtils.ARGB32.toRed(rgb) / 255.0F,
+                    ColorUtils.ARGB32.toGreen(rgb) / 255.0F,
+                    ColorUtils.ARGB32.toBlue(rgb) / 255.0F,
+                    ColorUtils.ARGB32.toAlpha(rgb) / 255.0F
+            ); {
+                blitGuiTexture(guiGraphics,
+                        textureLocation,
+                        startX, startY,
+                        width, height,
+                        uOffset, vOffset,
+                        uWidth, vHeight,
+                        textureWidth, textureHeight);
+            }
+            guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F); // 原版复位用白色
+//            */
+
+            /* [1.21.4, )
+            guiGraphics.blit(
+                    RenderType::guiTextured, // [1.21.4, 1.21.6)
+//                    RenderPipelines.GUI_TEXTURED, // [1.21.6, 26.4)
+//                    GuiPipeline.TEXTURED, // [26.4, )
+                    textureLocation,
+                    startX, startY,
+                    uOffset, vOffset,
+                    width, height,
+                    uWidth, vHeight,
+                    textureWidth, textureHeight,
+                    rgb);
+             */
+        }
         public static void blitCrosshairTexture(GuiGraphics guiGraphics,
                                           ResourceLocation textureLocation,
                                           int startX, int startY,

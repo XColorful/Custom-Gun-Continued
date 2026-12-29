@@ -234,7 +234,7 @@ public class ClientGuiUtils {
                     startX, startY);
         }
 
-        public static void fill(GuiGraphics guiGraphics,
+        public static void fill(GuiGraphicsExtractor guiGraphics,
                                 int startX, int startY,
                                 int width, int height,
                                 int rgb) {
@@ -242,11 +242,11 @@ public class ClientGuiUtils {
                     width, height,
                     rgb);
         }
-        public static void outline(GuiGraphics guiGraphics,
+        public static void outline(GuiGraphicsExtractor guiGraphics,
                                    int startX, int startY,
                                    int width, int height,
                                    int rgb) {
-            guiGraphics.renderOutline( // outline(
+            guiGraphics.outline(
                     startX, startY,
                     width, height,
                     rgb);

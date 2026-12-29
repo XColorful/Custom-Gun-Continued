@@ -1,5 +1,14 @@
 ### 26.12
 
+#### 26.12.43.2
+For Artist:
+- Fixed old directory name for recipe filter data
+- Support ammo particle with particle parameters in Gun Display, Ammo Display
+- The new field name for `particle_location` is `particle_option`
+
+For Developer:
+- Fixed `ColorUtils.ARGB32#toAlpha`
+
 #### 26.12.43.1
 For Developer:
 - Add cross-version unified `ItemTransform` parsing

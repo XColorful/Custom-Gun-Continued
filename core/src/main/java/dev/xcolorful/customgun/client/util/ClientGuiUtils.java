@@ -99,10 +99,9 @@ public class ClientGuiUtils {
                                           int uWidth, int vHeight,
                                           int textureWidth, int textureHeight) {
             guiGraphics.blit(
-                    // 1.21.4
-//                  RenderType::guiTextured,
-                    // 1.21.6
-//                  RenderPipelines.GUI_TEXTURED,
+//                    RenderType::guiTextured, // [1.21.4, 1.21.6)
+//                    RenderPipelines.GUI_TEXTURED, // [1.21.6, 26.4)
+//                    GuiPipeline.TEXTURED, // [26.4, )
                     textureLocation,
                     startX, startY,
                     width, height, // [1.20.1, 1.21.4)
@@ -138,6 +137,7 @@ public class ClientGuiUtils {
 //            */
 
             /* [1.21.4, )
+
             guiGraphics.blit(
                     RenderType::guiTextured, // [1.21.4, 1.21.6)
 //                    RenderPipelines.GUI_TEXTURED, // [1.21.6, 26.4)
@@ -152,17 +152,16 @@ public class ClientGuiUtils {
              */
         }
         public static void blitCrosshairTexture(GuiGraphics guiGraphics,
-                                          ResourceLocation textureLocation,
-                                          int startX, int startY,
-                                          int width, int height,
-                                          int uOffset, int vOffset,
-                                          int uWidth, int vHeight,
-                                          int textureWidth, int textureHeight) {
+                                                ResourceLocation textureLocation,
+                                                int startX, int startY,
+                                                int width, int height,
+                                                int uOffset, int vOffset,
+                                                int uWidth, int vHeight,
+                                                int textureWidth, int textureHeight) {
             guiGraphics.blit(
-                    // 1.21.4
-//                  RenderType::crosshair,
-                    // 1.21.6
-//                  RenderPipelines.CROSSHAIR,
+//                    RenderType::guiTextured, // [1.21.4, 1.21.6)
+//                    RenderPipelines.GUI_TEXTURED, // [1.21.6, 26.4)
+//                    GuiPipeline.TEXTURED, // [26.4, )
                     textureLocation,
                     startX, startY,
                     width, height, // [1.20.1, 1.21.4)

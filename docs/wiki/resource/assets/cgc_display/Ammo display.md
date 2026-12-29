@@ -1,7 +1,7 @@
 [English](#English)
 
 # 子弹显示
-> wiki 版本：`26.12.43.1`.2
+> wiki 版本：`26.12.43.1`.3
 
 - `model_location`/`model`（ResourceLocation）：
 - `model_transform`/`transform`（\_ModelTransform）：
@@ -20,7 +20,7 @@
 	- `texture_location`/`texture`（ResourceLocation）：
 ---
 - `ammo_particle`/`particle`（\_AmmoParticle）：
-	- `particle_option`/`name`/`particle_location`（String）：
+	- `particle_option`/`particle_location`/`name`（String）：
 	- `delta`（float[]）：
 	- `speed`（float）：
 	- `count`（int）：
@@ -61,7 +61,7 @@
 ```
 
 # English
-> wiki version: `26.12.43.1`.2
+> wiki version: `26.12.43.1`.3
 
 - `model_location`/`model`(ResourceLocation):
 - `model_transform`/`transform`(\_ModelTransform):
@@ -80,7 +80,7 @@
 	- `texture_location`/`texture`(ResourceLocation):
 
 - `ammo_particle`/`particle`(\_AmmoParticle):
-	- `particle_option`/`name`/`particle_location`(String):
+	- `particle_option`/`particle_location`/`name`(String):
 	- `delta`(float[]):
 	- `speed`(float):
 	- `count`(int):

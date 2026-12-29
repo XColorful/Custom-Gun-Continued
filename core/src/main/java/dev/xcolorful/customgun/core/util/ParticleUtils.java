@@ -9,6 +9,8 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.AreaEffectCloud;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class ParticleUtils {
@@ -53,5 +55,13 @@ public class ParticleUtils {
         } catch (CommandSyntaxException e) {
             return null;
         }
+    }
+
+    public static void setCustomParticle(AreaEffectCloud cloud, @NotNull ParticleOptions particle) {
+        // [1.20.1, 1.21.6)
+        cloud.setParticle(particle);
+
+        // [1.21.6, )
+//        cloud.setCustomParticle(particle);
     }
 }

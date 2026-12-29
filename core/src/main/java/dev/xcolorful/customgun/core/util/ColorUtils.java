@@ -63,7 +63,7 @@ public class ColorUtils {
     public static class ARGB32 {
 
         public static int toAlpha(int argb32) {
-            return argb32 >> 24;
+            return argb32 >>> 24;
         }
         public static int toRed(int argb32) {
             return argb32 >> 16 & 255;

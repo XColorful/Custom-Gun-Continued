@@ -119,7 +119,7 @@ public class ClientGuiUtils {
                                           int uWidth, int vHeight,
                                           int textureWidth, int textureHeight,
                                           int rgb) {
-//            /* [1.20.1, 1.21.4)
+            /* [1.20.1, 1.21.4)
             guiGraphics.setColor(
                     ColorUtils.ARGB32.toRed(rgb) / 255.0F,
                     ColorUtils.ARGB32.toGreen(rgb) / 255.0F,
@@ -135,9 +135,9 @@ public class ClientGuiUtils {
                         textureWidth, textureHeight);
             }
             guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F); // 原版复位用白色
-//            */
+            */
 
-            /* [1.21.4, )
+//            /* [1.21.4, )
 
             guiGraphics.blit(
                     RenderType::guiTextured, // [1.21.4, 1.21.6)
@@ -150,7 +150,7 @@ public class ClientGuiUtils {
                     uWidth, vHeight,
                     textureWidth, textureHeight,
                     rgb);
-             */
+//             */
         }
         public static void blitCrosshairTexture(GuiGraphics guiGraphics,
                                                 ResourceLocation textureLocation,

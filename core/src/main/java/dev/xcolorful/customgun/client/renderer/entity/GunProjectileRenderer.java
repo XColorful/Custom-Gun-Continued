@@ -91,7 +91,7 @@ public class GunProjectileRenderer extends EntityRenderer<GunProjectile> {
     ) {
         if (gunProjectile.distanceToSqr(camX, camY, camZ) < ALWAYS_RENDER_DISTANCE_SQR) return true;
 
-        float partialTick = ClientRenderUtils.getRenderFrameTime(); // [26.3, ) 移除
+        float partialTicks = ClientRenderUtils.getRenderFrameTime(); // [26.3, ) 移除
 
         if (false) {
         AABB aabb = ClientEntityUtils.getBoundingBoxForCulling(gunProjectile).inflate(0.5);
@@ -100,7 +100,7 @@ public class GunProjectileRenderer extends EntityRenderer<GunProjectile> {
                     gunProjectile.getX() + 2.0, gunProjectile.getY() + 2.0, gunProjectile.getZ() + 2.0);
         }
         // 曳光弹从渲染位置向后延伸
-        Vec3 tailPosition = gunProjectile.getPosition(partialTick)
+        Vec3 tailPosition = gunProjectile.getPosition(partialTicks)
                 .subtract(gunProjectile.getDeltaMovement().scale(TRACER_TRAIL_LENGTH_RATIO));
         aabb = aabb.expandTowards(tailPosition.subtract(gunProjectile.position()));
         return frustum.isVisible(aabb);
@@ -125,7 +125,7 @@ public class GunProjectileRenderer extends EntityRenderer<GunProjectile> {
             maxZ = gunProjectile.getZ() + 2.0;
         }
 
-        Vec3 headPosition = gunProjectile.getPosition(partialTick);
+        Vec3 headPosition = gunProjectile.getPosition(partialTicks);
         Vec3 deltaMovement = gunProjectile.getDeltaMovement();
         double trailX = headPosition.x - gunProjectile.getX() - deltaMovement.x * TRACER_TRAIL_LENGTH_RATIO;
         double trailY = headPosition.y - gunProjectile.getY() - deltaMovement.y * TRACER_TRAIL_LENGTH_RATIO;

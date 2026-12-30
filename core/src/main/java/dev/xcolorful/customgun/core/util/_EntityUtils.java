@@ -41,7 +41,7 @@ public class _EntityUtils {
                     if (factory == null) {
                         return null;
                     }
-                    boolean headshot = IBulletVictimEntity.isHeadshot(entity, hitPos);
+                    boolean headshot = IBulletVictimEntity.isHeadshot(entity, hitPos, tracedHitbox);
                     return new IProjectilePhysicsRuntime.EntityHitResult(entity, hitPos, headshot);
                 }
         );

@@ -135,7 +135,7 @@ public class ProjectilePhysicsManager implements IProjectilePhysicsManager {
                 1.0,
                 PROJECTILE_TARGET_ENTITY_FILTER,
                 (entity, hitPos, tracedHitbox) -> {
-                    boolean headshot = IBulletVictimEntity.isHeadshot(entity, hitPos);
+                    boolean headshot = IBulletVictimEntity.isHeadshot(entity, hitPos, tracedHitbox);
                     return this.createWithFilter(entity, hitPos, headshot, gunProjectile);
                 }
         );
@@ -418,6 +418,6 @@ public class ProjectilePhysicsManager implements IProjectilePhysicsManager {
     @Deprecated public static Predicate<Entity> PROJECTILE_TARGET = PROJECTILE_TARGET_ENTITY_FILTER;
 
     @Deprecated(forRemoval = true) public boolean checkHeadshot(Entity targetEntity, Vec3 hitPos) {
-        return IBulletVictimEntity.isHeadshot(targetEntity, hitPos);
+        return IBulletVictimEntity.isHeadshot(targetEntity, hitPos, EntityUtils.Hitbox.trace(targetEntity, null));
     }
 }

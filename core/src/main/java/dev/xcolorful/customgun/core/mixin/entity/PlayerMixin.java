@@ -1,5 +1,6 @@
 package dev.xcolorful.customgun.core.mixin.entity;
 
+import dev.xcolorful.customgun.core.api.entity.hitbox.TracedHitbox;
 import dev.xcolorful.customgun.core.api.entity.shooter.ILivingShooterConfig;
 import dev.xcolorful.customgun.core.api.entity.victim.IBulletVictimEntityHitbox;
 import net.minecraft.core.Direction;
@@ -65,22 +66,40 @@ public class PlayerMixin implements ILivingShooterConfig, IBulletVictimEntityHit
     private static final @NotNull AABB cgc$DYING_HEAD = new AABB(0, 0, 0, 0, 0, 0);
 
     /**
+     * 当前状态（渲染用）
+     */
+    @Override
+    public @Nullable AABB cgc$getHeadAABB(Entity victimEntity) {
+        if (!(victimEntity instanceof Player player)) return IBulletVictimEntityHitbox.super.cgc$getHeadAABB(victimEntity);
+
+        return cgc$getHeadAABB(player, player.getPose(), player.getYRot());
+    }
+
+    /**
+     * 延迟补偿判定使用 {@link TracedHitbox} 中记录的延迟时刻眼位、姿势与朝向
+     */
+    @Override
+    public boolean cgc$isHeadshot(Entity victimEntity, Vec3 hitPos, @NotNull TracedHitbox tracedHitbox) {
+        if (!(victimEntity instanceof Player player)) return IBulletVictimEntityHitbox.super.cgc$isHeadshot(victimEntity, hitPos, tracedHitbox);
+
+        AABB headAABB = cgc$getHeadAABB(player, tracedHitbox.pose(), tracedHitbox.yRot());
+        Vec3 hitBoxPos = hitPos.subtract(tracedHitbox.eyePos());
+        return headAABB.contains(hitBoxPos);
+    }
+
+    /**
      * <ul>
      *     <li>不考虑实体缩放模组</li>
      *     <li>趴下时，在平面上往实体朝向偏移 {@code 0.3}，即碰撞箱中心取值范围为圆</li>
      * </ul>
      * @return 站立时 {@link #cgc$STAND_HEAD}；蹲 {@link #cgc$SNEAK_HEAD}；趴姿 {@link #cgc$PRONE_HEAD}+朝向偏移；睡觉 {@link #cgc$SLEEPING}+床朝向偏移
      */
-    @Override
-    public @Nullable AABB cgc$getHeadAABB(Entity victimEntity) {
-        if (!(victimEntity instanceof Player player)) return IBulletVictimEntityHitbox.super.cgc$getHeadAABB(victimEntity);
-
-        Pose pose = player.getPose();
+    private static @NotNull AABB cgc$getHeadAABB(Player player, Pose pose, float yRot) {
         return switch (pose) {
             case STANDING -> cgc$STAND_HEAD;
             case CROUCHING -> cgc$SNEAK_HEAD;
             case SWIMMING, FALL_FLYING, SPIN_ATTACK -> {
-                Vec3 direction = Vec3.directionFromRotation(0.0F, player.getYRot());
+                Vec3 direction = Vec3.directionFromRotation(0.0F, yRot);
                 Vec3 offset = direction.scale(0.3);
                 yield cgc$PRONE_HEAD.move(offset);
             }

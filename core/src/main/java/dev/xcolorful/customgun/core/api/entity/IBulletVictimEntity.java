@@ -1,8 +1,10 @@
 package dev.xcolorful.customgun.core.api.entity;
 
+import dev.xcolorful.customgun.core.api.entity.hitbox.TracedHitbox;
 import dev.xcolorful.customgun.core.api.entity.victim.*;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /*
@@ -16,10 +18,10 @@ public interface IBulletVictimEntity extends IBulletVictimEntityHitbox,
     /**
      * 非受弹实体默认没有爆头判定，比如载具
      */
-    static boolean isHeadshot(Entity victimEntity, Vec3 hitPos) {
+    static boolean isHeadshot(Entity victimEntity, Vec3 hitPos, @NotNull TracedHitbox tracedHitbox) {
         @Nullable IBulletVictimEntity iBulletVictimEntity = IBulletVictimEntityGetter.fromEntity(victimEntity);
         if (iBulletVictimEntity == null) return false;
 
-        return iBulletVictimEntity.cgc$isHeadshot(victimEntity, hitPos);
+        return iBulletVictimEntity.cgc$isHeadshot(victimEntity, hitPos, tracedHitbox);
     }
 }

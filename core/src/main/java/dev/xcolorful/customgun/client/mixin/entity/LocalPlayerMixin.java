@@ -42,7 +42,7 @@ public class LocalPlayerMixin implements ILocalShooter {
         this.cgc$localAim.tickAimingProgress();
         this.cgc$localProne.tickProne();
         this.cgc$localShooterProperty.tickStateLock();
-        this.cgc$localBolt.tickAutoBolt();
+        this.cgc$localBolt.tickBolt();
         cgc$localShooter.setSprinting(this.cgc$localSprint.onSprint(cgc$localShooter.isSprinting()));
         this.cgc$localDraw.tickDraw();
     }

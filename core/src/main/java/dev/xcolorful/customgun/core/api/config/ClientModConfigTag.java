@@ -23,6 +23,9 @@ public class ClientModConfigTag {
     public static final String holdShootPreventBolt_path = "HoldShootPreventBolt";
     public static final String holdShootPreventBolt_comment = "Whether to prevent auto-bolting while holding down the shoot key";
 
+    public static final String autoBolt_path = "AutoBolt";
+    public static final String autoBolt_comment = "Whether to bolt automatically";
+
     public static final String autoReload_path = "AutoReload";
     public static final String autoReload_comment = "Whether to reload automatically when the chamber is empty";
 

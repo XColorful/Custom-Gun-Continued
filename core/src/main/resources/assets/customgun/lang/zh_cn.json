@@ -10,6 +10,7 @@
 	"key.customgun.debug": "[CGC] 调试",
 	"key.category.customgun.shooter": "自定义枪械永续: 射手",
 	"key.customgun.aim": "瞄准",
+	"key.customgun.bolt": "拉栓",
 	"key.customgun.decrease_zeroing": "减少归零距离",
 	"key.customgun.increase_zeroing": "增加归零距离",
 	"key.customgun.inspect": "检视",

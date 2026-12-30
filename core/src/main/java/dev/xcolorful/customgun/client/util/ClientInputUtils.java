@@ -116,6 +116,12 @@ public class ClientInputUtils {
      */
     public static class KeyCode {
 
+        // ----未设置----
+
+        public static int _UNBOUND() {
+            return GLFW.GLFW_KEY_UNKNOWN; // InputConstants.UNKNOWN.getValue();
+        }
+
         // ----26字母----
 
         public static int _KEY_A() {

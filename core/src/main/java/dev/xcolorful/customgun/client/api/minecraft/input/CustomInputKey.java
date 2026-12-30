@@ -18,6 +18,7 @@ public enum CustomInputKey implements ICustomInputKey {
     REFIT(CustomInputKeyTag.REFIT),
     // shooter
     AIM(CustomInputKeyTag.AIM),
+    BOLT(CustomInputKeyTag.BOLT),
     DECREASE_ZEROING(CustomInputKeyTag.DECREASE_ZEROING),
     INCREASE_ZEROING(CustomInputKeyTag.INCREASE_ZEROING),
     INSPECT(CustomInputKeyTag.INSPECT),

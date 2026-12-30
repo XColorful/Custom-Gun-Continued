@@ -11,6 +11,7 @@ public class KeyConfig {
     public static IModConfigSpec<Boolean> HOLD_TO_PRONE;
     public static IModConfigSpec<Boolean> SNEAK_INTERRUPT_PRONE;
     public static IModConfigSpec<Boolean> HOLD_SHOOT_PREVENT_BOLT;
+    public static IModConfigSpec<Boolean> AUTO_BOLT;
     public static IModConfigSpec<Boolean> AUTO_RELOAD;
     public static IModConfigSpec<Boolean> SHOOT_TO_RELOAD;
 
@@ -34,6 +35,9 @@ public class KeyConfig {
 
         builder.addComment(ClientModConfigTag.holdShootPreventBolt_comment);
         HOLD_SHOOT_PREVENT_BOLT = builder.addConfig(ClientModConfigTag.holdShootPreventBolt_path, true);
+
+        builder.addComment(ClientModConfigTag.autoBolt_comment);
+        AUTO_BOLT = builder.addConfig(ClientModConfigTag.autoBolt_path, true);
 
         builder.addComment(ClientModConfigTag.autoReload_comment);
         AUTO_RELOAD = builder.addConfig(ClientModConfigTag.autoReload_path, false);

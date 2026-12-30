@@ -103,9 +103,9 @@ public class ShooterProperty {
      */
     public float chargeProgress = 0f;
     /**
-     * 这个字段的作用域只在{@link LivingShooterProne}内部
+     * （仅服务端）是否属于 CGC 的趴姿状态，与其他模组无关
      */
-    @Deprecated public boolean isProne = false;
+    public boolean isProne = false;
     /**
      * 用于缓存 lua 脚本的数据
      */

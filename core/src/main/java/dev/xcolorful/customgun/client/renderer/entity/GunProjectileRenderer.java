@@ -52,6 +52,12 @@ import java.awt.*;
 
 public class GunProjectileRenderer extends EntityRenderer<GunProjectile, GunProjectileRenderer.State> {
 
+    /**
+     * 曳光弹长度 = 速度 * 该系数
+     */
+    @ApiStatus.Internal
+    public static final double TRACER_TRAIL_LENGTH_RATIO = 0.85;
+
     public GunProjectileRenderer(EntityRendererProvider.Context providerContext) {
         super(providerContext);
     }
@@ -66,24 +72,73 @@ public class GunProjectileRenderer extends EntityRenderer<GunProjectile, GunProj
     // --------EntityRenderer--------
 
     /**
+     * 16格内始终渲染，只解决近距离剔除的问题
+     */
+    @ApiStatus.Internal
+    public static final double ALWAYS_RENDER_DISTANCE_SQR = 16 * 16;
+    /**
      * <ul>
      *     跳过渲染距离判定，只做视锥体裁剪
      *     <li>原版 {@code Entity#shouldRenderAtSqrDistance} 用 碰撞箱尺寸*64 作为渲染距离上限</li>
      *     <li>枪射物碰撞箱极小，会被限制在很近距离，曳光弹就永远画不出来</li>
+     *     <li>曳光弹视觉上从弹头沿运动反方向延伸，剔除框需覆盖整条尾迹，否则弹头出屏后尾迹仍在屏内时会被整体剔除</li>
+     *     <li>始终返回 {@code ture} 是性能拉跨的，渲染开销跟视锥裁剪不在一个数量级</li>
      * </ul>
      */
     @Override
     public boolean shouldRender(@NotNull GunProjectile gunProjectile,
                                 @NotNull Frustum frustum,
                                 double camX, double camY, double camZ
-//                                , float partialTicks // 26.3
+//                                , float partialTicks // [26.3, )
     ) {
+        if (gunProjectile.distanceToSqr(camX, camY, camZ) < ALWAYS_RENDER_DISTANCE_SQR) return true;
+
+        float partialTicks = ClientRenderUtils.getRenderFrameTime(); // [26.3, ) 移除
+
+        if (false) {
         AABB aabb = ClientEntityUtils.getBoundingBoxForCulling(gunProjectile).inflate(0.5);
         if (aabb.hasNaN() || aabb.getSize() == 0.0) {
             aabb = new AABB(gunProjectile.getX() - 2.0, gunProjectile.getY() - 2.0, gunProjectile.getZ() - 2.0,
                     gunProjectile.getX() + 2.0, gunProjectile.getY() + 2.0, gunProjectile.getZ() + 2.0);
         }
+        // 曳光弹从渲染位置向后延伸
+        Vec3 tailPosition = gunProjectile.getPosition(partialTicks)
+                .subtract(gunProjectile.getDeltaMovement().scale(TRACER_TRAIL_LENGTH_RATIO));
+        aabb = aabb.expandTowards(tailPosition.subtract(gunProjectile.position()));
         return frustum.isVisible(aabb);
+        }
+
+        // ----手动展开上面的易读写法（省2个AABB、4个Vec3）----
+        AABB boundingBox = ClientEntityUtils.getBoundingBoxForCulling(gunProjectile);
+        double minX = boundingBox.minX - 0.5;
+        double minY = boundingBox.minY - 0.5;
+        double minZ = boundingBox.minZ - 0.5;
+        double maxX = boundingBox.maxX + 0.5;
+        double maxY = boundingBox.maxY + 0.5;
+        double maxZ = boundingBox.maxZ + 0.5;
+        if (Double.isNaN(minX) || Double.isNaN(minY) || Double.isNaN(minZ)
+                || Double.isNaN(maxX) || Double.isNaN(maxY) || Double.isNaN(maxZ)
+                || ((maxX - minX) + (maxY - minY) + (maxZ - minZ)) / 3.0 == 0.0) {
+            minX = gunProjectile.getX() - 2.0;
+            minY = gunProjectile.getY() - 2.0;
+            minZ = gunProjectile.getZ() - 2.0;
+            maxX = gunProjectile.getX() + 2.0;
+            maxY = gunProjectile.getY() + 2.0;
+            maxZ = gunProjectile.getZ() + 2.0;
+        }
+
+        Vec3 headPosition = gunProjectile.getPosition(partialTicks);
+        Vec3 deltaMovement = gunProjectile.getDeltaMovement();
+        double trailX = headPosition.x - gunProjectile.getX() - deltaMovement.x * TRACER_TRAIL_LENGTH_RATIO;
+        double trailY = headPosition.y - gunProjectile.getY() - deltaMovement.y * TRACER_TRAIL_LENGTH_RATIO;
+        double trailZ = headPosition.z - gunProjectile.getZ() - deltaMovement.z * TRACER_TRAIL_LENGTH_RATIO;
+        minX = Math.min(minX, minX + trailX);
+        minY = Math.min(minY, minY + trailY);
+        minZ = Math.min(minZ, minZ + trailZ);
+        maxX = Math.max(maxX, maxX + trailX);
+        maxY = Math.max(maxY, maxY + trailY);
+        maxZ = Math.max(maxZ, maxZ + trailZ);
+        return frustum.isVisible(new AABB(minX, minY, minZ, maxX, maxY, maxZ));
     }
 
     @ApiStatus.AvailableSince("1.21.4")
@@ -211,7 +266,7 @@ public class GunProjectileRenderer extends EntityRenderer<GunProjectile, GunProj
 
         poseStack.pushPose(); {
             float scale = 0.005f;
-            double trailLength = 0.85 * gunProjectile.getDeltaMovement().length();
+            double trailLength = TRACER_TRAIL_LENGTH_RATIO * gunProjectile.getDeltaMovement().length();
             double disToEye = bulletPosition.distanceTo(livingShooter.getEyePosition(partialTicks));
             trailLength = Math.min(trailLength, disToEye * 0.8);
 

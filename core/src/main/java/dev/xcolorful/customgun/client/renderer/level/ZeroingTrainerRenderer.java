@@ -105,9 +105,9 @@ public class ZeroingTrainerRenderer implements IEventHandler {
         final double centerY = isSphereZone ? eyePos.y() : zeroingZoneBottom;
         final double centerZ = eyePos.z();
         Color64 color = Color64._FF5500;
-        float r = (float) color.r / 256;
-        float g = (float) color.g / 256;
-        float b = (float) color.b / 256;
+        float r = (float) color.r / 255;
+        float g = (float) color.g / 255;
+        float b = (float) color.b / 255;
         float a = alphaProgress * maxAlpha;
         float dimX = smoothZeroing;
         float dimY = zeroingZoneHeight;

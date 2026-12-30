@@ -62,7 +62,7 @@ public final class ProneKey extends InputKey implements IEventHandler {
     @Override
     public void handleEvent(EventType eventType, IEvent event) {
         if (eventType == EventType.PREPARE_CLIENT_TICK_EVENT) {
-            onProneHoldingPreInput((IPrepareClientTickEvent) event);
+            onPrepareClientTick((IPrepareClientTickEvent) event);
         } else {
             onReceiveWrongEvent(eventType);
         }
@@ -98,21 +98,47 @@ public final class ProneKey extends InputKey implements IEventHandler {
     }
 
     /**
-     * 按住趴下模式:
-     * 1. 不在窗口焦点就取消趴姿
-     * 2. 按住但没在趴姿时, 切换到趴姿
+     * 上一tick是否按着蹲键，用于检测趴姿下新按下蹲键
+     */
+    private boolean lastShiftKeyDown = false;
+    /**
+     * 本tick是否按着蹲键
+     */
+    private boolean shiftKeyDown = false;
+
+    private void onPrepareClientTick(IPrepareClientTickEvent event) {
+        this.shiftKeyDown = ClientInputUtils.Key.shift(Minecraft.getInstance().player);
+        onProneHoldingPreInput(event);
+        this.lastShiftKeyDown = shiftKeyDown;
+    }
+
+    /**
+     * 判定优先级
+     * <ol>
+     *     <li>{@link KeyConfig#HOLD_TO_PRONE} 长按保持趴姿（焦点窗口+保持输入）</li>
+     *     <li>{@link KeyConfig#SNEAK_INTERRUPT_PRONE} 蹲键取消趴姿</li>
+     * </ol>
      */
     private void onProneHoldingPreInput(IPrepareClientTickEvent event) {
-        boolean holdToProne = KeyConfig.HOLD_TO_PRONE.get();
-        if  (!holdToProne) return;
-
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
 
         ILocalShooter localShooter = ILocalShooterGetter.fromLocalPlayer(player);
 
-        boolean isProne = ClientInputUtils.isGameplayFocused() // 在焦点
-                && this.keyMapping.get().isDown(); // 按住了趴键
+        boolean isProne = localShooter.cgc$isProne(); {
+            // 蹲键取消趴姿
+            if (isProne && KeyConfig.SNEAK_INTERRUPT_PRONE.get()) {
+                if (!this.lastShiftKeyDown && this.shiftKeyDown) {
+                    isProne = false;
+                }
+            }
+
+            // 长按保持趴姿，覆盖蹲键取消
+            if (KeyConfig.HOLD_TO_PRONE.get()) {
+                isProne = ClientInputUtils.isGameplayFocused() // 在焦点
+                        && this.keyMapping.get().isDown(); // 按住了趴键
+            }
+        }
         if (localShooter.cgc$isProne() != isProne) {
             localShooter.cgc$prone(isProne);
         }

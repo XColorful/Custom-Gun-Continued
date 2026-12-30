@@ -120,7 +120,7 @@ public class ModConfigTag {
     public static final String headShotAABB_path = "HeadShotAABB";
     public static final String[] headShotAABB_comment = new String[]{
             "The entity's head hitbox during the headshot",
-            "Format: minecraft:" + Herobrine.herobrine + " [-0.301, -0.231, -0.301, 0.301, 0.231, 0.301]"
+            "Format: minecraft:" + Herobrine.herobrine + " [-0.301, -0.271, -0.301, 0.301, 0.181, 0.301]"
     };
 
     public static final String hideEntityHitbox_path = "hideEntityHitbox";

@@ -1,7 +1,7 @@
 [English](#English)
 
 # 同步配置
-> wiki 版本：`26.12.43.2`.14
+> wiki 版本：`26.12.43.2`.15
 
 ## 交互键
 
@@ -38,7 +38,7 @@
 ## 杂项
 
 路径：`misc`
-- `HeadShotAABB`（字符串列表）：实体爆头判定碰撞箱。格式：`minecraft:herobrine [-0.301, -0.231, -0.301, 0.301, 0.231, 0.301]`。
+- `HeadShotAABB`（字符串列表）：实体爆头判定碰撞箱。格式：`minecraft:herobrine [-0.301, -0.271, -0.301, 0.301, 0.181, 0.301]`。
 - `HideEntityHitbox`（bool）：是否隐藏有碰撞箱历史的实体的碰撞箱
 - `AmmoBoxStackSize`（整数，≥1）：子弹盒可容纳的子弹最大堆叠数
 - `EnableProne`（bool）：是否允许玩家使用趴下功能
@@ -67,7 +67,7 @@
 ```
 
 # English
-> wiki version: `26.12.43.2`.14
+> wiki version: `26.12.43.2`.15
 
 ## Interact Key
 
@@ -104,7 +104,7 @@ Path: `base_multiplier`
 ## Misc
 
 Path: `misc`
-- `HeadShotAABB` (string list): The entity's head hitbox during the headshot. Format: `minecraft:herobrine  [-0.301, -0.231, -0.301, 0.301, 0.231, 0.301]`.
+- `HeadShotAABB` (string list): The entity's head hitbox during the headshot. Format: `minecraft:herobrine  [-0.301, -0.271, -0.301, 0.301, 0.181, 0.301]`.
 - `HideEntityHitbox` (bool): Whether to hide the collision box of entities with hitbox history
 - `AmmoBoxStackSize` (integer, ≥1): The maximum stack size of ammo that the ammo box can hold
 - `EnableProne` (bool): Whether players are allowed to use the prone feature

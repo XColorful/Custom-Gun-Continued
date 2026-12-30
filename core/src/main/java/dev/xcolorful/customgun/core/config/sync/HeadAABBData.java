@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 public class HeadAABBData {
     private static volatile Map<ResourceLocation, AABB> AABB_CHECK = new HashMap<>();
     /*
-    解析格式：minecraft:herobrine [-0.301, -0.231, -0.301, 0.301, 0.231, 0.301]
+    解析格式：minecraft:herobrine [-0.301, -0.271, -0.301, 0.301, 0.181, 0.301]
     生物ID + 碰撞箱
      */
     private static final Pattern REG = Pattern.compile("^([a-z0-9_.-]+:[a-z0-9/._-]+)\s*?\\[([-+]?[0-9]*\\.?[0-9]+),\s*?([-+]?[0-9]*\\.?[0-9]+),\s*?([-+]?[0-9]*\\.?[0-9]+),\s*?([-+]?[0-9]*\\.?[0-9]+),\s*?([-+]?[0-9]*\\.?[0-9]+),\s*?([-+]?[0-9]*\\.?[0-9]+),*?\s*?]");

@@ -19,10 +19,6 @@ public final class LivingShooterProne extends LivingShooterAspect {
     public static final Pose PRONE_POSE = Pose.SWIMMING;
 
     /**
-     * 是否处于趴下状态
-     */
-    private boolean isProne = false;
-    /**
      * 是否设置过forcedPose，防止覆盖别的模组的操作
      */
     private boolean hasSetForcedPose = false;
@@ -55,7 +51,7 @@ public final class LivingShooterProne extends LivingShooterAspect {
 
     public void tickProne() {
         // tick计数
-        if (this.isProne) this.keepProneTicks++;
+        if (this.shooterProperty.isProne) this.keepProneTicks++;
         else this.keepProneTicks = 0;
         if (this.livingShooter.onGround()) this.notOnGroundTicks = 0;
         else this.notOnGroundTicks++;
@@ -68,13 +64,13 @@ public final class LivingShooterProne extends LivingShooterAspect {
                 // 禁止趴姿的状态
                 || _shouldForceDisableProne()
                 // 当前isProne，但是pose不对 -> 需更正状态 (用于双端同步)
-                || (this.isProne && (this.livingShooter instanceof Player player) && player.getForcedPose() != PRONE_POSE)
+                || (this.shooterProperty.isProne && (this.livingShooter instanceof Player player) && player.getForcedPose() != PRONE_POSE)
         ) {
             this._setPronePose(false);
             return;
         }
 
-        this._setPronePose(this.isProne);
+        this._setPronePose(this.shooterProperty.isProne);
     }
 
     @ApiStatus.Internal
@@ -136,7 +132,7 @@ public final class LivingShooterProne extends LivingShooterAspect {
     }
 
     private void _setPronePose(boolean isProne) {
-        this.isProne = isProne;
+        this.shooterProperty.isProne = isProne;
         if (isProne) {
             if (this.livingShooter instanceof Player player) {
                 player.setForcedPose(PRONE_POSE);

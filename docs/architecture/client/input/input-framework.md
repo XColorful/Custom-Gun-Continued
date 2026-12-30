@@ -9,10 +9,11 @@ flowchart RL
 				IInputKeyManager
 			end
 			
-			IInteractKey & IRefitKey & IAimKey & IInspectKey & IMeleeKey & IProneKey & IReloadKey & IShootKey & ISwitchFireModeKey & IZoomKey <--> IInputKeyManager
+			IInteractKey & IRefitKey & IAimKey & IBoltKey & IInspectKey & IMeleeKey & IProneKey & IReloadKey & IShootKey & ISwitchFireModeKey & IZoomKey <--> IInputKeyManager
 			IInteractKey@{ shape: f-circ }
 			IRefitKey@{ shape: f-circ }
 			IAimKey@{ shape: f-circ }
+			IBoltKey@{ shape: f-circ }
 			IInspectKey@{ shape: f-circ }
 			IMeleeKey@{ shape: f-circ }
 			IProneKey@{ shape: f-circ }
@@ -27,6 +28,7 @@ flowchart RL
 		InteractKey ==> IInteractKey@{ shape: f-circ }
 		RefitKey ==> IRefitKey@{ shape: f-circ }
 		AimKey ==> IAimKey@{ shape: f-circ }
+		BoltKey ==> IBoltKey@{ shape: f-circ }
 		InspectKey ==> IInspectKey@{ shape: f-circ }
 		MeleeKey ==> IMeleeKey@{ shape: f-circ }
 		ProneKey ==> IProneKey@{ shape: f-circ }
@@ -42,6 +44,7 @@ flowchart RL
 		end
 		subgraph Shooter
 			AimKey
+			BoltKey
 			InspectKey
 			MeleeKey
 			ProneKey
@@ -56,6 +59,7 @@ flowchart RL
 		InputKey -.-> InteractKey@{ shape: lean-l }
 		InputKey -.-> RefitKey@{ shape: lean-l }
 		InputKey -.-> AimKey@{ shape: lean-l }
+		InputKey -.-> BoltKey@{ shape: lean-l }
 		InputKey -.-> InspectKey@{ shape: lean-l }
 		InputKey -.-> MeleeKey@{ shape: lean-l }
 		InputKey -.-> ProneKey@{ shape: lean-l }

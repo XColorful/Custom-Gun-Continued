@@ -15,7 +15,10 @@ public class ClientModConfigTag {
     public static final String revertAimPerspective_comment = "Whether to revert the perspective upon canceling aim";
 
     public static final String holdToProne_path = "HoldToProne"; public static final String holdToProne_path_OLD1 = "HoldToCrawl";
-    public static final String holdToProne_comment = "True if you want to hold the prone button to prone";
+    public static final String holdToProne_comment = "Whether to hold the prone key to remain prone";
+
+    public static final String sneakInterruptProne_path = "SneakInterruptProne";
+    public static final String sneakInterruptProne_comment = "Whether crouching is allowed while prone";
 
     public static final String holdShootPreventBolt_path = "HoldShootPreventBolt";
     public static final String holdShootPreventBolt_comment = "Whether to prevent auto-bolting while holding down the shoot key";

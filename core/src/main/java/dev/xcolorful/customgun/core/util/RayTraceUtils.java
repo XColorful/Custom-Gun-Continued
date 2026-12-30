@@ -3,6 +3,8 @@ package dev.xcolorful.customgun.core.util;
 import dev.xcolorful.customgun.core.api.entity.hitbox.TracedHitbox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -15,8 +17,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -192,8 +197,27 @@ public class RayTraceUtils {
 
             // 获取扫描范围内满足过滤条件的所有候选实体
             List<Entity> entities = level.getEntities(contextEntity, searchBox, targetPredicate);
+            List<Entity> candidates = new ArrayList<>(entities);
+            Set<Entity> candidateSet = Collections.newSetFromMap(new IdentityHashMap<>());
+            candidateSet.addAll(entities);
 
-            for (Entity entity : entities) {
+            /*
+            延迟补偿会把玩家碰撞箱回退到历史位置
+            当前位置可能不在扫描范围内，比如移速过快
+            对玩家进行补查（ServerPlayer 由 ServerPlayerMixin 实现碰撞箱史）
+             */
+            if (level instanceof ServerLevel serverLevel) {
+                for (ServerPlayer player : serverLevel.players()) {
+                    if (player == contextEntity) continue;
+                    if (!targetPredicate.test(player)) continue;
+
+                    if (candidateSet.add(player)) {
+                        candidates.add(player);
+                    }
+                }
+            }
+
+            for (Entity entity : candidates) {
                 // 计算射线与当前实体包围盒的精确交点
                 TracedHitbox tracedHitbox = EntityUtils.Hitbox.trace(entity, owner);
                 Optional<Vec3> clipResult = tracedHitbox.box().clip(startPos, endPos);

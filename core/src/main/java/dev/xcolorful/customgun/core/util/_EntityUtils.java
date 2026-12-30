@@ -36,7 +36,7 @@ public class _EntityUtils {
                 endVec,
                 1.0,
                 ProjectilePhysicsManager.PROJECTILE_TARGET_ENTITY_FILTER,
-                (entity, hitPos) -> {
+                (entity, hitPos, tracedHitbox) -> {
                     var factory = ProjectilePhysicsManager.INSTANCE.createWithFilter(entity, hitPos, false, bulletEntity);
                     if (factory == null) {
                         return null;

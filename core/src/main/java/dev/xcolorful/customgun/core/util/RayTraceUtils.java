@@ -1,5 +1,6 @@
 package dev.xcolorful.customgun.core.util;
 
+import dev.xcolorful.customgun.core.api.entity.hitbox.TracedHitbox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -156,6 +157,17 @@ public class RayTraceUtils {
 
     public static class EntityTrace {
 
+        @FunctionalInterface
+        public interface HitFactory<T> {
+            /**
+             * @param entity 被命中的实体
+             * @param hitPos 命中点绝对坐标
+             * @param tracedHitbox 延迟补偿后的碰撞箱信息，用于命中后的判定
+             * @return 命中结果，返回 null 则过滤掉当前命中
+             */
+            @Nullable T create(Entity entity, Vec3 hitPos, TracedHitbox tracedHitbox);
+        }
+
         /**
          * 广义的、解耦的带实体过滤功能射线检测
          * @param contextEntity 当前探测的基准实体（用于获取 Level）
@@ -164,7 +176,7 @@ public class RayTraceUtils {
          * @param endPos 射线终点
          * @param searchBox 实体扫描范围
          * @param targetPredicate 实体过滤器
-         * @param hitFactory 命中结果包装工厂 (entity, hitPos) -> T
+         * @param hitFactory 命中结果包装工厂 (entity, hitPos, tracedHitbox) -> T
          */
         public static <T> List<T> rayTraceEntities(
                 Entity contextEntity,
@@ -173,7 +185,7 @@ public class RayTraceUtils {
                 Vec3 endPos,
                 AABB searchBox,
                 Predicate<Entity> targetPredicate,
-                BiFunction<Entity, Vec3, T> hitFactory
+                HitFactory<T> hitFactory
         ) {
             List<T> hitResults = new ArrayList<>();
             Level level = contextEntity.level();
@@ -183,10 +195,11 @@ public class RayTraceUtils {
 
             for (Entity entity : entities) {
                 // 计算射线与当前实体包围盒的精确交点
-                Optional<Vec3> clipResult = EntityUtils.Hitbox.getTracedHitbox(entity, owner).clip(startPos, endPos);
+                TracedHitbox tracedHitbox = EntityUtils.Hitbox.trace(entity, owner);
+                Optional<Vec3> clipResult = tracedHitbox.box().clip(startPos, endPos);
                 if (clipResult.isPresent()) {
                     // 将命中结果包装为调用方指定类型
-                    T result = hitFactory.apply(entity, clipResult.get());
+                    T result = hitFactory.create(entity, clipResult.get(), tracedHitbox);
                     // 允许包装工厂返回 null 过滤当前命中结果
                     if (result != null) {
                         hitResults.add(result);
@@ -222,7 +235,7 @@ public class RayTraceUtils {
          * @param endPos 射线终点
          * @param inflateRadius 轴向上的额外扩充半径
          * @param targetPredicate 实体过滤器
-         * @param hitFactory 命中结果包装工厂 (entity, hitPos) -> T
+         * @param hitFactory 命中结果包装工厂 (entity, hitPos, tracedHitbox) -> T
          */
         public static <T> List<T> rayTraceEntities(
                 Entity contextEntity,
@@ -231,7 +244,7 @@ public class RayTraceUtils {
                 Vec3 endPos,
                 double inflateRadius,
                 Predicate<Entity> targetPredicate,
-                BiFunction<Entity, Vec3, T> hitFactory
+                HitFactory<T> hitFactory
         ) {
             AABB searchBox = createTraceBox(contextEntity, startPos, endPos, inflateRadius);
             return rayTraceEntities(contextEntity, owner, startPos, endPos, searchBox, targetPredicate, hitFactory);

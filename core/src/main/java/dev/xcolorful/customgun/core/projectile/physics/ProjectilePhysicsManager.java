@@ -134,7 +134,7 @@ public class ProjectilePhysicsManager implements IProjectilePhysicsManager {
                 tickContext.endPos,
                 1.0,
                 PROJECTILE_TARGET_ENTITY_FILTER,
-                (entity, hitPos) -> {
+                (entity, hitPos, tracedHitbox) -> {
                     boolean headshot = IBulletVictimEntity.isHeadshot(entity, hitPos);
                     return this.createWithFilter(entity, hitPos, headshot, gunProjectile);
                 }

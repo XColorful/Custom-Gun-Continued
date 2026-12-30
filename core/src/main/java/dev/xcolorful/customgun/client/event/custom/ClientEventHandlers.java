@@ -8,7 +8,7 @@ import dev.xcolorful.customgun.client.entity.shooter.player._LocalPerspectiveHan
 import dev.xcolorful.customgun.client.renderer.item.gun.GunCameraHelper;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunRendererAddon;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon;
-import dev.xcolorful.customgun.client.renderer.level.ZeroingTrainerRenderer;
+import dev.xcolorful.customgun.client.renderer.trainer.ZeroingTrainerRenderer;
 import dev.xcolorful.customgun.client.renderer.shooter.FirstPersonRender;
 import dev.xcolorful.customgun.client.renderer.victim.GunHurtBobTweak;
 import dev.xcolorful.customgun.client.resource._AllAssetsManager;

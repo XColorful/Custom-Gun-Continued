@@ -1,5 +1,6 @@
 package dev.xcolorful.customgun.core.util;
 
+import dev.xcolorful.customgun.core.api.entity.IBulletVictimEntity;
 import dev.xcolorful.customgun.core.api.projectile.physics.IProjectilePhysicsRuntime;
 import dev.xcolorful.customgun.core.projectile.physics.ProjectilePhysicsManager;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -40,7 +41,7 @@ public class _EntityUtils {
                     if (factory == null) {
                         return null;
                     }
-                    boolean headshot = ProjectilePhysicsManager.INSTANCE.checkHeadshot(entity, hitPos);
+                    boolean headshot = IBulletVictimEntity.isHeadshot(entity, hitPos);
                     return new IProjectilePhysicsRuntime.EntityHitResult(entity, hitPos, headshot);
                 }
         );

@@ -4,11 +4,9 @@ import dev.xcolorful.customgun.client.animation.statemachine.GunAnimStateContext
 import dev.xcolorful.customgun.client.animation.statemachine.LuaAnimStateMachine;
 import dev.xcolorful.customgun.client.api.animation.statemachine.GunAnimationState;
 import dev.xcolorful.customgun.client.api.entity.LocalShooterProperty;
-import dev.xcolorful.customgun.client.api.input.IKeyMapping;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.api.sound.gun.GunSoundType;
-import dev.xcolorful.customgun.client.config.KeyConfig;
-import dev.xcolorful.customgun.client.input.shooter.ShootKey;
+import dev.xcolorful.customgun.client.input.shooter.BoltKey;
 import dev.xcolorful.customgun.client.resource.instance.assets.GunDisplayInstance;
 import dev.xcolorful.customgun.client.sound.SoundPlayManager;
 import dev.xcolorful.customgun.core.api.entity.ILivingShooter;
@@ -16,7 +14,6 @@ import dev.xcolorful.customgun.core.api.entity.shooter.ILivingShooterGetter;
 import dev.xcolorful.customgun.core.api.entity.shooter.ISynGunState;
 import dev.xcolorful.customgun.core.api.item.IGun;
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
-import dev.xcolorful.customgun.core.developer.PlannedRefactor;
 import dev.xcolorful.customgun.core.entity.shooter.LivingShooterBolt;
 import dev.xcolorful.customgun.core.network.message.shooter.C2SMessageShooterBolt;
 import dev.xcolorful.customgun.core.util.SendUtils;
@@ -73,20 +70,14 @@ public final class LocalShooterBolt extends LocalShooterAspect {
     }
 
     /**
-     * // TODO 加一个手动拉栓的按键
-     * 能拉栓的时候自动拉栓
-     * 避免多加一个按键 或者 嵌入到shoot的逻辑里
+     * 自动拉栓已移至 {@link dev.xcolorful.customgun.client.input.shooter.BoltKey}
      */
-    public void tickAutoBolt() {
+    public void tickBolt() {
         ItemStack gunItem = this.localShooter.getMainHandItem();
         @Nullable IGun iGun = IGunGetter.fromItemStack(gunItem);
         if (iGun == null) {
             this.localShooterProperty.isBolting = false;
             return;
-        }
-
-        if (this.canAutoBolt()) {
-            this.bolt();
         }
 
         if (this.localShooterProperty.isBolting) {
@@ -97,12 +88,8 @@ public final class LocalShooterBolt extends LocalShooterAspect {
         }
     }
 
+    @Deprecated(forRemoval = true)
     public boolean canAutoBolt() {
-        if (KeyConfig.HOLD_SHOOT_PREVENT_BOLT.get()) {
-            IKeyMapping keyMapping = ShootKey.get().getKeyMapping();
-            if (keyMapping.get().isDown()) return false;
-        }
-
-        return true;
+        return BoltKey.get().canAutoBolt(this.localShooter);
     }
 }

@@ -52,6 +52,9 @@ public final class LivingShooterSprint extends LivingShooterAspect {
                 ReloadState.StateType reloadStateType = iLivingShooter.cgc$getShooterProperty().reloadStateType;
                 if (reloadStateType.isReloading() && !reloadStateType.isReloadFinishing()) return true;
             }
+
+            // 趴姿
+            if (iLivingShooter.cgc$getShooterProperty().isProne) return true;
         }
 
         return false;

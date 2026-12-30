@@ -49,6 +49,9 @@ public final class LocalShooterSprint extends LocalShooterAspect {
                 ReloadState.StateType reloadStateType = iLivingShooter.cgc$getSynReloadState().getStateType();
                 if (reloadStateType.isReloading() && !reloadStateType.isReloadFinishing()) return true;
             }
+
+            // 趴姿
+            if (iLocalShooter.cgc$isProne()) return true;
         }
 
         if (forceDisableSprint && !SyncConfig.ENABLE_SPRINT_WHILE_SHOOTING.get()) return true;

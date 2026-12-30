@@ -8,7 +8,6 @@ import dev.xcolorful.customgun.core.api.item.IGun;
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
 import dev.xcolorful.customgun.core.api.resource.ResourceApi;
 import dev.xcolorful.customgun.core.config.SyncConfig;
-import dev.xcolorful.customgun.core.developer.PlannedRefactor;
 import dev.xcolorful.customgun.core.resource.data.data.GunData;
 import dev.xcolorful.customgun.core.resource.instance.data.GunIndexInstance;
 import dev.xcolorful.customgun.core.util.Mth;
@@ -38,8 +37,22 @@ public final class LivingShooterSprint extends LivingShooterAspect {
         return isSprint;
     }
     @ApiStatus.Internal
-    public boolean _shouldForceDisableSprint(ILivingShooter iLivingShooter, boolean isSprint) {
-        if (isIllegalSprintState(iLivingShooter)) return true;
+    public boolean _shouldForceDisableSprint(ILivingShooter iLivingShooter,
+                                             boolean isSprint) {
+        if (isIllegalSprintState(iLivingShooter, this.livingShooter)) return true;
+
+        {
+            // 瞄准
+            if (!SyncConfig.ENABLE_SPRINT_WHILE_AIMING.get() && iLivingShooter.cgc$getShooterProperty().isAiming) {
+                return true;
+            }
+
+            // 装弹
+            if (!SyncConfig.ENABLE_SPRINT_WHILE_RELOADING.get()) {
+                ReloadState.StateType reloadStateType = iLivingShooter.cgc$getShooterProperty().reloadStateType;
+                if (reloadStateType.isReloading() && !reloadStateType.isReloadFinishing()) return true;
+            }
+        }
 
         return false;
     }
@@ -48,16 +61,8 @@ public final class LivingShooterSprint extends LivingShooterAspect {
      * @return 是否不可能(是否禁止)处于冲刺状态
      */
     @ApiStatus.Internal
-    public static boolean isIllegalSprintState(ILivingShooter iLivingShooter) {
-        if (!SyncConfig.ENABLE_SPRINT_WHILE_AIMING.get()) {
-            if (iLivingShooter.cgc$getSynIsAiming()) return true;
-        }
-
-        if (!SyncConfig.ENABLE_SPRINT_WHILE_RELOADING.get()) {
-            ReloadState.StateType reloadStateType = iLivingShooter.cgc$getSynReloadState().getStateType();
-            if (reloadStateType.isReloading() && !reloadStateType.isReloadFinishing()) return true;
-        }
-
+    public static boolean isIllegalSprintState(ILivingShooter iLivingShooter, LivingEntity livingShooter) {
+        // 目前没有双端共享的通用判定
         return false;
     }
 

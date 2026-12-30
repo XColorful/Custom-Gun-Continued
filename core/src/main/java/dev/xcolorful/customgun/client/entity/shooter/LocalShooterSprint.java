@@ -1,7 +1,10 @@
 package dev.xcolorful.customgun.client.entity.shooter;
 
+import dev.xcolorful.customgun.client.api.entity.ILocalShooter;
 import dev.xcolorful.customgun.client.api.entity.LocalShooterProperty;
+import dev.xcolorful.customgun.client.api.entity.shooter.ILocalShooterGetter;
 import dev.xcolorful.customgun.core.api.entity.ILivingShooter;
+import dev.xcolorful.customgun.core.api.entity.ReloadState;
 import dev.xcolorful.customgun.core.api.entity.shooter.ILivingShooterGetter;
 import dev.xcolorful.customgun.core.config.SyncConfig;
 import dev.xcolorful.customgun.core.entity.shooter.LivingShooterSprint;
@@ -20,9 +23,10 @@ public final class LocalShooterSprint extends LocalShooterAspect {
 
     public boolean onSprint(boolean isSprint) {
         ILivingShooter iLivingShooter = ILivingShooterGetter.cgc$fromLivingEntity(this.localShooter);
+        ILocalShooter iLocalShooter = ILocalShooterGetter.fromLocalPlayer(this.localShooter);
         if ( // 2.2 检查状态
-            // 禁止疾跑的状态
-                _shouldForceDisableSprint(iLivingShooter, isSprint)
+                // 禁止疾跑的状态
+                _shouldForceDisableSprint(iLivingShooter, iLocalShooter, isSprint)
         ) return false;
 
         return isSprint;
@@ -30,8 +34,22 @@ public final class LocalShooterSprint extends LocalShooterAspect {
     /**
      * 对应{@link LivingShooterSprint#_shouldForceDisableSprint}
      */
-    private boolean _shouldForceDisableSprint(ILivingShooter iLivingShooter, boolean isSprint) {
-        if (LivingShooterSprint.isIllegalSprintState(iLivingShooter)) return true;
+    private boolean _shouldForceDisableSprint(ILivingShooter iLivingShooter, ILocalShooter iLocalShooter,
+                                              boolean isSprint) {
+        if (LivingShooterSprint.isIllegalSprintState(iLivingShooter, this.localShooter)) return true;
+
+        {
+            // 瞄准
+            if (!SyncConfig.ENABLE_SPRINT_WHILE_AIMING.get() && iLocalShooter.cgc$isAim()) {
+                return true;
+            }
+
+            // 装弹
+            if (!SyncConfig.ENABLE_SPRINT_WHILE_RELOADING.get()) {
+                ReloadState.StateType reloadStateType = iLivingShooter.cgc$getSynReloadState().getStateType();
+                if (reloadStateType.isReloading() && !reloadStateType.isReloadFinishing()) return true;
+            }
+        }
 
         if (forceDisableSprint && !SyncConfig.ENABLE_SPRINT_WHILE_SHOOTING.get()) return true;
 

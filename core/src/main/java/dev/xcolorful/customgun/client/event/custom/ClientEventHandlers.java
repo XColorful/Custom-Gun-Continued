@@ -9,6 +9,7 @@ import dev.xcolorful.customgun.client.renderer.item.gun.GunCameraHelper;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunRendererAddon;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon;
 import dev.xcolorful.customgun.client.renderer.trainer.ZeroingTrainerRenderer;
+import dev.xcolorful.customgun.client.text.placeholder.attachment.LocalHitDistanceParser;
 import dev.xcolorful.customgun.client.renderer.shooter.FirstPersonRender;
 import dev.xcolorful.customgun.client.renderer.victim.GunHurtBobTweak;
 import dev.xcolorful.customgun.client.resource._AllAssetsManager;
@@ -39,6 +40,7 @@ public class ClientEventHandlers {
         CoreEventHandlers.register(customEventRegister, GunZeroingAddon.get(), EventType.CLIENT_TICK_EVENT, EventPriority.LOWEST, false);
         CoreEventHandlers.register(customEventRegister, GunZeroingAddon.get(), EventType.COMPUTE_CAMERA_ANGLES_EVENT, EventPriority.LOWEST, false);
         CoreEventHandlers.register(customEventRegister, ZeroingTrainerRenderer.get(), EventType.RENDER_TRANSLUCENT_EVENT, EventPriority.NORMAL, false);
+        CoreEventHandlers.register(customEventRegister, LocalHitDistanceParser.INSTANCE, EventType.CLIENT_TICK_EVENT, EventPriority.NORMAL, false);
 
         // ----custom event type----
         CoreEventHandlers.register(customEventRegister, _LocalMessageHandler.get(), CustomEventType.SWAP_ITEM_WITH_OFFHAND_EVENT, EventPriority.NORMAL, false);

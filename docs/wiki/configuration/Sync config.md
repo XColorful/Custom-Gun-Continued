@@ -48,6 +48,7 @@
 - `EnableSprintWhileShooting`（bool）：是否允许射击时冲刺
 - `EnableSprintWhileAiming`（bool）：是否允许瞄准时冲刺
 - `EnableSprintWhileReloading`（bool）：是否允许装弹时冲刺
+- `EnableRangefinder`（bool）：是否允许本地射击测距
 - `ServerShootNetworkCheck`（bool）：[调试] 是否在服务端执行射击时的网络校验
 - `ServerShootCooldownCheck`（bool）：[调试] 是否在服务端执行射击冷却校验
 ```toml
@@ -62,6 +63,7 @@
 	EnableSprintWhileShooting = true
 	EnableSprintWhileAiming = false
 	EnableSprintWhileReloading = false
+	EnableRangefinder = true
 	ServerShootNetworkCheck = true
 	ServerShootCooldownCheck = true
 ```
@@ -114,6 +116,7 @@ Path: `misc`
 - `EnableSprintWhileShooting` (bool): Whether to allow sprinting while shooting
 - `EnableSprintWhileAiming` (bool): Whether to allow sprinting while aiming
 - `EnableSprintWhileReloading` (bool): Whether to allow sprinting while reloading
+- `EnableRangefinder` (bool): Whether to allow local shooting distance measurement
 - `ServerShootNetworkCheck` (bool): [Debug] Do server-side network check while shooting
 - `ServerShootCooldownCheck` (bool): [Debug] Do server-side shoot cooldown check
 ```toml
@@ -128,6 +131,7 @@ Path: `misc`
 	EnableSprintWhileShooting = true
 	EnableSprintWhileAiming = false
 	EnableSprintWhileReloading = false
+	EnableRangefinder = true
 	ServerShootNetworkCheck = true
 	ServerShootCooldownCheck = true
 ```

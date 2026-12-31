@@ -34,6 +34,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -193,7 +194,8 @@ public class GunZeroingAddon implements IEventHandler {
     /**
      * 与服务端 {@code _DefaultGunFire} 的子弹速度计算保持一致
      */
-    private static float _getBulletSpeedPerTick(LocalPlayer player, _BulletData bulletData) {
+    @ApiStatus.Internal
+    public static float _getBulletSpeedPerTick(LocalPlayer player, _BulletData bulletData) {
         @Nullable ShooterGunModifierCache shooterGunModifierCache = ILivingShooterGetter.cgc$fromLivingEntity(player).cgc$getGunModifierCache();
         @Nullable Float modifiedSpeed = shooterGunModifierCache != null
                 ? IBulletSpeedModifier.getValue(shooterGunModifierCache, AttachmentModifierType.BULLET_SPEED)

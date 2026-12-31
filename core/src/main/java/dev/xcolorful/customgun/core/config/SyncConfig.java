@@ -50,7 +50,7 @@ public class SyncConfig {
         builder.startBuild(ModConfigTag.baseMultiplier_path);
 
         builder.addComment(ModConfigTag.projectileSpeedMultiplier_comment);
-        PROJECTILE_SPEED_MULTIPLIER = builder.addConfig(ModConfigTag.baseMultiplier_path, 1.0, 0.01, 20.0);
+        PROJECTILE_SPEED_MULTIPLIER = builder.addConfig(ModConfigTag.projectileSpeedMultiplier_path, 1.0, 0.01, 20.0);
 
         builder.addComment(ModConfigTag.damageBaseMultiplier_comment);
         DAMAGE_BASE_MULTIPLIER = builder.addConfig(ModConfigTag.damageBaseMultiplier_path, 1.0, 0.0, Double.MAX_VALUE);
@@ -134,7 +134,7 @@ public class SyncConfig {
 
     // --------Cache--------
 
-    private static double projectileSpeedMultiplier;
+    private static double projectileSpeedMultiplier = 1.0;
     private static boolean hideEntityHitbox = false;
     private static double maxPronePitch = 25.0f;
     private static double minPronePitch = -20.0f;

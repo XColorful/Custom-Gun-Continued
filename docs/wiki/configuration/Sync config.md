@@ -1,7 +1,7 @@
 [English](#English)
 
 # 同步配置
-> wiki 版本：`26.12.43.2`.15
+> wiki 版本：`26.12.43.2`.16
 
 ## 交互键
 
@@ -69,7 +69,7 @@
 ```
 
 # English
-> wiki version: `26.12.43.2`.15
+> wiki version: `26.12.43.2`.16
 
 ## Interact Key
 

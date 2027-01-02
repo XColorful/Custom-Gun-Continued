@@ -4,9 +4,9 @@ import dev.xcolorful.customgun.core.api.entity.IEntityHitboxHistory;
 import dev.xcolorful.customgun.core.api.entity.ShootState;
 import dev.xcolorful.customgun.core.api.entity.hitbox.IEntityHitboxHistoryGetter;
 import dev.xcolorful.customgun.core.api.item.IAmmo;
+import dev.xcolorful.customgun.core.util.EntityUtils;
 import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -49,8 +49,7 @@ public interface IShooterState extends IShooterLatency {
      * <ul>
      *     碰撞箱历史插值:
      *     <li>取{@link IShooterLatency#cgc$getShooterLatencyMs()}延迟</li>
-     *     <li>取{@link IEntityHitboxHistory#cgc$getHistoryHitbox}碰撞箱历史</li>
-     *     <li>根据小数 tick 在前后两个历史碰撞箱的眼部高度中心点间进行插值</li>
+     *     <li>取{@link IEntityHitboxHistory#cgc$getHistorySnapshot(int)}碰撞箱快照，位置按小数 tick 插值，眼高取较新一帧</li>
      * </ul>
      */
     static @NotNull Vec3 getShooterEyePos(@Nullable LivingEntity livingShooter, boolean latencyLerp) {
@@ -65,33 +64,8 @@ public interface IShooterState extends IShooterLatency {
             if (entityHitboxHistory != null) {
                 // 查碰撞箱历史
                 IShooterLatency iLivingShooter = ILivingShooterGetter.cgc$fromLivingEntity(livingShooter);
-                int shooterLatencyMs = iLivingShooter.cgc$getShooterLatencyMs();
-
-                // 将毫秒延迟转换为游戏刻
-                double latencyTicks = shooterLatencyMs / 50.0; // 1tick 50ms
-                int tickBefore = (int) latencyTicks;
-                double partialTick = latencyTicks - tickBefore;
-
-                // 获取延迟前对应时刻及更早一刻的碰撞箱
-                @Nullable AABB current = entityHitboxHistory.cgc$getHistoryHitbox(tickBefore);
-                @Nullable AABB previous = entityHitboxHistory.cgc$getHistoryHitbox(tickBefore + 1);
-
-                if (current != null && previous != null) {
-                    // 以碰撞箱中心及眼部高度作为计算基准
-                    double currentX = (current.minX + current.maxX) / 2.0;
-                    double currentY = current.minY + livingShooter.getEyeHeight();
-                    double currentZ = (current.minZ + current.maxZ) / 2.0;
-
-                    double previousX = (previous.minX + previous.maxX) / 2.0;
-                    double previousY = previous.minY + livingShooter.getEyeHeight();
-                    double previousZ = (previous.minZ + previous.maxZ) / 2.0;
-
-                    // 在前后两个时刻的眼部位置间进行线性插值
-                    spawnPosX = Mth.lerp(partialTick, currentX, previousX);
-                    spawnPosY = Mth.lerp(partialTick, currentY, previousY);
-                    spawnPosZ = Mth.lerp(partialTick, currentZ, previousZ);
-                    return new Vec3(spawnPosX, spawnPosY, spawnPosZ);
-                }
+                @Nullable Vec3 historyEyePos = EntityUtils.Hitbox.getHistoryEyePos(entityHitboxHistory, iLivingShooter.cgc$getShooterLatencyMs());
+                if (historyEyePos != null) return historyEyePos;
             }
 
             // 回退到普通插值
@@ -101,10 +75,7 @@ public interface IShooterState extends IShooterLatency {
             return new Vec3(spawnPosX, spawnPosY, spawnPosZ);
         } else {
             // 不插值
-            spawnPosX = livingShooter.getX();
-            spawnPosY = livingShooter.getY() + livingShooter.getEyeHeight();
-            spawnPosZ = livingShooter.getZ();
-            return new Vec3(spawnPosX, spawnPosY, spawnPosZ);
+            return new Vec3(livingShooter.getX(), livingShooter.getY() + livingShooter.getEyeHeight(), livingShooter.getZ());
         }
     }
 }

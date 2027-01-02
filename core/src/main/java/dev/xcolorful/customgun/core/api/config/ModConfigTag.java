@@ -108,7 +108,7 @@ public class ModConfigTag {
     public static final String armorIgnoreBaseMultiplier_path = "ArmorIgnoreBaseMultiplier";
     public static final String armorIgnoreBaseMultiplier_comment = "All armor ignore damage number is multiplied by this factor";
 
-    public static final String headShotBaseMultiplier_path = "HeadShotBaseMultiplier";
+    public static final String headShotBaseMultiplier_path = "HeadshotBaseMultiplier";
     public static final String headShotBaseMultiplier_comment = "All head shot damage number is multiplied by this factor";
 
     public static final String weightSpeedMultiplier_path = "WeightSpeedMultiplier";
@@ -117,10 +117,10 @@ public class ModConfigTag {
     // misc
     public static final String misc_path = "misc";
 
-    public static final String headShotAABB_path = "HeadShotAABB";
+    public static final String headShotAABB_path = "HeadshotAABB";
     public static final String[] headShotAABB_comment = new String[]{
             "The entity's head hitbox during the headshot",
-            "Format: minecraft:" + Herobrine.herobrine + " [-0.225, 1.35, -0.225, 0.225, 1.8, 0.225]"
+            "Format: minecraft:" + Herobrine.herobrine + " [-0.301, -0.271, -0.301, 0.301, 0.181, 0.301]"
     };
 
     public static final String hideEntityHitbox_path = "hideEntityHitbox";
@@ -152,6 +152,12 @@ public class ModConfigTag {
 
     public static final String enableSprintWhileReloading_path = "EnableSprintWhileReloading";
     public static final String enableSprintWhileReloading_comment = "Whether to allow sprinting while reloading";
+
+    public static final String enableRangefinder_path = "EnableRangefinder";
+    public static final String enableRangefinder_comment = "Whether to allow local shooting distance measurement";
+
+    public static final String enableHeadshotTrainer_path = "EnableHeadshotTrainer";
+    public static final String enableHeadshotTrainer_comment = "Whether to allow the headshot trainer feature";
 
     public static final String enableTableFilter_path = "EnableDefaultGunSmithTableFilter";
     public static final String enableTableFilter_comment = "Enable the recipe limit of default gunsmith table or not";

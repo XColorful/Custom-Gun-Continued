@@ -71,6 +71,7 @@
 	- world：游戏内世界相关操作
 - Bullet Victim：受弹实体
 	- BulletVictimKnockback：击退处理
+	- [受弹与爆头判定](./entity/shooter/hit-detection/Home.md)：命中流程、延迟补偿、玩家姿势爆头盒
 - LivingShooterSyncHandler：同步射手生物数据
 
 ### 事件
@@ -312,6 +313,7 @@ Module division based on the `dev.xcolorful.customgun.core` top-level package
 	- world: In-game world related operations
 - Bullet Victim:
 	- BulletVictimKnockback: Knockback handling
+	- [Hit detection and headshot](./entity/shooter/hit-detection/Home.md): hit flow, latency compensation, player pose head hitboxes
 - LivingShooterSyncHandler: Sync Living Shooter data
 
 ### Event

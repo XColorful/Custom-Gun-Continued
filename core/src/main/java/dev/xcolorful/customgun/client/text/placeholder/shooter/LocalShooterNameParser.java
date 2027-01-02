@@ -11,8 +11,13 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 public class LocalShooterNameParser implements IPlaceholderParser {
-    public static final LocalShooterNameParser INSTANCE = new LocalShooterNameParser(LocalShooterNameParserTag.PLACEHOLDER_KEY);
-    public static final LocalShooterNameParser INSTANCE_OLD1 = new LocalShooterNameParser(LocalShooterNameParserTag.PLACEHOLDER_KEY_OLD1) {
+    public static final LocalShooterNameParser INSTANCE = new LocalShooterNameParser();
+    public static final IPlaceholderParser INSTANCE_OLD1 = new IPlaceholderParser() {
+        @Override
+        public String getPlaceholderKey() {
+            return LocalShooterNameParserTag.PLACEHOLDER_KEY_OLD1;
+        }
+
         @Override
         public @NotNull String parsePlaceholderKey(ItemStack gunItem) {
             LocalPlayer player = Minecraft.getInstance().player;
@@ -22,10 +27,7 @@ public class LocalShooterNameParser implements IPlaceholderParser {
         }
     };
 
-    private final String placeholderKey;
-
-    protected LocalShooterNameParser(String placeholderKey) {
-        this.placeholderKey = placeholderKey;
+    protected LocalShooterNameParser() {
     }
 
     public static void init() {
@@ -37,7 +39,7 @@ public class LocalShooterNameParser implements IPlaceholderParser {
 
     @Override
     public String getPlaceholderKey() {
-        return this.placeholderKey;
+        return LocalShooterNameParserTag.PLACEHOLDER_KEY;
     }
 
     @Override

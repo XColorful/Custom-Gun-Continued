@@ -7,6 +7,7 @@ import dev.xcolorful.customgun.core.api.item.attachment.AttachmentNBTAccessor;
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
 import dev.xcolorful.customgun.core.api.resource.ResourceApi;
 import dev.xcolorful.customgun.core.api.text.placeholder.IPlaceholderParser;
+import dev.xcolorful.customgun.core.api.text.placeholder.attachment.ZeroingParserTag;
 import dev.xcolorful.customgun.core.entity.shooter.LivingShooterZoom;
 import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
 import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
@@ -32,7 +33,7 @@ public class ZeroingParser implements IPlaceholderParser {
 
     @Override
     public String getPlaceholderKey() {
-        return "zeroing";
+        return ZeroingParserTag.PLACEHOLDER_KEY;
     }
 
     /**

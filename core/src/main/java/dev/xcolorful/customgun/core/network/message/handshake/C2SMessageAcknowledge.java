@@ -2,6 +2,7 @@ package dev.xcolorful.customgun.core.network.message.handshake;
 
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.core.api.network.message.IMessage;
+import dev.xcolorful.customgun.core.network.ConnectionDiag;
 import dev.xcolorful.customgun.core.network.LoginIndexHolder;
 import net.minecraft.network.FriendlyByteBuf;
 import org.slf4j.Marker;
@@ -25,6 +26,7 @@ public class C2SMessageAcknowledge extends LoginIndexHolder implements IMessage<
 
     @Override
     public void handle(Consumer<Runnable> handler, NetworkContext context) {
+        ConnectionDiag.info(context.connection(), "SERVER_HANDSHAKE_C2S_ACK_RECEIVED", "loginIndex=" + getLoginIndex());
         CustomGun.LOGGER.debug(ACKNOWLEDGE, "Received acknowledgement from client");
         context.setHandled();
     }

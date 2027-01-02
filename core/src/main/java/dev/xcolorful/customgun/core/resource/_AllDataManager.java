@@ -7,6 +7,7 @@ import dev.xcolorful.customgun.core.api.resource.INetworkCacheReloadListener;
 import dev.xcolorful.customgun.core.api.resource.ResourceApi;
 import dev.xcolorful.customgun.core.api.resource.data.DataFolderType;
 import dev.xcolorful.customgun.core.init.registry.ModRecipe;
+import dev.xcolorful.customgun.core.network.ConnectionDiag;
 import dev.xcolorful.customgun.core.network.message.resource.S2CMessageSyncDataPack;
 import dev.xcolorful.customgun.core.recipe.TableRecipe;
 import dev.xcolorful.customgun.core.recipe.TableResult;
@@ -197,10 +198,27 @@ public class _AllDataManager implements IEventHandler {
     }
 
     private static void onDatapackSyncEvent(IDatapackSyncEvent event) {
-        if (getCurrent() == null) return;
+        if (getCurrent() == null) {
+            CustomGun.LOGGER.warn(ConnectionDiag.PREFIX + " DATAPACK_SYNC_SKIPPED _AllDataManager.CURRENT == null");
+            return;
+        }
 
         S2CMessageSyncDataPack message = new S2CMessageSyncDataPack(getCurrent().getNetworkCache());
-        event.getRelevantPlayers().forEach(player -> SendUtils.sendMessageToPlayer(player, message));
+        event.getRelevantPlayers().forEach(player -> {
+            var netConn = player.connection != null ? player.connection.connection : null;
+            ConnectionDiag.attach(netConn, player.getGameProfile().getName());
+            long start = ConnectionDiag.mark(netConn, "SERVER_DATAPACK_SYNC_SEND",
+                    "player=" + player.getName().getString() + " uuid=" + player.getUUID() + " types=" + message.cache().size());
+            try {
+                SendUtils.sendMessageToPlayer(player, message);
+                ConnectionDiag.finish(netConn, "SERVER_DATAPACK_SYNC_SEND", start, "player=" + player.getName().getString());
+            } catch (Throwable t) {
+                ConnectionDiag.error(netConn, "SERVER_DATAPACK_SYNC_SEND_EXCEPTION", t);
+                if (t instanceof RuntimeException re) throw re;
+                if (t instanceof Error err) throw err;
+                throw new RuntimeException(t);
+            }
+        });
     }
 
     public static void onServerStopped(MinecraftServer server) {

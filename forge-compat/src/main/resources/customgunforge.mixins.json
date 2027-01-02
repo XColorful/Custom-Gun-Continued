@@ -7,7 +7,17 @@
     "CustomGunMixin",
     "EventRegisterMixin",
     "entity.GunProjectileMixin",
-    "item.AmmoItemMixin"
+    "item.AmmoItemMixin",
+    "network.ConfigSyncMixin",
+    "network.ConnectionMixin",
+    "network.HandshakeHandlerMixin",
+    "network.LoginWrapperMixin",
+    "network.NetworkInstanceMixin",
+    "network.NetworkRegistryMixin",
+    "network.PlayerListMixin",
+    "network.ServerGamePacketListenerImplDiagMixin",
+    "network.ServerHandshakePacketListenerImplMixin",
+    "network.ServerLoginPacketListenerImplMixin"
   ],
   "injectors": {
     "defaultRequire": 1

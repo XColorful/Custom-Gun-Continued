@@ -4,6 +4,7 @@ import dev.xcolorful.customgun.core.api.minecraft.IMcRegistry;
 import dev.xcolorful.customgun.core.api.network.INetworkAdapter;
 import dev.xcolorful.customgun.core.api.network.MessageDirection;
 import dev.xcolorful.customgun.core.api.network.message.IMessage;
+import dev.xcolorful.customgun.core.network.ConnectionDiag;
 import dev.xcolorful.customgun.core.network.LoginIndexHolder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -97,7 +98,9 @@ public class ForgeNetworkAdapter implements INetworkAdapter {
                             (replyMsg) -> HANDSHAKE_CHANNEL.reply(replyMsg, context),
                             () -> context.setPacketHandled(true)
                     );
+                    ConnectionDiag.info(netContext.connection(), "HANDSHAKE_ACK_CONSUMER_ENTER", "msg=" + messageInstance.getClass().getSimpleName() + " thread=" + Thread.currentThread().getName());
                     messageInstance.handle(context::enqueueWork, netContext);
+                    ConnectionDiag.info(netContext.connection(), "HANDSHAKE_ACK_CONSUMER_RETURN", "msg=" + messageInstance.getClass().getSimpleName() + " thread=" + Thread.currentThread().getName());
                 }))
                 .add();
     }
@@ -122,7 +125,9 @@ public class ForgeNetworkAdapter implements INetworkAdapter {
                             (replyMsg) -> HANDSHAKE_CHANNEL.reply(replyMsg, context),
                             () -> context.setPacketHandled(true)
                     );
+                    ConnectionDiag.info(netContext.connection(), "HANDSHAKE_MESSAGE_CONSUMER_ENTER", "msg=" + message.getClass().getSimpleName() + " thread=" + Thread.currentThread().getName());
                     message.handle(context::enqueueWork, netContext);
+                    ConnectionDiag.info(netContext.connection(), "HANDSHAKE_MESSAGE_CONSUMER_RETURN", "msg=" + message.getClass().getSimpleName() + " thread=" + Thread.currentThread().getName());
                 })
                 .markAsLoginPacket()
                 .add();
@@ -135,10 +140,31 @@ public class ForgeNetworkAdapter implements INetworkAdapter {
 
     @Override
     public void sendToPlayer(ServerPlayer player, IMessage<?> message) {
-        this.CHANNEL.send(
-                PacketDistributor.PLAYER.with(() -> player),
-                message
-        );
+        var connection = player.connection != null ? player.connection.connection : null;
+        boolean diag = isDiagMessage(message);
+        long start = diag ? ConnectionDiag.mark(connection, "SERVER_SEND_TO_PLAYER",
+                "msg=" + message.getClass().getSimpleName() + " player=" + player.getName().getString()
+                        + " connected=" + (connection != null && connection.isConnected())) : 0L;
+        try {
+            this.CHANNEL.send(
+                    PacketDistributor.PLAYER.with(() -> player),
+                    message
+            );
+        } catch (Throwable t) {
+            if (diag) ConnectionDiag.error(connection, "SERVER_SEND_TO_PLAYER_EXCEPTION", t);
+            if (t instanceof RuntimeException re) throw re;
+            if (t instanceof Error err) throw err;
+            throw new RuntimeException(t);
+        } finally {
+            if (diag) ConnectionDiag.finish(connection, "SERVER_SEND_TO_PLAYER", start, "msg=" + message.getClass().getSimpleName());
+        }
+    }
+
+    private static boolean isDiagMessage(IMessage<?> message) {
+        if (message == null) return false;
+        String name = message.getClass().getName();
+        return name.startsWith("dev.xcolorful.customgun.core.network.message.resource.")
+                || name.startsWith("dev.xcolorful.customgun.core.network.message.handshake.");
     }
 
     @Override

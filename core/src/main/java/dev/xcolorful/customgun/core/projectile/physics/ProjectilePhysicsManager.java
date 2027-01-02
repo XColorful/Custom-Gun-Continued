@@ -8,24 +8,26 @@
 package dev.xcolorful.customgun.core.projectile.physics;
 
 import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.core.api.entity.IBulletVictimEntity;
 import dev.xcolorful.customgun.core.api.entity.IGunProjectile;
 import dev.xcolorful.customgun.core.api.minecraft.IMcRegistry;
 import dev.xcolorful.customgun.core.api.projectile.physics.IProjectilePhysicsManager;
 import dev.xcolorful.customgun.core.api.projectile.process.IProjectileProcessRuntime;
 import dev.xcolorful.customgun.core.api.resource.data.tag.RaytraceType;
 import dev.xcolorful.customgun.core.config.AmmoConfig;
-import dev.xcolorful.customgun.core.config.sync.HeadAABBData;
 import dev.xcolorful.customgun.core.entity.projectile.GunProjectile;
-import dev.xcolorful.customgun.core.util.ClassUtils;
+import dev.xcolorful.customgun.core.util.EntityUtils;
 import dev.xcolorful.customgun.core.util.Mth;
 import dev.xcolorful.customgun.core.util.RayTraceUtils;
-import dev.xcolorful.customgun.core.util.EntityUtils;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -132,8 +134,8 @@ public class ProjectilePhysicsManager implements IProjectilePhysicsManager {
                 tickContext.endPos,
                 1.0,
                 PROJECTILE_TARGET_ENTITY_FILTER,
-                (entity, hitPos) -> {
-                    boolean headshot = this.checkHeadshot(entity, hitPos);
+                (entity, hitPos, tracedHitbox) -> {
+                    boolean headshot = IBulletVictimEntity.isHeadshot(entity, hitPos, tracedHitbox);
                     return this.createWithFilter(entity, hitPos, headshot, gunProjectile);
                 }
         );
@@ -403,28 +405,6 @@ public class ProjectilePhysicsManager implements IProjectilePhysicsManager {
     }
 
     /**
-     * 判定目标实体在指定碰撞点下是否达成爆头
-     * @param targetEntity 目标实体
-     * @param hitPos 碰撞点绝对坐标
-     * @return 是否爆头
-     */
-    public boolean checkHeadshot(Entity targetEntity, Vec3 hitPos) {
-        Vec3 hitBoxPos = hitPos.subtract(targetEntity.position());
-        var entityRl = mcRegistry.getEntityTypeRl(targetEntity.getType());
-
-        if (entityRl != null) {
-            AABB aabb = HeadAABBData.getHeadAABB(entityRl);
-            if (aabb != null) {
-                return aabb.contains(hitBoxPos);
-            }
-        }
-
-        // 没有配置的默认给一个眼部高度范围判定
-        float eyeHeight = targetEntity.getEyeHeight();
-        return (eyeHeight - 0.25) < hitBoxPos.y && hitBoxPos.y < (eyeHeight + 0.25);
-    }
-
-    /**
      * 对检测出的命中实体按照离射击起点的距离进行升序排序
      */
     public void sortHitResults(List<EntityHitResult> hitResults, Vec3 startPos) {
@@ -436,4 +416,8 @@ public class ProjectilePhysicsManager implements IProjectilePhysicsManager {
     // --------Deprecated--------
 
     @Deprecated public static Predicate<Entity> PROJECTILE_TARGET = PROJECTILE_TARGET_ENTITY_FILTER;
+
+    @Deprecated(forRemoval = true) public boolean checkHeadshot(Entity targetEntity, Vec3 hitPos) {
+        return IBulletVictimEntity.isHeadshot(targetEntity, hitPos, EntityUtils.Hitbox.trace(targetEntity, null));
+    }
 }

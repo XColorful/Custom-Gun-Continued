@@ -21,7 +21,7 @@ public interface IHeadshotMultiplierModifier<T extends ResourcePojo<T>> extends 
         float base = bulletSkill != null ? bulletSkill.getHeadshotMultiplier() : 0;
         _FireModeAdjustData fireModeAdjust = gunData.getFireModeAdjustData().get(iGun.getFireModeType(gunItem));
         if (fireModeAdjust != null) base += fireModeAdjust.getHeadshotMultiplier();
-        base *= SyncConfig.HEAD_SHOT_BASE_MULTIPLIER.get();
+        base *= SyncConfig.HEADSHOT_BASE_MULTIPLIER.get();
         return base;
     }
 

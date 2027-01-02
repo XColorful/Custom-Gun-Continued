@@ -1,4 +1,4 @@
-package dev.xcolorful.customgun.client.renderer.level;
+package dev.xcolorful.customgun.client.renderer.trainer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -9,6 +9,8 @@ import dev.xcolorful.customgun.client.api.event.ISubmitCustomGeometryEvent;
 import dev.xcolorful.customgun.client.config.TrainerConfig;
 import dev.xcolorful.customgun.client.init.registry.ClientRenderRegistry;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon;
+import dev.xcolorful.customgun.client.renderer.level.Shape2D;
+import dev.xcolorful.customgun.client.renderer.level.Shape3D;
 import dev.xcolorful.customgun.client.util.ClientRenderUtils;
 import dev.xcolorful.customgun.core.api.entity.shooter.ILivingShooterGetter;
 import dev.xcolorful.customgun.core.api.event.EventType;

@@ -4,19 +4,15 @@ import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.api.entity.shooter.ILocalShooterGetter;
 import dev.xcolorful.customgun.client.api.event.IClientTickEvent;
 import dev.xcolorful.customgun.client.api.event.IComputeCameraAnglesEvent;
-import dev.xcolorful.customgun.core.api.entity.shooter.ILivingShooterGetter;
-import dev.xcolorful.customgun.core.api.entity.shooter.modifier.ShooterGunModifierCache;
+import dev.xcolorful.customgun.core.projectile.physics.BallisticSimulation;
 import dev.xcolorful.customgun.core.api.event.*;
 import dev.xcolorful.customgun.core.api.event.projectile.ProjectileHitBlockEvent;
 import dev.xcolorful.customgun.core.api.event.shooter.ShooterSwitchAimEvent;
 import dev.xcolorful.customgun.core.api.item.IGun;
 import dev.xcolorful.customgun.core.api.item.attachment.AttachmentCategory;
 import dev.xcolorful.customgun.core.api.item.attachment.AttachmentNBTAccessor;
-import dev.xcolorful.customgun.core.api.item.attachment.modifier.AttachmentModifierType;
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
-import dev.xcolorful.customgun.core.api.item.gun.modifier.IBulletSpeedModifier;
 import dev.xcolorful.customgun.core.api.resource.ResourceApi;
-import dev.xcolorful.customgun.core.config.SyncConfig;
 import dev.xcolorful.customgun.core.projectile.physics.ProjectilePhysicsManager;
 import dev.xcolorful.customgun.core.resource.data.data.AttachmentData;
 import dev.xcolorful.customgun.core.resource.data.data.attachment._ScopeData;
@@ -166,7 +162,7 @@ public class GunZeroingAddon implements IEventHandler {
         if (gunIndexInstance == null) return;
         _BulletData bulletData = gunIndexInstance.getGunData().getBulletData();
 
-        float bulletSpeedPerTick = _getBulletSpeedPerTick(player, bulletData);
+        float bulletSpeedPerTick = BallisticSimulation._getBulletSpeedPerTick(player, bulletData);
         if (!(bulletSpeedPerTick > 0.0F)) return;
 
         // 实际发射朝向 = 玩家朝向，与服务端读到的发射方向一致；屏幕上看到的朝向将在此基础上偏转
@@ -188,19 +184,6 @@ public class GunZeroingAddon implements IEventHandler {
 
         event.setPitch(Math.clamp(event.getPitch() + deltaPitch * aimingProgress, -90.0F, 90.0F));
         event.setYaw(event.getYaw() + deltaYaw * aimingProgress);
-    }
-
-    /**
-     * 与服务端 {@code _DefaultGunFire} 的子弹速度计算保持一致
-     */
-    private static float _getBulletSpeedPerTick(LocalPlayer player, _BulletData bulletData) {
-        @Nullable ShooterGunModifierCache shooterGunModifierCache = ILivingShooterGetter.cgc$fromLivingEntity(player).cgc$getGunModifierCache();
-        @Nullable Float modifiedSpeed = shooterGunModifierCache != null
-                ? IBulletSpeedModifier.getValue(shooterGunModifierCache, AttachmentModifierType.BULLET_SPEED)
-                : null;
-        float speed = modifiedSpeed != null ? modifiedSpeed : bulletData.getBulletSpeed();
-        speed = (float) (speed * SyncConfig.getProjectileSpeedMultiplier());
-        return Math.clamp(speed / 20.0F, 0.0F, Float.MAX_VALUE);
     }
 
     public static class Notifier implements ICustomEventHandler {

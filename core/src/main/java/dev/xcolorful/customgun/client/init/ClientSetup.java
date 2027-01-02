@@ -10,6 +10,7 @@ import dev.xcolorful.customgun.client.gui.overlay.crosshair.DefaultCrosshair;
 import dev.xcolorful.customgun.client.gui.overlay.gunhud.DefaultGunHud;
 import dev.xcolorful.customgun.client.gui.overlay.shooteroperation.DefaultShooterOperation;
 import dev.xcolorful.customgun.client.init.registry.ClientRenderRegistry;
+import dev.xcolorful.customgun.client.text.placeholder.attachment.LocalHitDistanceParser;
 import dev.xcolorful.customgun.client.text.placeholder.attachment.LocalZeroingParser;
 import dev.xcolorful.customgun.client.text.placeholder.shooter.LocalShooterNameParser;
 
@@ -38,6 +39,7 @@ public class ClientSetup {
         FirstPersonCompat.init();
         ShoulderSurfingCompat.init();
         LocalZeroingParser.init();
+        LocalHitDistanceParser.init();
         LocalShooterNameParser.init();
         ItemPhysicCompat.init();
         ItemPhysicLiteCompat.init();

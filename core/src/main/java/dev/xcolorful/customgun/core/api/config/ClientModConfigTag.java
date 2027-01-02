@@ -158,6 +158,18 @@ public class ClientModConfigTag {
     public static final String zeroingZoneTransparency_path = "ZeroingZoneTransparency";
     public static final String zeroingZoneTransparency_comment = "Maximum opacity of the zeroing zone";
 
+    public static final String enableHeadshotHitbox_path = "EnableHeadshotHitbox";
+    public static final String enableHeadshotHitbox_comment = "Whether to enable headshot hitbox rendering";
+
+    public static final String enableAllHeadshotHitbox_path = "EnableAllHeadshotHitbox";
+    public static final String[] enableAllHeadshotHitbox_comment = new String[] {
+            "Whether to render headshot hitboxes for all entities; when disabled, only players are rendered",
+            "Without additional configuration, only players have headshot hitboxes by default; disabling is recommended"
+    };
+
+    public static final String headshotHitboxTransparency_path = "HeadshotHitboxTransparency";
+    public static final String headshotHitboxTransparency_comment = "Maximum opacity of the headshot hitbox";
+
     // ZoomConfig
     public static final String zoom_path = "zoom";
 

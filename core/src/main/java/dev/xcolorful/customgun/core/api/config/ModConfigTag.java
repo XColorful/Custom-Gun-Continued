@@ -156,6 +156,9 @@ public class ModConfigTag {
     public static final String enableRangefinder_path = "EnableRangefinder";
     public static final String enableRangefinder_comment = "Whether to allow local shooting distance measurement";
 
+    public static final String enableHeadshotTrainer_path = "EnableHeadshotTrainer";
+    public static final String enableHeadshotTrainer_comment = "Whether to allow the headshot trainer feature";
+
     public static final String enableTableFilter_path = "EnableDefaultGunSmithTableFilter";
     public static final String enableTableFilter_comment = "Enable the recipe limit of default gunsmith table or not";
 

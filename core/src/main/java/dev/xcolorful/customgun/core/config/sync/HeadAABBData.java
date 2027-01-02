@@ -14,14 +14,16 @@ import java.util.regex.Pattern;
 
 public class HeadAABBData {
     private static volatile Map<Identifier, AABB> AABB_CHECK = new HashMap<>();
-    // 解析格式：minecraft:herobrine [-0.225, 1.35, -0.225, 0.225, 1.8, 0.225]
-    // 生物ID + 碰撞箱
+    /*
+    解析格式：minecraft:herobrine [-0.301, -0.271, -0.301, 0.301, 0.181, 0.301]
+    生物ID + 碰撞箱
+     */
     private static final Pattern REG = Pattern.compile("^([a-z0-9_.-]+:[a-z0-9/._-]+)\s*?\\[([-+]?[0-9]*\\.?[0-9]+),\s*?([-+]?[0-9]*\\.?[0-9]+),\s*?([-+]?[0-9]*\\.?[0-9]+),\s*?([-+]?[0-9]*\\.?[0-9]+),\s*?([-+]?[0-9]*\\.?[0-9]+),\s*?([-+]?[0-9]*\\.?[0-9]+),*?\s*?]");
 
     public static void reloadHeadAABB() {
         // 先构建好再整体换引用：读方不会看到清空到一半的表
         Map<Identifier, AABB> rebuilt = new HashMap<>(); {
-            for (String entry : SyncConfig.HEAD_SHOT_AABB.get()) {
+            for (String entry : SyncConfig.HEADSHOT_AABB.get()) {
                 _parseEntry(rebuilt, entry);
             }
         }

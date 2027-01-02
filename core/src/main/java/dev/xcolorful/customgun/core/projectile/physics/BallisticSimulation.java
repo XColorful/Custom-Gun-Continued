@@ -1,13 +1,16 @@
-package dev.xcolorful.customgun.client.util;
+package dev.xcolorful.customgun.core.projectile.physics;
 
-import dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon;
 import dev.xcolorful.customgun.core.api.entity.shooter.ILivingShooterGetter;
-import dev.xcolorful.customgun.core.projectile.physics.ProjectilePhysicsManager;
+import dev.xcolorful.customgun.core.api.entity.shooter.modifier.ShooterGunModifierCache;
+import dev.xcolorful.customgun.core.api.item.attachment.modifier.AttachmentModifierType;
+import dev.xcolorful.customgun.core.api.item.gun.modifier.IBulletSpeedModifier;
+import dev.xcolorful.customgun.core.config.SyncConfig;
+import dev.xcolorful.customgun.core.gun.attack._DefaultGunFire;
 import dev.xcolorful.customgun.core.resource.data.data.gun._BulletData;
 import dev.xcolorful.customgun.core.util.Mth;
 import dev.xcolorful.customgun.core.util.RayTraceUtils;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -22,7 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 客户端本地弹道模拟
+ * 弹道模拟
  * <ul>
  *     <li>与服务端 {@link ProjectilePhysicsManager} 子弹初速度、重力、阻力保持一致，散布取 0，不模拟水中减速</li>
  *     <li>逐 tick 检测首个命中的方块或实体并停止</li>
@@ -31,20 +34,34 @@ import java.util.Optional;
  */
 @Deprecated(forRemoval = true)
 @ApiStatus.Internal
-public class ClientBallisticSimulation {
+public class BallisticSimulation {
     private static final int MAX_SIMULATION_TICKS = 20 * 30;
 
     public record SimulationResult(@Nullable Entity hitEntity, @NotNull Vec3 hitPos, double distance) {}
 
     private record EntityHit(Entity entity, Vec3 hitPos) {}
 
-    private ClientBallisticSimulation() {}
+    private BallisticSimulation() {}
+
+    /**
+     * 与 {@link _DefaultGunFire#_getGunFireContext} 的子弹速度计算保持一致
+     */
+    @ApiStatus.Internal
+    public static float _getBulletSpeedPerTick(LivingEntity livingShooter, _BulletData bulletData) {
+        @Nullable ShooterGunModifierCache shooterGunModifierCache = ILivingShooterGetter.cgc$fromLivingEntity(livingShooter).cgc$getGunModifierCache();
+        @Nullable Float modifiedSpeed = shooterGunModifierCache != null
+                ? IBulletSpeedModifier.getValue(shooterGunModifierCache, AttachmentModifierType.BULLET_SPEED)
+                : null;
+        float speed = modifiedSpeed != null ? modifiedSpeed : bulletData.getBulletSpeed();
+        speed = (float) (speed * SyncConfig.getProjectileSpeedMultiplier());
+        return Mth.clamp(speed / 20.0F, 0.0F, Float.MAX_VALUE);
+    }
 
     /**
      * @param maxDistance 命中点到发射起点的最大距离，超出视为未命中
      */
-    public static @Nullable SimulationResult simulate(LocalPlayer player, _BulletData bulletData, double maxDistance) {
-        float bulletSpeedPerTick = GunZeroingAddon._getBulletSpeedPerTick(player, bulletData);
+    public static @Nullable SimulationResult simulate(LivingEntity livingShooter, _BulletData bulletData, double maxDistance) {
+        float bulletSpeedPerTick = _getBulletSpeedPerTick(livingShooter, bulletData);
         if (!(bulletSpeedPerTick > 0.0F)) return null;
 
         float friction = bulletData.getFriction();
@@ -55,23 +72,23 @@ public class ClientBallisticSimulation {
         if (lifetimeTicks <= 0) return null;
         int maxTicks = Math.min(lifetimeTicks, MAX_SIMULATION_TICKS);
 
-        Vec3 origin = ILivingShooterGetter.cgc$fromLivingEntity(player).cgc$getShooterEyePos(player, true);
-        Vec3 shooterVelocity = player.getDeltaMovement();
+        Vec3 origin = ILivingShooterGetter.cgc$fromLivingEntity(livingShooter).cgc$getShooterEyePos(livingShooter, true);
+        Vec3 shooterVelocity = livingShooter.getDeltaMovement();
         Vec3 initialVelocity = new Vec3(0.0D, 0.0D, ProjectilePhysicsManager.SPREAD_FORWARD_DISTANCE)
-                .xRot(-(player.getXRot() * Mth.DEG_TO_RAD))
-                .yRot(-(player.getYRot() * Mth.DEG_TO_RAD))
+                .xRot(-(livingShooter.getXRot() * Mth.DEG_TO_RAD))
+                .yRot(-(livingShooter.getYRot() * Mth.DEG_TO_RAD))
                 .normalize()
                 .scale(bulletSpeedPerTick)
-                .add(shooterVelocity.x, player.onGround() ? 0.0D : shooterVelocity.y, shooterVelocity.z);
+                .add(shooterVelocity.x, livingShooter.onGround() ? 0.0D : shooterVelocity.y, shooterVelocity.z);
         if (!(initialVelocity.lengthSqr() > 1.0E-12D)) return null;
 
-        Level level = player.level();
+        Level level = livingShooter.level();
         Vec3 currentStartPos = origin;
         Vec3 velocity = initialVelocity;
         for (int tick = 0; tick < maxTicks; tick++) {
             Vec3 endPos = currentStartPos.add(velocity);
 
-            ClipContext clipContext = new ClipContext(currentStartPos, endPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player);
+            ClipContext clipContext = new ClipContext(currentStartPos, endPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, livingShooter);
             BlockHitResult blockHitResult = RayTraceUtils.BlockTrace.rayTraceBlocksWithFilter(
                     level,
                     currentStartPos,
@@ -83,7 +100,7 @@ public class ClientBallisticSimulation {
             boolean hitBlock = blockHitResult.getType() != HitResult.Type.MISS;
             Vec3 traceEndPos = hitBlock ? blockHitResult.getLocation() : endPos;
 
-            @Nullable EntityHit entityHit = findNearestEntityHit(player, level, currentStartPos, traceEndPos);
+            @Nullable EntityHit entityHit = findNearestEntityHit(livingShooter, level, currentStartPos, traceEndPos);
             if (entityHit != null) {
                 return toResult(entityHit.entity(), entityHit.hitPos(), origin, maxDistance);
             }
@@ -100,14 +117,14 @@ public class ClientBallisticSimulation {
         return null;
     }
 
-    private static @Nullable EntityHit findNearestEntityHit(LocalPlayer player, Level level, Vec3 startPos, Vec3 endPos) {
+    private static @Nullable EntityHit findNearestEntityHit(LivingEntity livingShooter, Level level, Vec3 startPos, Vec3 endPos) {
         AABB searchBox = new AABB(startPos, endPos).inflate(1.0D);
-        List<Entity> candidates = level.getEntities(player, searchBox, ProjectilePhysicsManager.PROJECTILE_TARGET_ENTITY_FILTER);
+        List<Entity> candidates = level.getEntities(livingShooter, searchBox, ProjectilePhysicsManager.PROJECTILE_TARGET_ENTITY_FILTER);
 
         @Nullable EntityHit nearest = null;
         double nearestDistanceSqr = Double.MAX_VALUE;
         for (Entity entity : candidates) {
-            if (entity.isPassengerOfSameVehicle(player) || entity.equals(player.getVehicle())) continue;
+            if (entity.isPassengerOfSameVehicle(livingShooter) || entity.equals(livingShooter.getVehicle())) continue;
 
             Optional<Vec3> clipResult = entity.getBoundingBox().clip(startPos, endPos);
             if (clipResult.isEmpty()) continue;

@@ -2,7 +2,7 @@ package dev.xcolorful.customgun.client.text.placeholder.attachment;
 
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.api.event.IClientTickEvent;
-import dev.xcolorful.customgun.client.util.ClientBallisticSimulation;
+import dev.xcolorful.customgun.core.projectile.physics.BallisticSimulation;
 import dev.xcolorful.customgun.core.api.event.EventType;
 import dev.xcolorful.customgun.core.api.event.IEvent;
 import dev.xcolorful.customgun.core.api.event.IEventHandler;
@@ -121,7 +121,7 @@ public class LocalHitDistanceParser implements IPlaceholderParser, IEventHandler
         if (gunIndexInstance == null) return 0;
         _BulletData bulletData = gunIndexInstance.getGunData().getBulletData();
 
-        @Nullable ClientBallisticSimulation.SimulationResult result = ClientBallisticSimulation.simulate(player, bulletData, maxDistance);
+        @Nullable BallisticSimulation.SimulationResult result = BallisticSimulation.simulate(player, bulletData, maxDistance);
         return result != null ? result.distance() : 0;
     }
 

@@ -1,5 +1,6 @@
 package dev.xcolorful.customgun.client.renderer.trainer;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.xcolorful.customgun.client.api.event.IClientTickEvent;
 import dev.xcolorful.customgun.client.api.event.IRenderLevelStageEvent;
@@ -22,7 +23,7 @@ import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -111,18 +112,18 @@ public class HeadshotTrainerRenderer implements IEventHandler {
 
     private void onAfterTranslucent(IRenderLevelStageEvent event) {
         // [1.20.1, 26.2)
-        this.renderHeadshots(event);
+//        this.renderHeadshots(event);
         // [26.2, )
-//        onReceiveWrongEvent(event.getType());
+        onReceiveWrongEvent(event.getType());
     }
     private void onSubmitCustomGeometry(ISubmitCustomGeometryEvent event) {
         // [1.20.1, 26.2)
-        onReceiveWrongEvent(event.getType());
+//        onReceiveWrongEvent(event.getType());
         // [26.2, )
-//        this.renderHeadshots(event);
+        this.renderHeadshots(event);
     }
 
-    private void renderHeadshots(IRenderLevelStageEvent event) { // [26.2, ) ISubmitCustomGeometryEvent event
+    private void renderHeadshots(ISubmitCustomGeometryEvent event) {
         if (this.headshotEntityIds.isEmpty()) return;
 
         Minecraft mc = Minecraft.getInstance();
@@ -139,12 +140,13 @@ public class HeadshotTrainerRenderer implements IEventHandler {
         float b = (float) color.b / 255;
         Vec3 cameraPos = event.getCamera_getPosition();
 
-        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
-        VertexConsumer currentConsumer = bufferSource.getBuffer(
+        SubmitNodeCollector collector = event.getSubmitNodeCollector();
+        PoseStack poseStack = event.getPoseStack();
+        collector.submitCustomGeometry(poseStack,
                 a < 0.999F
                         ? ClientRenderRegistry.CustomRenderType.SolidTranslucentColor
                         : ClientRenderRegistry.CustomRenderType.SolidOpaqueColor
-        ); {
+                , (pose, currentConsumer) -> {
 
             // 对光影没用，对原版云有用
             consumer = currentConsumer;
@@ -173,5 +175,6 @@ public class HeadshotTrainerRenderer implements IEventHandler {
                         (float) dimX, (float) dimY, (float) dimZ);
             }
         }
+        );
     }
 }

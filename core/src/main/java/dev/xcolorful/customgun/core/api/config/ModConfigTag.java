@@ -159,6 +159,9 @@ public class ModConfigTag {
     public static final String enableHeadshotTrainer_path = "EnableHeadshotTrainer";
     public static final String enableHeadshotTrainer_comment = "Whether to allow the headshot trainer feature";
 
+    public static final String enableAimTrajectory_path = "EnableAimTrajectory";
+    public static final String enableAimTrajectory_comment = "Whether to allow local aim trajectory rendering";
+
     public static final String enableTableFilter_path = "EnableDefaultGunSmithTableFilter";
     public static final String enableTableFilter_comment = "Enable the recipe limit of default gunsmith table or not";
 

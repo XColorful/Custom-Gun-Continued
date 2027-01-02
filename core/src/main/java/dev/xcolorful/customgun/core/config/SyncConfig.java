@@ -80,6 +80,7 @@ public class SyncConfig {
     public static IModConfigSpec<Boolean> ENABLE_SPRINT_WHILE_RELOADING;
     public static IModConfigSpec<Boolean> ENABLE_RANGEFINDER;
     public static IModConfigSpec<Boolean> ENABLE_HEADSHOT_TRAINER;
+    public static IModConfigSpec<Boolean> ENABLE_AIM_TRAJECTORY;
     public static IModConfigSpec<Boolean> SERVER_SHOOT_NETWORK_V;
     public static IModConfigSpec<Boolean> SERVER_SHOOT_COOLDOWN_V;
 
@@ -126,6 +127,9 @@ public class SyncConfig {
         builder.addComment(ModConfigTag.enableHeadshotTrainer_comment);
         ENABLE_HEADSHOT_TRAINER = builder.addConfig(ModConfigTag.enableHeadshotTrainer_path, true);
 
+        builder.addComment(ModConfigTag.enableAimTrajectory_comment);
+        ENABLE_AIM_TRAJECTORY = builder.addConfig(ModConfigTag.enableAimTrajectory_path, true);
+
         builder.addComment(ModConfigTag.enableTableFilter_comment);
         ENABLE_TABLE_FILTER = builder.addConfig(ModConfigTag.enableTableFilter_path, true);
 
@@ -147,6 +151,7 @@ public class SyncConfig {
     private static boolean enableSprintWhileReloading = false;
     private static boolean enableRangefinder = true;
     private static boolean enableHeadshotTrainer = true;
+    private static boolean enableAimTrajectory = true;
 
     public static void reloadClientConfigCache() {
         projectileSpeedMultiplier = PROJECTILE_SPEED_MULTIPLIER.get();
@@ -156,6 +161,7 @@ public class SyncConfig {
         enableSprintWhileReloading = ENABLE_SPRINT_WHILE_RELOADING.get();
         enableRangefinder = ENABLE_RANGEFINDER.get();
         enableHeadshotTrainer = ENABLE_HEADSHOT_TRAINER.get();
+        enableAimTrajectory = ENABLE_AIM_TRAJECTORY.get();
     }
 
     public static double getProjectileSpeedMultiplier() {
@@ -178,6 +184,9 @@ public class SyncConfig {
     }
     public static boolean getEnableHeadshotTrainer() {
         return enableHeadshotTrainer;
+    }
+    public static boolean getEnableAimTrajectory() {
+        return enableAimTrajectory;
     }
 
     // --------Deprecated--------

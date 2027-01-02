@@ -22,6 +22,8 @@ public class RenderConfig {
     public static IModConfigSpec<Boolean> APPEND_RESOURCE_LOCATION_IN_TOOLTIP;
 
     public static IModConfigSpec<Boolean> HIDE_SURROUNDING_GUN;
+    public static IModConfigSpec<Boolean> RENDER_AIM_TRAJECTORY;
+    public static IModConfigSpec<Boolean> ALWAYS_RENDER_AIM_TRAJECTORY;
     public static IModConfigSpec<Boolean> ENABLE_LASER_FADE_OUT;
     public static IModConfigSpec<Integer> BULLET_HOLE_PARTICLE_LIFE;
     public static IModConfigSpec<Double> BULLET_HOLE_PARTICLE_FADE_THRESHOLD;
@@ -75,6 +77,12 @@ public class RenderConfig {
 
         builder.addComment(ClientModConfigTag.hideSurroundingGun_comment);
         HIDE_SURROUNDING_GUN = builder.addConfig(ClientModConfigTag.hideSurroundingGun_path, true);
+
+        builder.addComment(ClientModConfigTag.renderAimTrajectory_comment);
+        RENDER_AIM_TRAJECTORY = builder.addConfig(ClientModConfigTag.renderAimTrajectory_path, true);
+
+        builder.addComment(ClientModConfigTag.alwaysRenderAimTrajectory_comment);
+        ALWAYS_RENDER_AIM_TRAJECTORY = builder.addConfig(ClientModConfigTag.alwaysRenderAimTrajectory_path, false);
 
         builder.addComment(ClientModConfigTag.enableLaserFadeOut_comment);
         ENABLE_LASER_FADE_OUT = builder.addConfig(ClientModConfigTag.enableLaserFadeOut_path, true);

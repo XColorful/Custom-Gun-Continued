@@ -1,7 +1,7 @@
 [English](#English)
 
 # 渲染配置
-> wiki 版本：`26.12.41.3`.19
+> wiki 版本：`26.12.43.2`.20
 
 路径：`render`
 - `GunLodRenderDistance`（整数）：远距离模型显示距离，设为0则始终显示
@@ -27,6 +27,8 @@
 - `GunDescriptionWidth`（int）：物品提示框中每行枪械描述的最大宽度
 - `AppendResourceLocationInTooltip`（bool）：是否在提示框枪包信息后附加显示资源位置
 - `HideSurroundingGun`（bool）：是否隐藏副手及快捷栏枪械
+- `RenderAimTrajectory`（bool）：是否在旁观模式渲染玩家瞄准弹道
+- `AlwaysRenderAimTrajectory`（bool）：是否在未按住“高亮玩家（旁观者）”按键时也渲染瞄准弹道
 - `EnableLaserFadeOut`（bool）：是否对激光应用淡出效果
 - `BulletHoleParticleLife`（整数）：弹孔粒子存在时间（tick）
 - `BulletHoleParticleFadeThreshold`（浮点，0.0~1.0）：弹孔粒子渲染淡出阈值
@@ -47,6 +49,8 @@
 	GunDescriptionWidth = 180
 	AppendResourceLocationInTooltip = true
 	HideSurroundingGun = true
+	RenderAimTrajectory = true
+	AlwaysRenderAimTrajectory = false
 	EnableLaserFadeOut = true
 	BulletHoleParticleLife = 400
 	BulletHoleParticleFadeThreshold = 0.98
@@ -54,7 +58,7 @@
 ```
 
 # English
-> wiki version: `26.12.41.3`.19
+> wiki version: `26.12.43.2`.20
 
 Path: `render`
 - `GunLodRenderDistance` (integer): How far to display the LOD model, 0 means always display
@@ -80,6 +84,8 @@ Path: `render`
 - `GunDescriptionWidth` (int): The maximum width of each line of the gun description in the item tooltip
 - `AppendResourceLocationInTooltip` (bool): Whether to append resource location after gunpack information in tooltips
 - `HideSurroundingGun` (bool): Whether to hide offhand and hotbar guns
+- `RenderAimTrajectory` (bool): Whether to render player aim trajectory in spectator mode
+- `AlwaysRenderAimTrajectory` (bool): Whether to also render aim trajectory when the "Highlight Players (Spectators)" key is not held
 - `EnableLaserFadeOut` (bool): Whether to apply fadeout effect on the laser beam
 - `BulletHoleParticleLife` (integer): The existence time of bullet hole particles, in ticks
 - `BulletHoleParticleFadeThreshold` (float, 0.0~1.0): The threshold for fading out when rendering bullet hole particles
@@ -100,6 +106,8 @@ Path: `render`
 	GunDescriptionWidth = 180
 	AppendResourceLocationInTooltip = true
 	HideSurroundingGun = true
+	RenderAimTrajectory = true
+	AlwaysRenderAimTrajectory = false
 	EnableLaserFadeOut = true
 	BulletHoleParticleLife = 400
 	BulletHoleParticleFadeThreshold = 0.98

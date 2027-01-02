@@ -1,7 +1,7 @@
 [English](#English)
 
 # 同步配置
-> wiki 版本：`26.12.43.2`.18
+> wiki 版本：`26.12.43.2`.19
 
 ## 交互键
 
@@ -50,6 +50,7 @@
 - `EnableSprintWhileReloading`（bool）：是否允许装弹时冲刺
 - `EnableRangefinder`（bool）：是否允许本地射击测距
 - `EnableHeadshotTrainer`（bool）：是否允许爆头训练
+- `EnableAimTrajectory`（bool）：是否允许本地渲染瞄准弹道
 - `ServerShootNetworkCheck`（bool）：[调试] 是否在服务端执行射击时的网络校验
 - `ServerShootCooldownCheck`（bool）：[调试] 是否在服务端执行射击冷却校验
 ```toml
@@ -66,12 +67,13 @@
 	EnableSprintWhileReloading = false
 	EnableRangefinder = true
 	EnableHeadshotTrainer = true
+	EnableAimTrajectory = true
 	ServerShootNetworkCheck = true
 	ServerShootCooldownCheck = true
 ```
 
 # English
-> wiki version: `26.12.43.2`.18
+> wiki version: `26.12.43.2`.19
 
 ## Interact Key
 
@@ -120,6 +122,7 @@ Path: `misc`
 - `EnableSprintWhileReloading` (bool): Whether to allow sprinting while reloading
 - `EnableRangefinder` (bool): Whether to allow local shooting distance measurement
 - `EnableHeadshotTrainer` (bool): Whether to allow the headshot trainer feature
+- `EnableAimTrajectory` (bool): Whether to allow local aim trajectory rendering
 - `ServerShootNetworkCheck` (bool): [Debug] Do server-side network check while shooting
 - `ServerShootCooldownCheck` (bool): [Debug] Do server-side shoot cooldown check
 ```toml
@@ -136,6 +139,7 @@ Path: `misc`
 	EnableSprintWhileReloading = false
 	EnableRangefinder = true
 	EnableHeadshotTrainer = true
+	EnableAimTrajectory = true
 	ServerShootNetworkCheck = true
 	ServerShootCooldownCheck = true
 ```

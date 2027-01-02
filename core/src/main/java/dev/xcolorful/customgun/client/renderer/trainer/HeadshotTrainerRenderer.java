@@ -14,6 +14,7 @@ import dev.xcolorful.customgun.core.api.entity.victim.IBulletVictimEntityGetter;
 import dev.xcolorful.customgun.core.api.event.EventType;
 import dev.xcolorful.customgun.core.api.event.IEvent;
 import dev.xcolorful.customgun.core.api.event.IEventHandler;
+import dev.xcolorful.customgun.core.api.item.IGun;
 import dev.xcolorful.customgun.core.api.item.gun.IGunGetter;
 import dev.xcolorful.customgun.core.api.minecraft.Color64;
 import dev.xcolorful.customgun.core.config.SyncConfig;
@@ -24,6 +25,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -92,7 +94,9 @@ public class HeadshotTrainerRenderer implements IEventHandler {
         if (player == null || mc.level == null) return;
 
         // 手持枪械检查
-        if (IGunGetter.fromItemStack(player.getMainHandItem()) == null) return;
+        ItemStack gunItem = player.getMainHandItem();
+        @Nullable IGun iGun = IGunGetter.fromItemStack(gunItem);
+        if (iGun == null) return;
 
         Iterable<? extends Entity> entities = TrainerConfig.ENABLE_ALL_HEADSHOT_HITBOX.get() ? mc.level.entitiesForRendering() : mc.level.players();
         for (Entity entity : entities) {

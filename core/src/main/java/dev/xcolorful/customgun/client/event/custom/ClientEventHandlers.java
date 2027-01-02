@@ -5,6 +5,7 @@ import dev.xcolorful.customgun.client.entity.shooter.player._LocalAnimHandler;
 import dev.xcolorful.customgun.client.entity.shooter.player._LocalHitHandler;
 import dev.xcolorful.customgun.client.entity.shooter.player._LocalMessageHandler;
 import dev.xcolorful.customgun.client.entity.shooter.player._LocalPerspectiveHandler;
+import dev.xcolorful.customgun.client.renderer.entity.AimTrajectoryRenderer;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunCameraHelper;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunRendererAddon;
 import dev.xcolorful.customgun.client.renderer.item.gun.GunZeroingAddon;
@@ -46,6 +47,10 @@ public class ClientEventHandlers {
         CoreEventHandlers.register(customEventRegister, LocalHitDistanceParser.INSTANCE, EventType.CLIENT_TICK_EVENT, EventPriority.NORMAL, false);
         CoreEventHandlers.register(customEventRegister, HeadshotTrainerRenderer.get(), EventType.CLIENT_TICK_EVENT, EventPriority.NORMAL, false);
         CoreEventHandlers.register(customEventRegister, HeadshotTrainerRenderer.get(),
+                EventType.RENDER_TRANSLUCENT_EVENT, // EventType.SUBMIT_CUSTOM_GEOMETRY_EVENT,
+                EventPriority.NORMAL, false);
+        CoreEventHandlers.register(customEventRegister, AimTrajectoryRenderer.get(), EventType.CLIENT_TICK_EVENT, EventPriority.NORMAL, false);
+        CoreEventHandlers.register(customEventRegister, AimTrajectoryRenderer.get(),
                 EventType.RENDER_TRANSLUCENT_EVENT, // EventType.SUBMIT_CUSTOM_GEOMETRY_EVENT,
                 EventPriority.NORMAL, false);
 

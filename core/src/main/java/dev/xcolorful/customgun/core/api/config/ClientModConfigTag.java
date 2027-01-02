@@ -78,6 +78,12 @@ public class ClientModConfigTag {
     public static final String hideSurroundingGun_path = "HideSurroundingGun";
     public static final String hideSurroundingGun_comment = "Whether to hide offhand and hotbar guns";
 
+    public static final String renderAimTrajectory_path = "RenderAimTrajectory";
+    public static final String renderAimTrajectory_comment = "Whether to render player aim trajectory in spectator mode";
+
+    public static final String alwaysRenderAimTrajectory_path = "AlwaysRenderAimTrajectory";
+    public static final String alwaysRenderAimTrajectory_comment = "Whether to also render aim trajectory when the \"Highlight Players (Spectators)\" key is not held";
+
     public static final String enableLaserFadeOut_path = "EnableLaserFadeOut";
     public static final String enableLaserFadeOut_comment = "Whether or not apply fadeout effect on the laser beam. Close this may improve laser performance under some shaders";
 

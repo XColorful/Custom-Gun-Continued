@@ -15,13 +15,17 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class GunAmmoParser implements IPlaceholderParser {
-    public static final GunAmmoParser INSTANCE = new GunAmmoParser(GunAmmoParserTag.PLACEHOLDER_KEY);
-    public static final GunAmmoParser INSTANCE_OLD1 = new GunAmmoParser(GunAmmoParserTag.PLACEHOLDER_KEY_OLD1);
+    public static final GunAmmoParser INSTANCE = new GunAmmoParser();
+    public static final IPlaceholderParser INSTANCE_OLD1 = new IPlaceholderParser() {
+        @Override public String getPlaceholderKey() {
+            return GunAmmoParserTag.PLACEHOLDER_KEY_OLD1;
+        }
+        @Override public @NotNull String parsePlaceholderKey(ItemStack gunItem) {
+            return INSTANCE.parsePlaceholderKey(gunItem);
+        }
+    };
 
-    private final String placeholderKey;
-
-    protected GunAmmoParser(String placeholderKey) {
-        this.placeholderKey = placeholderKey;
+    protected GunAmmoParser() {
     }
 
     public static void init() {
@@ -33,7 +37,7 @@ public class GunAmmoParser implements IPlaceholderParser {
 
     @Override
     public String getPlaceholderKey() {
-        return this.placeholderKey;
+        return GunAmmoParserTag.PLACEHOLDER_KEY;
     }
 
     /**

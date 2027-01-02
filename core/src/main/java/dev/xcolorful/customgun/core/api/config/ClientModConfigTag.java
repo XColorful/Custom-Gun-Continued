@@ -93,7 +93,7 @@ public class ClientModConfigTag {
     public static final String hitMarkerStartPosition_path = "HitMarketStartPosition";
     public static final String hitMarkerStartPosition_comment = "The starting position of the hit marker";
 
-    public static final String headShotDebugHitbox_path = "HeadShotDebugHitbox";
+    public static final String headShotDebugHitbox_path = "HeadshotDebugHitbox";
     public static final String headShotDebugHitbox_comment = "Whether or not to display the head shot's hitbox";
 
     public static final String killAmountEnable_path = "KillAmountEnable";

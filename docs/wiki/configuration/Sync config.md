@@ -1,7 +1,7 @@
 [English](#English)
 
 # 同步配置
-> wiki 版本：`26.11.39`.13
+> wiki 版本：`26.12.43.2`.18
 
 ## 交互键
 
@@ -24,7 +24,7 @@
 - `ProjectileSpeedMultiplier`（浮点，0.01~20.0）：所有枪射物速度数值乘以该系数
 - `DamageBaseMultiplier`（浮点，≥0.0）：所有基础伤害数值乘以该系数
 - `ArmorIgnoreBaseMultiplier`（浮点，≥0.0）：所有穿甲伤害数值乘以该系数
-- `HeadShotBaseMultiplier`（浮点，≥0.0）：所有爆头伤害数值乘以该系数
+- `HeadshotBaseMultiplier`（浮点，≥0.0）：所有爆头伤害数值乘以该系数
 - `WeightSpeedMultiplier`（浮点，≥0.0）：每公斤重量减少的速度百分比
 ```toml
 [base_multiplier]
@@ -38,7 +38,7 @@
 ## 杂项
 
 路径：`misc`
-- `HeadShotAABB`（字符串列表）：实体爆头判定碰撞箱
+- `HeadshotAABB`（字符串列表）：实体爆头判定碰撞箱。格式：`minecraft:herobrine [-0.301, -0.271, -0.301, 0.301, 0.181, 0.301]`。
 - `HideEntityHitbox`（bool）：是否隐藏有碰撞箱历史的实体的碰撞箱
 - `AmmoBoxStackSize`（整数，≥1）：子弹盒可容纳的子弹最大堆叠数
 - `EnableProne`（bool）：是否允许玩家使用趴下功能
@@ -48,6 +48,8 @@
 - `EnableSprintWhileShooting`（bool）：是否允许射击时冲刺
 - `EnableSprintWhileAiming`（bool）：是否允许瞄准时冲刺
 - `EnableSprintWhileReloading`（bool）：是否允许装弹时冲刺
+- `EnableRangefinder`（bool）：是否允许本地射击测距
+- `EnableHeadshotTrainer`（bool）：是否允许爆头训练
 - `ServerShootNetworkCheck`（bool）：[调试] 是否在服务端执行射击时的网络校验
 - `ServerShootCooldownCheck`（bool）：[调试] 是否在服务端执行射击冷却校验
 ```toml
@@ -62,12 +64,14 @@
 	EnableSprintWhileShooting = true
 	EnableSprintWhileAiming = false
 	EnableSprintWhileReloading = false
+	EnableRangefinder = true
+	EnableHeadshotTrainer = true
 	ServerShootNetworkCheck = true
 	ServerShootCooldownCheck = true
 ```
 
 # English
-> wiki version: `26.11.39`.13
+> wiki version: `26.12.43.2`.18
 
 ## Interact Key
 
@@ -90,7 +94,7 @@ Path: `base_multiplier`
 - `ProjectileSpeedMultiplier` (float, 0.01~20.0): All gun projectile speed are multiplied by this factor
 - `DamageBaseMultiplier` (float, ≥0.0): All base damage numbers are multiplied by this factor
 - `ArmorIgnoreBaseMultiplier` (float, ≥0.0): All armor ignore damage numbers are multiplied by this factor
-- `HeadShotBaseMultiplier` (float, ≥0.0): All head shot damage numbers are multiplied by this factor
+- `HeadshotBaseMultiplier` (float, ≥0.0): All head shot damage numbers are multiplied by this factor
 - `WeightSpeedMultiplier` (float, ≥0.0): The movement speed will decrease per kg of weight
 ```toml
 [base_multiplier]
@@ -104,7 +108,7 @@ Path: `base_multiplier`
 ## Misc
 
 Path: `misc`
-- `HeadShotAABB` (string list): The entity's head hitbox during the headshot
+- `HeadshotAABB` (string list): The entity's head hitbox during the headshot. Format: `minecraft:herobrine  [-0.301, -0.271, -0.301, 0.301, 0.181, 0.301]`.
 - `HideEntityHitbox` (bool): Whether to hide the collision box of entities with hitbox history
 - `AmmoBoxStackSize` (integer, ≥1): The maximum stack size of ammo that the ammo box can hold
 - `EnableProne` (bool): Whether players are allowed to use the prone feature
@@ -114,6 +118,8 @@ Path: `misc`
 - `EnableSprintWhileShooting` (bool): Whether to allow sprinting while shooting
 - `EnableSprintWhileAiming` (bool): Whether to allow sprinting while aiming
 - `EnableSprintWhileReloading` (bool): Whether to allow sprinting while reloading
+- `EnableRangefinder` (bool): Whether to allow local shooting distance measurement
+- `EnableHeadshotTrainer` (bool): Whether to allow the headshot trainer feature
 - `ServerShootNetworkCheck` (bool): [Debug] Do server-side network check while shooting
 - `ServerShootCooldownCheck` (bool): [Debug] Do server-side shoot cooldown check
 ```toml
@@ -128,6 +134,8 @@ Path: `misc`
 	EnableSprintWhileShooting = true
 	EnableSprintWhileAiming = false
 	EnableSprintWhileReloading = false
+	EnableRangefinder = true
+	EnableHeadshotTrainer = true
 	ServerShootNetworkCheck = true
 	ServerShootCooldownCheck = true
 ```

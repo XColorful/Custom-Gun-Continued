@@ -1,30 +1,32 @@
-/*
- * 跟 BattleRoyale 同构
- */
-
 package dev.xcolorful.customgun.neoforgeclient.init;
 
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.init.ClientModConfig;
-import dev.xcolorful.customgun.neoforge.CustomGunNeoforge;
 import dev.xcolorful.customgun.neoforge.config.ModConfigTypeHelper;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
 
+/**
+ * Issue #118
+ * <ul>
+ *     <li>服务端类配置在单人游戏中由集成服务端线程加载，此时 {@code EffectiveSide} 为 {@code LogicalSide.SERVER}</li>
+ *     <li>按逻辑端过滤会失效</li>
+ *     <li>而且本身已经挂在 {@code value = Dist.CLIENT}，直接放行</li>
+ * </ul>
+ */
 @EventBusSubscriber(value = Dist.CLIENT, modid = CustomGun.MOD_ID)
 public class NeoClientModConfigEvent {
 
     public static final ClientModConfig.Event CLIENT_MOD_CONFIG_EVENT = ClientModConfig.Event.get();
-
 
     @SubscribeEvent
     public static void onLoadingConfig(ModConfigEvent.Loading event) {
         var config = event.getConfig();
         if (!CustomGun.MOD_ID.equals(config.getModId())) return;
 
-        if (CustomGunNeoforge.sideExecutor.getLogicalSide().isClient()) {
+        if (true) {
             CLIENT_MOD_CONFIG_EVENT.onLoadingConfig(ModConfigTypeHelper.convert(config.getType()));
         }
     }
@@ -34,7 +36,7 @@ public class NeoClientModConfigEvent {
         var config = event.getConfig();
         if (!CustomGun.MOD_ID.equals(config.getModId())) return;
 
-        if (CustomGunNeoforge.sideExecutor.getLogicalSide().isClient()) {
+        if (true) {
             CLIENT_MOD_CONFIG_EVENT.onReloadingConfig(ModConfigTypeHelper.convert(config.getType()));
         }
     }

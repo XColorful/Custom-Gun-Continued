@@ -11,6 +11,13 @@ public interface IEntityHitboxAccess {
      * @return 历史碰撞箱，返回 null 则没有 (超出记录范围)
      */
     @Nullable AABB cgc$getHistoryHitbox(int tickBefore);
+    /**
+     * @param tickBefore 过去的tick数, 不小于0
+     * @return 历史碰撞箱快照，返回 null 则没有 (超出记录范围)
+     */
+    default @Nullable HitboxHistorySnapshot cgc$getHistorySnapshot(int tickBefore) {
+        return null;
+    }
 
     /**
      * 清理碰撞箱史

@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 
 public record S2CMessageProjectileHit(int bulletId, int victimEntityId, int shooterId,
                                       ResourceLocation gunLocation, ResourceLocation gunDisplayLocation,// 细节：Identifier 放同一行
-                                      float damage, boolean isHeadShot, float headshotMultiplier)
+                                      float damage, boolean isHeadshot, float headshotMultiplier)
         implements IMessage<S2CMessageProjectileHit> {
 
     @Override
@@ -23,7 +23,7 @@ public record S2CMessageProjectileHit(int bulletId, int victimEntityId, int shoo
         NetworkUtils.writeResourceLocation(buffer, message.gunLocation);
         NetworkUtils.writeResourceLocation(buffer, message.gunDisplayLocation);
         buffer.writeFloat(message.damage);
-        buffer.writeBoolean(message.isHeadShot);
+        buffer.writeBoolean(message.isHeadshot);
         buffer.writeFloat(message.headshotMultiplier);
     }
 
@@ -34,9 +34,9 @@ public record S2CMessageProjectileHit(int bulletId, int victimEntityId, int shoo
         var gunId = NetworkUtils.readResourceLocation(buffer);
         var gunDisplayId = NetworkUtils.readResourceLocation(buffer);
         float damage = buffer.readFloat();
-        boolean isHeadShot = buffer.readBoolean();
+        boolean isHeadshot = buffer.readBoolean();
         float headshotMultiplier = buffer.readFloat();
-        return new S2CMessageProjectileHit(bulletId, victimEntityId, shooterId, gunId, gunDisplayId, damage, isHeadShot, headshotMultiplier);
+        return new S2CMessageProjectileHit(bulletId, victimEntityId, shooterId, gunId, gunDisplayId, damage, isHeadshot, headshotMultiplier);
     }
 
     @Override
@@ -45,5 +45,11 @@ public record S2CMessageProjectileHit(int bulletId, int victimEntityId, int shoo
         if (context.direction() == MessageDirection.SERVER_TO_CLIENT) {
             handler.accept(() -> _S2CMessageProjectileHit.onHurt(message));
         }
+    }
+
+    // --------Deprecated--------
+
+    @Deprecated(forRemoval = true) public boolean isHeadShot() {
+        return isHeadshot;
     }
 }

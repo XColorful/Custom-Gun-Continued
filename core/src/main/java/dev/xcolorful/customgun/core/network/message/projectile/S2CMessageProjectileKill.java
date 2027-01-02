@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 
 public record S2CMessageProjectileKill(int bulletId, int victimEntityId, int shooterId,
                                        ResourceLocation gunLocation, ResourceLocation gunDisplayLocation,// 细节：Identifier 放同一行
-                                       float baseDamage, boolean isHeadShot, float headshotMultiplier)
+                                       float baseDamage, boolean isHeadshot, float headshotMultiplier)
         implements IMessage<S2CMessageProjectileKill> {
 
     @Override
@@ -23,7 +23,7 @@ public record S2CMessageProjectileKill(int bulletId, int victimEntityId, int sho
         NetworkUtils.writeResourceLocation(buffer, message.gunLocation);
         NetworkUtils.writeResourceLocation(buffer, message.gunDisplayLocation);
         buffer.writeFloat(message.baseDamage);
-        buffer.writeBoolean(message.isHeadShot);
+        buffer.writeBoolean(message.isHeadshot);
         buffer.writeFloat(message.headshotMultiplier);
     }
 
@@ -34,9 +34,9 @@ public record S2CMessageProjectileKill(int bulletId, int victimEntityId, int sho
         var gunLocation = NetworkUtils.readResourceLocation(buffer);
         var gunDisplayLocation = NetworkUtils.readResourceLocation(buffer);
         float baseDamage = buffer.readFloat();
-        boolean isHeadShot = buffer.readBoolean();
+        boolean isHeadshot = buffer.readBoolean();
         float headshotMultiplier = buffer.readFloat();
-        return new S2CMessageProjectileKill(bulletId, victimEntityId, shooterId, gunLocation, gunDisplayLocation, baseDamage, isHeadShot, headshotMultiplier);
+        return new S2CMessageProjectileKill(bulletId, victimEntityId, shooterId, gunLocation, gunDisplayLocation, baseDamage, isHeadshot, headshotMultiplier);
     }
 
     @Override
@@ -45,5 +45,11 @@ public record S2CMessageProjectileKill(int bulletId, int victimEntityId, int sho
         if (context.direction() == MessageDirection.SERVER_TO_CLIENT) {
             handler.accept(() -> _S2CMessageProjectileKill.onKill(message));
         }
+    }
+
+    // --------Deprecated--------
+
+    @Deprecated(forRemoval = true) public boolean isHeadShot() {
+        return isHeadshot;
     }
 }

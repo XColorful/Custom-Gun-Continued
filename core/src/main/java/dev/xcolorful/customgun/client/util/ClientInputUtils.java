@@ -119,7 +119,7 @@ public class ClientInputUtils {
         // ----未设置----
 
         public static int _UNBOUND() {
-            return GLFW.GLFW_KEY_UNKNOWN; // InputConstants.UNKNOWN.getValue();
+            return InputConstants.UNKNOWN.getValue();
         }
 
         // ----26字母----

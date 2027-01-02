@@ -2,6 +2,7 @@ package dev.xcolorful.customgun.core.mixin.entity;
 
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.core.api.entity.IEntityHitboxHistory;
+import dev.xcolorful.customgun.core.api.entity.hitbox.HitboxHistorySnapshot;
 import dev.xcolorful.customgun.core.api.entity.shooter.ILivingShooterGetter;
 import dev.xcolorful.customgun.core.api.entity.shooter.IShooterLatency;
 import dev.xcolorful.customgun.core.config.OtherConfig;
@@ -33,8 +34,9 @@ public class ServerPlayerMixin implements IEntityHitboxHistory, IShooterLatency 
 
     // --------IEntityHitboxAccess--------
 
-    private static final int cgc$HISTORY_CAPACITY = 20;
-    private final AABB[] cgc$hitboxHistory = new AABB[cgc$HISTORY_CAPACITY]; // 配置 [250ms ~ 1000ms] 对应 [ (5+0.5=5) ~ (20+0.5=20) ]
+    private static final int cgc$HISTORY_CAPACITY = 22;
+    // 配置 [250ms ~ 1000ms] 对应 [ (5+0.5=5) ~ (20+0.5=20) ]，另加 2 槽位给延迟刻和插值用的更早一刻
+    private final HitboxHistorySnapshot[] cgc$hitboxHistory = new HitboxHistorySnapshot[cgc$HISTORY_CAPACITY];
     private int cgc$historyHead = 0;
     private int cgc$historySize = 0;
 
@@ -56,15 +58,17 @@ public class ServerPlayerMixin implements IEntityHitboxHistory, IShooterLatency 
             return;
         }
 
-        int maxSave = Mth.floor(OtherConfig.SERVER_HITBOX_LATENCY_MAX_SAVE_MS.get() / 1000.0 * 20.0 + 0.5);
-        maxSave = Mth.clamp(maxSave, 0, cgc$HISTORY_CAPACITY);
+        int maxSaveTicks = Mth.floor(OtherConfig.SERVER_HITBOX_LATENCY_MAX_SAVE_MS.get() / 1000.0 * 20.0 + 0.5);
+        int maxSave = Mth.clamp(maxSaveTicks + 2, 0, cgc$HISTORY_CAPACITY);
 
         if (this.cgc$historySize > maxSave) {
             this.cgc$historySize = maxSave;
         }
 
         this.cgc$historyHead = (this.cgc$historyHead - 1 + cgc$HISTORY_CAPACITY) % cgc$HISTORY_CAPACITY;
-        this.cgc$hitboxHistory[this.cgc$historyHead] = player.getBoundingBox();
+        this.cgc$hitboxHistory[this.cgc$historyHead] = new HitboxHistorySnapshot(
+                player.getBoundingBox(), player.getEyeHeight(), player.getYRot(), player.getPose()
+        );
 
         if (this.cgc$historySize < maxSave) {
             this.cgc$historySize++;
@@ -73,6 +77,11 @@ public class ServerPlayerMixin implements IEntityHitboxHistory, IShooterLatency 
 
     @Override
     public @Nullable AABB cgc$getHistoryHitbox(int tickBefore) {
+        @Nullable HitboxHistorySnapshot snapshot = this.cgc$getHistorySnapshot(tickBefore);
+        return snapshot != null ? snapshot.box() : null;
+    }
+    @Override
+    public @Nullable HitboxHistorySnapshot cgc$getHistorySnapshot(int tickBefore) {
         if (tickBefore < 0 || tickBefore >= this.cgc$historySize) {
             return null;
         }

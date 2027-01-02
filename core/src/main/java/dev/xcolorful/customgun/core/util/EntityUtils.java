@@ -4,7 +4,9 @@ import com.google.common.collect.ImmutableMultimap;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.core.api.entity.IEntityHitboxHistory;
 import dev.xcolorful.customgun.core.api.entity.ILivingShooter;
+import dev.xcolorful.customgun.core.api.entity.hitbox.HitboxHistorySnapshot;
 import dev.xcolorful.customgun.core.api.entity.hitbox.IEntityHitboxHistoryGetter;
+import dev.xcolorful.customgun.core.api.entity.hitbox.TracedHitbox;
 import dev.xcolorful.customgun.core.api.entity.shooter.ILivingShooterGetter;
 import dev.xcolorful.customgun.core.api.minecraft.IMcRegistry;
 import dev.xcolorful.customgun.core.api.minecraft.entity.IEntityExtension;
@@ -26,6 +28,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -132,27 +135,92 @@ public class EntityUtils {
     public static class Hitbox {
 
         /**
+         * 历史碰撞箱插值结果
+         * <ul>
+         *     <li>位置在两帧历史之间插值</li>
+         *     <li>尺寸、姿势、眼高、朝向取较新的那一帧</li>
+         * </ul>
+         */
+        private record InterpolatedHistory(AABB box, Vec3 eyePos, HitboxHistorySnapshot source) {}
+
+        /**
+         * @param history 碰撞箱史
+         * @param latencyMs 延迟（毫秒）
+         * @return 按延迟插值后的历史眼位，没有可用历史时返回 null
+         */
+        public static @Nullable Vec3 getHistoryEyePos(@Nullable IEntityHitboxHistory history, double latencyMs) {
+            if (history == null) return null;
+
+            @Nullable InterpolatedHistory historyResult = interpolateHistory(history, latencyMs);
+            return historyResult != null ? historyResult.eyePos() : null;
+        }
+
+        /**
          * @param entity 获取碰撞箱的实体
          * @param livingShooter (可选) 射手生物
          * @return 延迟补偿后的碰撞箱
          */
         public static @NotNull AABB getTracedHitbox(@NotNull Entity entity, @Nullable Entity livingShooter) {
-            @Nullable ILivingShooter iLivingShooter = ILivingShooterGetter.cgc$fromEntity(livingShooter);
-            if (iLivingShooter == null) return entity.getBoundingBox();
-
-            IEntityHitboxHistory entityHitboxHistory = IEntityHitboxHistoryGetter.cgc$fromEntity(entity);
-            if (entityHitboxHistory != null) {
-                int tickBefore = Mth.floor(iLivingShooter.cgc$getShooterLatencyMs() / 1000.0 * 20 + 0.5);
-                @Nullable AABB historyBox = entityHitboxHistory.cgc$getHistoryHitbox(tickBefore);
-                if (historyBox != null) {
-                    return historyBox;
-                }
-            }
-
-            return entity.getBoundingBox();
+            return trace(entity, livingShooter).box();
         }
         public static @NotNull AABB getTracedHitbox(@NotNull Entity entity) {
             return getTracedHitbox(entity, null);
+        }
+
+        /**
+         * @param entity 射线检测的实体
+         * @param livingShooter (可选) 射手生物
+         * @return 延迟补偿后的碰撞箱信息（无可用历史时取当前状态）
+         */
+        public static @NotNull TracedHitbox trace(@NotNull Entity entity, @Nullable Entity livingShooter) {
+            @Nullable ILivingShooter iLivingShooter = ILivingShooterGetter.cgc$fromEntity(livingShooter);
+            @Nullable IEntityHitboxHistory entityHitboxHistory = IEntityHitboxHistoryGetter.cgc$fromEntity(entity);
+            if (iLivingShooter != null && entityHitboxHistory != null) {
+                @Nullable InterpolatedHistory historyResult = interpolateHistory(entityHitboxHistory, iLivingShooter.cgc$getShooterLatencyMs());
+                if (historyResult != null) {
+                    HitboxHistorySnapshot source = historyResult.source();
+                    return new TracedHitbox(historyResult.box(), historyResult.eyePos(), source.yRot(), source.pose());
+                }
+            }
+
+            return new TracedHitbox(entity.getBoundingBox(), entity.getEyePosition(), entity.getYRot(), entity.getPose());
+        }
+
+        /**
+         * @param history 碰撞箱史
+         * @param latencyMs 延迟（毫秒）
+         * @return 按延迟插值后的历史碰撞箱与眼位，没有可用历史时返回 null
+         */
+        private static @Nullable InterpolatedHistory interpolateHistory(@NotNull IEntityHitboxHistory history, double latencyMs) {
+            double latencyTicks = latencyMs / 50.0; // 1tick 50ms
+            int tickBefore = (int) latencyTicks;
+            double partialTick = latencyTicks - tickBefore;
+
+            @Nullable HitboxHistorySnapshot base = history.cgc$getHistorySnapshot(tickBefore);
+            if (base == null) return null;
+            @Nullable HitboxHistorySnapshot older = history.cgc$getHistorySnapshot(tickBefore + 1);
+
+            AABB baseBox = base.box();
+            double baseX = (baseBox.minX + baseBox.maxX) / 2.0;
+            double baseY = baseBox.minY;
+            double baseZ = (baseBox.minZ + baseBox.maxZ) / 2.0;
+
+            double x = baseX;
+            double y = baseY;
+            double z = baseZ;
+            if (older != null) {
+                AABB olderBox = older.box();
+                x = Mth.lerp(partialTick, baseX, (olderBox.minX + olderBox.maxX) / 2.0);
+                y = Mth.lerp(partialTick, baseY, olderBox.minY);
+                z = Mth.lerp(partialTick, baseZ, (olderBox.minZ + olderBox.maxZ) / 2.0);
+            }
+
+            double halfWidthX = (baseBox.maxX - baseBox.minX) / 2.0;
+            double halfWidthZ = (baseBox.maxZ - baseBox.minZ) / 2.0;
+            double height = baseBox.maxY - baseBox.minY;
+            AABB box = new AABB(x - halfWidthX, y, z - halfWidthZ, x + halfWidthX, y + height, z + halfWidthZ);
+            Vec3 eyePos = new Vec3(x, y + base.eyeHeight(), z);
+            return new InterpolatedHistory(box, eyePos, base);
         }
     }
 

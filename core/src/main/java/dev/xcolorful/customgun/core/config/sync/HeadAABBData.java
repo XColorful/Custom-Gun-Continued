@@ -23,7 +23,7 @@ public class HeadAABBData {
     public static void reloadHeadAABB() {
         // 先构建好再整体换引用：读方不会看到清空到一半的表
         Map<ResourceLocation, AABB> rebuilt = new HashMap<>(); {
-            for (String entry : SyncConfig.HEAD_SHOT_AABB.get()) {
+            for (String entry : SyncConfig.HEADSHOT_AABB.get()) {
                 _parseEntry(rebuilt, entry);
             }
         }

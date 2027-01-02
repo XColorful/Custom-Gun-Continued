@@ -43,7 +43,7 @@ public class SyncConfig {
     public static IModConfigSpec<Double> PROJECTILE_SPEED_MULTIPLIER;
     public static IModConfigSpec<Double> DAMAGE_BASE_MULTIPLIER;
     public static IModConfigSpec<Double> ARMOR_IGNORE_BASE_MULTIPLIER;
-    public static IModConfigSpec<Double> HEAD_SHOT_BASE_MULTIPLIER;
+    public static IModConfigSpec<Double> HEADSHOT_BASE_MULTIPLIER;
     public static IModConfigSpec<Double> WEIGHT_SPEED_MULTIPLIER;
 
     private static void base_multiplier(IModConfigSpecBuilder builder) {
@@ -59,7 +59,8 @@ public class SyncConfig {
         ARMOR_IGNORE_BASE_MULTIPLIER = builder.addConfig(ModConfigTag.armorIgnoreBaseMultiplier_path, 1.0, 0.0, Double.MAX_VALUE);
 
         builder.addComment(ModConfigTag.headShotBaseMultiplier_comment);
-        HEAD_SHOT_BASE_MULTIPLIER = builder.addConfig(ModConfigTag.headShotBaseMultiplier_path, 1.0, 0.0, Double.MAX_VALUE);
+        HEADSHOT_BASE_MULTIPLIER = builder.addConfig(ModConfigTag.headShotBaseMultiplier_path, 1.0, 0.0, Double.MAX_VALUE);
+        HEAD_SHOT_BASE_MULTIPLIER = HEADSHOT_BASE_MULTIPLIER;
 
         builder.addComment(ModConfigTag.weightSpeedMultiplier_comment);
         WEIGHT_SPEED_MULTIPLIER = builder.addConfig(ModConfigTag.weightSpeedMultiplier_path, 0.015, 0, Double.MAX_VALUE);
@@ -67,7 +68,7 @@ public class SyncConfig {
         builder.finishBuild();
     }
 
-    public static IModConfigSpec<List<String>> HEAD_SHOT_AABB; // 需要同步到客户端，方便客户端 debug 显示碰撞箱
+    public static IModConfigSpec<List<String>> HEADSHOT_AABB; // 需要同步到客户端，方便客户端 debug 显示碰撞箱
     public static IModConfigSpec<Boolean> HIDE_ENTITY_HITBOX;
     public static IModConfigSpec<Integer> AMMO_BOX_STACK_SIZE; // 子弹盒存储上限需要客户端显示支持
     public static IModConfigSpec<Boolean> ENABLE_PRONE; // 禁用趴下战术动作
@@ -86,7 +87,8 @@ public class SyncConfig {
         builder.startBuild(ModConfigTag.misc_path);
 
         builder.addComments(ModConfigTag.headShotAABB_comment);
-        HEAD_SHOT_AABB = builder.addConfig(ModConfigTag.headShotAABB_path, Collections.emptyList());
+        HEADSHOT_AABB = builder.addConfig(ModConfigTag.headShotAABB_path, Collections.emptyList());
+        HEAD_SHOT_AABB = HEADSHOT_AABB;
 
         builder.addComment(ModConfigTag.hideEntityHitbox_comment);
         HIDE_ENTITY_HITBOX = builder.addConfig(ModConfigTag.hideEntityHitbox_path, false);
@@ -182,4 +184,6 @@ public class SyncConfig {
 
     @Deprecated(forRemoval = true) public static IModConfigSpec<List<List<String>>> CLIENT_GUN_PACK_DOWNLOAD_URLS; // 客户端需要下载的枪械包
     @Deprecated(forRemoval = true) public static IModConfigSpec<Boolean> ENABLE_TABLE_FILTER;
+    @Deprecated(forRemoval = true) public static IModConfigSpec<Double> HEAD_SHOT_BASE_MULTIPLIER;
+    @Deprecated(forRemoval = true) public static IModConfigSpec<List<String>> HEAD_SHOT_AABB;
 }

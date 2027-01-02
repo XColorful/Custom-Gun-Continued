@@ -100,13 +100,6 @@ public class ClientBallisticSimulation {
         return null;
     }
 
-    private static @Nullable SimulationResult toResult(@Nullable Entity hitEntity, Vec3 hitPos, Vec3 origin, double maxDistance) {
-        double distance = origin.distanceTo(hitPos);
-        if (distance > maxDistance) return null;
-
-        return new SimulationResult(hitEntity, hitPos, distance);
-    }
-
     private static @Nullable EntityHit findNearestEntityHit(LocalPlayer player, Level level, Vec3 startPos, Vec3 endPos) {
         AABB searchBox = new AABB(startPos, endPos).inflate(1.0D);
         List<Entity> candidates = level.getEntities(player, searchBox, ProjectilePhysicsManager.PROJECTILE_TARGET_ENTITY_FILTER);
@@ -125,5 +118,12 @@ public class ClientBallisticSimulation {
             }
         }
         return nearest;
+    }
+
+    private static @Nullable SimulationResult toResult(@Nullable Entity hitEntity, Vec3 hitPos, Vec3 origin, double maxDistance) {
+        double distance = origin.distanceTo(hitPos);
+        if (distance > maxDistance) return null;
+
+        return new SimulationResult(hitEntity, hitPos, distance);
     }
 }

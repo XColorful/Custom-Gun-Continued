@@ -31,7 +31,7 @@ public class _S2CMessageProjectileKill {
         @Nullable LivingEntity livingShooter = ClientWorldUtils.getLivingEntityById(level, message.shooterId());
         ProjectileHitEntityEvent.Context context = getContext(message, victimEntity, livingShooter);
         @Nullable IGunProjectile iGunProjectile = IGunProjectileGetter.fromEntity(gunProjectile);
-        IProjectilePhysicsRuntime.EntityHitResult entityHitResult = new IProjectilePhysicsRuntime.EntityHitResult(victimEntity, null, message.isHeadShot());
+        IProjectilePhysicsRuntime.EntityHitResult entityHitResult = new IProjectilePhysicsRuntime.EntityHitResult(victimEntity, null, message.isHeadshot());
         IBulletVictimEntity iBulletVictimEntity = IBulletVictimEntityGetter.fromEntity(victimEntity);
 
         ProjectileKillEntityEvent event = new ProjectileKillEntityEvent(McLogicalSide.CLIENT, context,
@@ -43,7 +43,7 @@ public class _S2CMessageProjectileKill {
         var gunLocation = message.gunLocation();
         var gunDisplayLocation = message.gunDisplayLocation();
         float baseDamage = message.baseDamage();
-        boolean isHeadshot = message.isHeadShot();
+        boolean isHeadshot = message.isHeadshot();
         float headshotMultiplier = message.headshotMultiplier();
 
 
